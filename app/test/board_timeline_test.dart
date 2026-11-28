@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shacheni_app/data/building/board_read_store.dart';
@@ -16,6 +18,13 @@ List<BoardPost> posts(int count) => List.generate(
     createdAt: DateTime.utc(2026, 10, 1).add(Duration(minutes: i)),
   ),
 );
+
+/// A device store whose read never answers, like a stuck browser storage.
+class HangingStore extends MemoryBoardReadStore {
+  @override
+  Future<BoardReadPosition?> load(String buildingId) =>
+      Completer<BoardReadPosition?>().future;
+}
 
 Widget timeline(
   List<BoardPost> items,
@@ -173,4 +182,21 @@ void main() {
       expect(await store.load('b'), isNull);
     },
   );
+  testWidgets('the board never stays blank when storage does not answer', (
+    tester,
+  ) async {
+    final items = posts(4);
+    await tester.pumpWidget(timeline(items, HangingStore()));
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+    expect(find.text('מודעה 3'), findsOneWidget);
+    final opacity = tester.widget<Opacity>(
+      find
+          .ancestor(of: find.text('מודעה 3'), matching: find.byType(Opacity))
+          .first,
+    );
+    expect(opacity.opacity, 1);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

@@ -276,11 +276,11 @@ class _BuildingExperienceState extends State<BuildingExperience>
                         1 => _board(),
                         2 =>
                           vm.active == null
-                              ? _later(
+                              ? _noBuilding(
                                   'חניה',
                                   'מקום קטן. עזרה גדולה.',
                                   Icons.local_parking_rounded,
-                                  'מצטרפים לבניין כדי לשתף ולהזמין חניות עם השכנים.',
+                                  'החניות שהשכנים משתפים',
                                 )
                               : ParkingScreen(
                                   key: ValueKey('parking-${vm.active!.id}'),
@@ -290,11 +290,11 @@ class _BuildingExperienceState extends State<BuildingExperience>
                                 ),
                         _ =>
                           vm.active == null
-                              ? _later(
+                              ? _noBuilding(
                                   'ועד בית',
                                   'הבית שלנו, בניהול משותף.',
                                   Icons.account_balance_wallet_outlined,
-                                  'מצטרפים לבניין כדי לראות את דמי הוועד והתשלומים של הבניין.',
+                                  'דמי הוועד והתשלומים של הבניין',
                                 )
                               : CommitteeScreen(
                                   key: ValueKey('committee-${vm.active!.id}'),
@@ -476,11 +476,12 @@ class _BuildingExperienceState extends State<BuildingExperience>
     ),
   );
 
-  Widget _later(
+  /// A tab that only residents can use, shown before joining a building.
+  Widget _noBuilding(
     String eyebrow,
     String title,
     IconData icon,
-    String description,
+    String what,
   ) => ListView(
     padding: const EdgeInsets.all(Space.xl),
     children: [
@@ -488,14 +489,43 @@ class _BuildingExperienceState extends State<BuildingExperience>
       const SizedBox(height: Space.s),
       Text(title, style: Theme.of(context).textTheme.headlineMedium),
       const SizedBox(height: Space.xxl),
-      StateMessage(
-        icon: icon,
-        title: 'בקרוב',
-        text: description,
-        action: const SoftTag('בשלב הבא', icon: Icons.schedule_rounded),
-      ),
+      _notResident(icon, what),
     ],
   );
+
+  /// Explains that [what] is for residents, and how to become one.
+  Widget _notResident(IconData icon, String what) {
+    final waiting = vm.pending.isNotEmpty;
+    return StateMessage(
+      key: const Key('not-resident'),
+      icon: waiting ? Icons.hourglass_top_rounded : icon,
+      title: waiting ? 'הבקשה שלך ממתינה לאישור' : 'עדיין לא הצטרפת לבניין',
+      text: waiting
+          ? 'כשמנהל הבניין יאשר את הבקשה, יופיעו כאן $what.'
+          : 'רק דיירי הבניין רואים את $what. אפשר להצטרף עם קוד שקיבלת מהשכנים, או ליצור בניין חדש.',
+      action: waiting
+          ? null
+          : Wrap(
+              alignment: WrapAlignment.center,
+              spacing: Space.m,
+              runSpacing: Space.s,
+              children: [
+                FilledButton.icon(
+                  key: const Key('not-resident-join'),
+                  onPressed: () => _join(),
+                  icon: const Icon(Icons.vpn_key_outlined),
+                  label: const Text('הצטרפות עם קוד'),
+                ),
+                OutlinedButton.icon(
+                  key: const Key('not-resident-create'),
+                  onPressed: _create,
+                  icon: const Icon(Icons.add_home_outlined),
+                  label: const Text('יצירת בניין חדש'),
+                ),
+              ],
+            ),
+    );
+  }
 
   Widget _empty(String title, String text, VoidCallback action) => StateMessage(
     icon: Icons.forum_outlined,

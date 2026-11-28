@@ -36,7 +36,7 @@ class BoardTimelineState extends State<BoardTimeline>
   String? unreadPostId;
   bool ready = false, positioning = true;
   int generation = 0;
-  Timer? readTimer;
+  Timer? readTimer, revealTimer;
 
   BoardReadPosition _position(BoardPost post) =>
       BoardReadPosition(post.createdAt, post.id);
@@ -54,7 +54,10 @@ class BoardTimelineState extends State<BoardTimeline>
     readTimer?.cancel();
     BoardReadPosition? saved;
     try {
-      saved = await widget.readStore.load(widget.buildingId);
+      // A stuck preference read must not leave the board blank either.
+      saved = await widget.readStore
+          .load(widget.buildingId)
+          .timeout(const Duration(seconds: 2));
     } catch (_) {
       /* A preference failure must not block the board. */
     }
@@ -72,6 +75,14 @@ class BoardTimelineState extends State<BoardTimeline>
     });
     _afterPositions(
       () => _enter(unread < 0 ? widget.posts.length - 1 : unread, request),
+    );
+    // The list stays hidden while it scrolls into place. If positioning never
+    // completes (a frame or a layout callback that does not arrive), show the
+    // posts anyway rather than an empty board.
+    revealTimer?.cancel();
+    revealTimer = Timer(
+      const Duration(milliseconds: 1500),
+      () => _finishPositioning(request),
     );
   }
 
@@ -154,7 +165,8 @@ class BoardTimelineState extends State<BoardTimeline>
   }
 
   void _finishPositioning(int request) {
-    if (!mounted || request != generation) return;
+    if (!mounted || request != generation || !positioning) return;
+    revealTimer?.cancel();
     setState(() => positioning = false);
     _scheduleRead();
   }
@@ -216,6 +228,7 @@ class BoardTimelineState extends State<BoardTimeline>
   void dispose() {
     generation++;
     readTimer?.cancel();
+    revealTimer?.cancel();
     positions.itemPositions.removeListener(_scheduleRead);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
