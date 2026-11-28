@@ -42,14 +42,21 @@ extension _BoardTab on _BuildingExperienceState {
         ),
         if (pinned.isNotEmpty) _pinnedBanner(pinned),
         Expanded(
-          child: posts.isEmpty
+          child: vm.active == null
+              ? ListView(
+                  padding: const EdgeInsets.all(24),
+                  children: [
+                    _notResident(Icons.forum_outlined, 'הפרסומים של השכנים'),
+                  ],
+                )
+              : posts.isEmpty
               ? ListView(
                   padding: const EdgeInsets.all(24),
                   children: [
                     _empty(
                       'עוד אין כאן פרסומים',
                       'יש משהו לשתף עם השכנים?',
-                      vm.active == null ? _chooseBuilding : _compose,
+                      _compose,
                     ),
                   ],
                 )
