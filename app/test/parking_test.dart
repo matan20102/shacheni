@@ -256,6 +256,15 @@ void main() {
     expect(picked.selected, isTrue);
     await tester.tap(find.text('בימים קבועים'));
     await tester.pumpAndSettle();
+    // Today's regular window may overlap the one just shared, depending on
+    // when the test runs; leave today out so the result does not depend on it.
+    final today = DateTime.now().weekday;
+    // The form starts on Sunday to Thursday.
+    if (const {1, 2, 3, 4, 7}.contains(today)) {
+      await tester.ensureVisible(find.byKey(ValueKey('parking-day-$today')));
+      await tester.tap(find.byKey(ValueKey('parking-day-$today')));
+      await tester.pumpAndSettle();
+    }
     await tapSave(tester);
     await tester.pumpAndSettle();
     snapshot = await repo.load('b');
