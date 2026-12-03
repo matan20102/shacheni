@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../data/building/building_repository.dart';
+import '../../data/building/image_metadata.dart';
 import 'glass_widgets.dart';
 
 /// Photos larger than this after scaling are refused (the bucket allows 2 MB).
@@ -73,7 +74,10 @@ class _PostImagePickerState extends State<PostImagePicker> {
       var skipped = false;
       for (final file in files.take(_remaining)) {
         final mime = _mimeFor(file);
-        final bytes = mime == null ? null : await file.readAsBytes();
+        // Location and camera details stay on the phone.
+        final bytes = mime == null
+            ? null
+            : stripImageMetadata(await file.readAsBytes(), mime);
         if (mime == null || bytes == null || bytes.length > _maxBytes) {
           skipped = true;
           continue;
