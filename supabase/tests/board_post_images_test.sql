@@ -42,10 +42,12 @@ select t.throws('an outsider cannot upload to the building',$$select t.upload(t.
 select t.ilogin(1);
 select t.lives('manager uploads an image',$$select t.upload(t.ipath(1,1))$$);
 
--- Reading.
-select t.ok('a neighbour sees the image',t.count($$select 1 from storage.objects where name=t.ipath(2,1)$$)=1);
+-- Reading before publishing: only the uploader.
+select t.ok('a neighbour does not see an unpublished upload',t.count($$select 1 from storage.objects where name=t.ipath(2,1)$$)=0);
+select t.ilogin(2);
+select t.ok('the uploader sees their own uploads',t.count($$select 1 from storage.objects where name like t.iget('b')||'/'||t.iu(2)||'/%'$$)=3);
 select t.ilogin(3);
-select t.ok('an outsider does not',t.count($$select 1 from storage.objects where bucket_id='board-images'$$)=0);
+select t.ok('an outsider sees nothing',t.count($$select 1 from storage.objects where bucket_id='board-images'$$)=0);
 
 -- Publishing.
 select t.ilogin(2);
@@ -53,6 +55,12 @@ select t.iput('p1',ba_publish_v2(t.iget('b')::uuid,'Lost keys, photo attached','
 select t.ok('the post carries its images in order',
   (select p->'images' from jsonb_array_elements(ba_board(t.iget('b')::uuid)) p where p->>'id'=t.iget('p1'))
     =jsonb_build_array(t.ipath(2,1),t.ipath(2,2,'png')));
+select t.ilogin(1);
+select t.ok('a neighbour sees a published image',t.count($$select 1 from storage.objects where name=t.ipath(2,1)$$)=1);
+select t.ok('but not the uploader''s other uploads',t.count($$select 1 from storage.objects where name=t.ipath(2,3,'webp')$$)=0);
+select t.ilogin(3);
+select t.ok('an outsider still sees nothing',t.count($$select 1 from storage.objects where bucket_id='board-images'$$)=0);
+select t.ilogin(2);
 select t.ok('board pages carry images too',
   (select jsonb_array_length(p->'images') from jsonb_array_elements(ba_board_page(t.iget('b')::uuid)->'posts') p where p->>'id'=t.iget('p1'))=2);
 select t.throws('an image that was not uploaded is refused',
@@ -78,11 +86,24 @@ select t.iput('p3',ba_publish_v2(t.iget('b')::uuid,'No photos','request')::text)
 select t.ok('images are optional',
   (select p->'images' from jsonb_array_elements(ba_board(t.iget('b')::uuid)) p where p->>'id'=t.iget('p3'))='[]'::jsonb);
 
+-- A removed post takes its photos with it, for everyone but the uploader.
+select t.ilogin(1);
+select ba_post_action(t.iget('p1')::uuid,'delete',null,null);
+select t.ok('a deleted post''s image is hidden from neighbours',t.count($$select 1 from storage.objects where name=t.ipath(2,1)$$)=0);
+select t.ilogin(2);
+select t.ok('the uploader can still reach it to clean up',t.count($$select 1 from storage.objects where name=t.ipath(2,1)$$)=1);
+select t.ok('ba_my_images lists every upload of the caller',ba_my_images()=(
+  select array_agg(x order by x) from unnest(array[t.ipath(2,1),t.ipath(2,2,'png'),t.ipath(2,3,'webp')]) x));
+select t.ilogin(3);
+select t.ok('ba_my_images is empty for someone else',ba_my_images()='{}');
+select t.as_anon();
+select t.throws('anon cannot list images',$$select ba_my_images()$$,'42501');
+
 -- Deleting uploads.
 select t.ilogin(1);
 delete from storage.objects where name=t.ipath(2,3,'webp');
-select t.ok('a neighbour cannot delete the upload',t.count($$select 1 from storage.objects where name=t.ipath(2,3,'webp')$$)=1);
 select t.ilogin(2);
+select t.ok('a neighbour cannot delete the upload',t.count($$select 1 from storage.objects where name=t.ipath(2,3,'webp')$$)=1);
 delete from storage.objects where name=t.ipath(2,3,'webp');
 select t.ok('the uploader can',t.count($$select 1 from storage.objects where name=t.ipath(2,3,'webp')$$)=0);
 

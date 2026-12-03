@@ -286,4 +286,59 @@ void main() {
       expect(vm.active!.id, original);
     },
   );
+
+  group('account deletion', () {
+    SupabaseClient client(List<String> calls, {bool storageFails = false}) {
+      final images = [
+        for (var i = 0; i < 150; i++) 'building/me/photo-$i.jpg',
+      ];
+      return SupabaseClient(
+        'https://example.invalid',
+        'test-key',
+        httpClient: MockClient((request) async {
+          final path = request.url.path;
+          if (path.endsWith('/rpc/ba_my_images')) {
+            calls.add('list');
+            return response(images, request);
+          }
+          if (path.endsWith('/storage/v1/object/board-images')) {
+            final prefixes = (jsonDecode(request.body) as Map)['prefixes'] as List;
+            calls.add('remove ${prefixes.length}');
+            if (storageFails) {
+              return http.Response(
+                '{"message":"unavailable","statusCode":"503"}',
+                503,
+                headers: {'content-type': 'application/json'},
+              );
+            }
+            return response([], request);
+          }
+          if (path.endsWith('/rpc/ba_delete_account')) {
+            calls.add('delete');
+            return response(null, request);
+          }
+          return http.Response('{}', 404, request: request);
+        }),
+      );
+    }
+
+    test('removes the photos in batches before deleting the account', () async {
+      final calls = <String>[];
+      final c = client(calls);
+      addTearDown(c.dispose);
+      await SupabaseBuildingRepository(c).deleteAccount();
+      expect(calls, ['list', 'remove 100', 'remove 50', 'delete']);
+    });
+
+    test('keeps the account when the photos cannot be removed', () async {
+      final calls = <String>[];
+      final c = client(calls, storageFails: true);
+      addTearDown(c.dispose);
+      await expectLater(
+        SupabaseBuildingRepository(c).deleteAccount(),
+        throwsA(anything),
+      );
+      expect(calls, ['list', 'remove 100']);
+    });
+  });
 }

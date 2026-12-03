@@ -462,7 +462,17 @@ class SupabaseBuildingRepository implements BuildingRepository {
   Future<void> removeMember(String memberId) =>
       client.rpc('ba_remove_member', params: {'p_member': memberId});
   @override
-  Future<void> deleteAccount() => client.rpc('ba_delete_account');
+  Future<void> deleteAccount() async {
+    // Photos live in Storage, which SQL cannot delete. Remove them first, so a
+    // failure leaves the account intact and the person can try again.
+    final images = ((await client.rpc('ba_my_images')) as List? ?? const [])
+        .cast<String>();
+    final bucket = client.storage.from(imageBucket);
+    for (var i = 0; i < images.length; i += 100) {
+      await bucket.remove(images.sublist(i, min(i + 100, images.length)));
+    }
+    await client.rpc('ba_delete_account');
+  }
   @override
   Future<String> rotateCode(BuildingHome home) async =>
       await client.rpc('ba_rotate_code', params: {'p_building': home.id})
