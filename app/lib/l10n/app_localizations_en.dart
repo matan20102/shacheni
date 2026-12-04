@@ -80,6 +80,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonNoBuildingAccess => 'No access to this building';
 
   @override
+  String get appName => 'NAYBOR';
+
+  @override
+  String get languageItem => 'Language · שפה';
+
+  @override
+  String get languageTitle => 'Language';
+
+  @override
+  String get languageHebrew => 'עברית';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get committeeMonthlyFeeTitle => 'Monthly fee';
+
+  @override
+  String get inquiryCommitteeName => 'The committee';
+
+  @override
   String shellApartment(String apartment) {
     return 'Apartment $apartment';
   }

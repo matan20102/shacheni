@@ -266,7 +266,7 @@ class _BuildingConsentScreenState extends State<BuildingConsentScreen> {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: Text(ctx.l10n.consentBackToApp(appNameHebrew)),
+                  child: Text(ctx.l10n.consentBackToApp(ctx.l10n.appName)),
                 ),
               ),
             ),
@@ -326,7 +326,7 @@ class _DocumentLink extends StatelessWidget {
                 Text(
                   document.type == 'privacy'
                       ? context.l10n.consentPrivacySubtitle
-                      : context.l10n.consentTermsSubtitle(appNameHebrew),
+                      : context.l10n.consentTermsSubtitle(context.l10n.appName),
                   style: TextStyle(fontSize: 12, color: context.glass.muted),
                 ),
               ],

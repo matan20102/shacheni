@@ -41,9 +41,14 @@ String committeeDate(DateTime d) {
 }
 
 /// The name residents see for a charge: a monthly fee carries its month.
-String committeeTitle(CommitteeCharge c) => c.monthly && c.period != null
-    ? tr.committeeTitleWithMonth(c.title, _month(c.period!.month))
-    : c.title;
+/// The server names every monthly charge with one fixed Hebrew title, so the
+/// name of a monthly charge comes from the app's own text instead.
+String committeeTitle(CommitteeCharge c) {
+  final title = c.monthly ? tr.committeeMonthlyFeeTitle : c.title;
+  return c.monthly && c.period != null
+      ? tr.committeeTitleWithMonth(title, _month(c.period!.month))
+      : title;
+}
 
 String shekels(int amount) => '\u2066$amount ₪\u2069';
 

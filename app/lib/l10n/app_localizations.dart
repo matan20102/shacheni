@@ -230,6 +230,48 @@ abstract class AppLocalizations {
   /// **'אין גישה לבניין'**
   String get commonNoBuildingAccess;
 
+  /// The product name as written in this language
+  ///
+  /// In he, this message translates to:
+  /// **'נייבור'**
+  String get appName;
+
+  /// Account menu item; shows both languages so anyone can find it
+  ///
+  /// In he, this message translates to:
+  /// **'שפה · Language'**
+  String get languageItem;
+
+  /// No description provided for @languageTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'שפה'**
+  String get languageTitle;
+
+  /// No description provided for @languageHebrew.
+  ///
+  /// In he, this message translates to:
+  /// **'עברית'**
+  String get languageHebrew;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In he, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// Name of the monthly house committee charge
+  ///
+  /// In he, this message translates to:
+  /// **'דמי ועד'**
+  String get committeeMonthlyFeeTitle;
+
+  /// Signature on answers written by the house committee
+  ///
+  /// In he, this message translates to:
+  /// **'הוועד'**
+  String get inquiryCommitteeName;
+
   /// Apartment label next to a building or an author, e.g. Apartment 12
   ///
   /// In he, this message translates to:

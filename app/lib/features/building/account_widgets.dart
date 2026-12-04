@@ -4,6 +4,7 @@ import 'package:flutter/widget_previews.dart';
 import '../../data/building/building_repository.dart';
 import '../../data/building/supabase_building_repository.dart';
 import '../../app/appearance.dart';
+import '../../app/language.dart';
 import '../../l10n/l10n.dart';
 import 'glass_widgets.dart';
 
@@ -53,6 +54,8 @@ class AccountMenu extends StatelessWidget {
           onProfile();
         case 'appearance':
           showAppearancePicker(context);
+        case 'language':
+          showLanguagePicker(context);
         case 'platform':
           onPlatform?.call();
         case 'sign-out':
@@ -85,6 +88,14 @@ class AccountMenu extends StatelessWidget {
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.contrast_rounded),
           title: Text(context.l10n.accountAppearanceItem),
+        ),
+      ),
+      PopupMenuItem(
+        value: 'language',
+        child: ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.translate_rounded),
+          title: Text(context.l10n.languageItem),
         ),
       ),
       if (onPlatform != null)
@@ -330,6 +341,63 @@ class AppearancePicker extends StatelessWidget {
                 ],
                 selected: {mode},
                 onSelectionChanged: (s) => appearance.choose(s.first),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+Future<void> showLanguagePicker(BuildContext context) =>
+    showModalBottomSheet<void>(
+      context: context,
+      constraints: const BoxConstraints(maxWidth: 640),
+      builder: (_) => const LanguagePicker(),
+    );
+
+/// Hebrew or English. Saved on this device. Each language is named in its
+/// own words, so the choice is readable whatever the app is set to.
+class LanguagePicker extends StatelessWidget {
+  const LanguagePicker({super.key});
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xxl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.languageTitle,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: Space.xs),
+          Text(
+            context.l10n.accountAppearanceSaved,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: Space.l),
+          ValueListenableBuilder(
+            valueListenable: appLanguage,
+            builder: (context, locale, _) => SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                key: const Key('language-picker'),
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: 'he',
+                    label: Text(context.l10n.languageHebrew),
+                  ),
+                  ButtonSegment(
+                    value: 'en',
+                    label: Text(context.l10n.languageEnglish),
+                  ),
+                ],
+                selected: {locale.languageCode},
+                onSelectionChanged: (s) => appLanguage.choose(Locale(s.first)),
               ),
             ),
           ),

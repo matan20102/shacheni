@@ -59,6 +59,25 @@
   },
   "commonNoPermission": "אין הרשאה",
   "commonNoBuildingAccess": "אין גישה לבניין",
+  "appName": "נייבור",
+  "@appName": {
+    "description": "The product name as written in this language"
+  },
+  "languageItem": "שפה · Language",
+  "@languageItem": {
+    "description": "Account menu item; shows both languages so anyone can find it"
+  },
+  "languageTitle": "שפה",
+  "languageHebrew": "עברית",
+  "languageEnglish": "English",
+  "committeeMonthlyFeeTitle": "דמי ועד",
+  "@committeeMonthlyFeeTitle": {
+    "description": "Name of the monthly house committee charge"
+  },
+  "inquiryCommitteeName": "הוועד",
+  "@inquiryCommitteeName": {
+    "description": "Signature on answers written by the house committee"
+  },
   "shellApartment": "דירה {apartment}",
   "@shellApartment": {
     "description": "Apartment label next to a building or an author, e.g. Apartment 12",

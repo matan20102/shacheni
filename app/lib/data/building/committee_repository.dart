@@ -276,8 +276,8 @@ class LocalCommitteeRepository implements CommitteeRepository {
   LocalCommitteeRepository({
     required this.apartmentFor,
     required this.isAdminFor,
-    this.name = 'אני',
-  });
+    String? name,
+  }) : name = name ?? tr.commonMe;
   final String? Function(String buildingId) apartmentFor;
   final bool Function(String buildingId) isAdminFor;
   final String name;

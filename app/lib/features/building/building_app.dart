@@ -10,6 +10,7 @@ import 'package:flutter/widget_previews.dart';
 
 import '../../data/building/building_repository.dart';
 import '../../app/appearance.dart';
+import '../../app/language.dart';
 import '../../app/brand.dart';
 import '../../app/config.dart';
 import '../../data/building/supabase_building_repository.dart';
@@ -37,15 +38,15 @@ String _apartmentLabel(BuildingHome home) => tr.shellApartment(home.apartment);
 class BuildingPreviewApp extends StatelessWidget {
   const BuildingPreviewApp({super.key});
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: appearance,
-    builder: (context, mode, _) => MaterialApp(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([appearance, appLanguage]),
+    builder: (context, _) => MaterialApp(
       title: '$appNameHebrew · $appNameEnglish',
       debugShowCheckedModeBanner: false,
       theme: buildingTheme(),
       darkTheme: buildingTheme(Brightness.dark),
-      themeMode: mode,
-      locale: const Locale('he'),
+      themeMode: appearance.value,
+      locale: appLanguage.value,
       supportedLocales: appLocales,
       localizationsDelegates: appLocalizationsDelegates,
       home: const BuildingExperience(),
@@ -176,7 +177,7 @@ class _BuildingExperienceState extends State<BuildingExperience>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Eyebrow(appNameHebrew),
+                  Eyebrow(context.l10n.appName),
                   SoftTag(
                     context.l10n.shellDevPreviewTag,
                     icon: Icons.science_outlined,

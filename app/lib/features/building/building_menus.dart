@@ -147,7 +147,7 @@ extension _BuildingMenus on _BuildingExperienceState {
                         ClipboardData(
                           text: l10n.menuInviteMessage(
                             home.name,
-                            appNameHebrew,
+                            l10n.appName,
                             inviteLink(home.code),
                             home.code,
                           ),
@@ -481,7 +481,7 @@ class _BuildingFormState extends State<_BuildingForm>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Eyebrow(context.l10n.menuCreateEyebrow(appNameHebrew)),
+          Eyebrow(context.l10n.menuCreateEyebrow(context.l10n.appName)),
           const SizedBox(height: Space.s),
           Text(
             context.l10n.menuCreateTitle,

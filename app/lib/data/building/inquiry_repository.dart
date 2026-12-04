@@ -178,8 +178,8 @@ class LocalInquiryRepository implements InquiryRepository {
   LocalInquiryRepository({
     required this.apartmentFor,
     required this.isCommitteeFor,
-    this.name = 'אני',
-  });
+    String? name,
+  }) : name = name ?? tr.commonMe;
   final String? Function(String buildingId) apartmentFor;
   final bool Function(String buildingId) isCommitteeFor;
   final String name;

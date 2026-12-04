@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app/appearance.dart';
+import '../../app/language.dart';
 import '../../app/config.dart';
 import '../../data/auth.dart';
 import '../../app/brand.dart';
@@ -143,16 +144,16 @@ class _BuildingConnectedAppState extends State<BuildingConnectedApp> {
   }
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: appearance,
-    builder: (context, mode, _) => MaterialApp(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([appearance, appLanguage]),
+    builder: (context, _) => MaterialApp(
       navigatorKey: navigator,
       title: '$appNameHebrew · $appNameEnglish',
       debugShowCheckedModeBanner: false,
       theme: buildingTheme(),
       darkTheme: buildingTheme(Brightness.dark),
-      themeMode: mode,
-      locale: const Locale('he'),
+      themeMode: appearance.value,
+      locale: appLanguage.value,
       supportedLocales: appLocales,
       localizationsDelegates: appLocalizationsDelegates,
       home: loading
@@ -297,7 +298,7 @@ class _GoogleWelcomeState extends State<_GoogleWelcome> {
                   ),
                 const SizedBox(height: Space.l),
                 Text(
-                  context.l10n.startupJoinOrCreate(appNameHebrew),
+                  context.l10n.startupJoinOrCreate(context.l10n.appName),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: context.glass.muted, fontSize: 13),
                 ),

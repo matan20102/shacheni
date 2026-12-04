@@ -6,10 +6,9 @@ import 'app_localizations.dart';
 
 export 'app_localizations.dart';
 
-/// The languages the app is offered in. Add a language here only once every
-/// screen reads its text from the arb files; until then a second language
-/// would show a mix of translated and Hebrew text.
-const appLocales = [Locale('he')];
+/// The languages the app is offered in. Add one here, and in
+/// [AppLanguage.supported], only when its arb file has every text.
+const appLocales = AppLanguage.supported;
 
 /// Delegates for MaterialApp: the app's own text, then Flutter's.
 const appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[

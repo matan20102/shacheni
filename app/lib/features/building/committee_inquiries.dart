@@ -762,7 +762,12 @@ class _InquiryThreadScreenState extends State<InquiryThreadScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${m.mine ? context.l10n.commonMe : m.name} · ${inquiryTime(m.createdAt)}',
+                // Committee answers carry a fixed Hebrew signature from the server.
+                '${m.mine
+                    ? context.l10n.commonMe
+                    : m.fromCommittee
+                    ? context.l10n.inquiryCommitteeName
+                    : m.name} · ${inquiryTime(m.createdAt)}',
                 style: TextStyle(
                   color: m.fromCommittee ? t.accent : t.muted,
                   fontSize: 12,

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import '../../app/brand.dart';
 import '../../app/config.dart';
 import '../../l10n/l10n.dart';
 import 'glass_widgets.dart';
@@ -142,7 +141,7 @@ class InvitePoster extends StatelessWidget {
                         ),
                         const SizedBox(height: Space.s),
                         Text(
-                          l10n.invitePosterBody(name, appNameHebrew),
+                          l10n.invitePosterBody(name, l10n.appName),
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
