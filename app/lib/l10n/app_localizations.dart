@@ -181,6 +181,54 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'או מזינים באפליקציה את קוד הבניין'**
   String get invitePosterOrCode;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In he, this message translates to:
+  /// **'ביטול'**
+  String get commonCancel;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In he, this message translates to:
+  /// **'ניסיון נוסף'**
+  String get commonRetry;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In he, this message translates to:
+  /// **'חזרה'**
+  String get commonBack;
+
+  /// No description provided for @commonSaving.
+  ///
+  /// In he, this message translates to:
+  /// **'שומרים…'**
+  String get commonSaving;
+
+  /// Author name shown on the resident's own posts and replies
+  ///
+  /// In he, this message translates to:
+  /// **'אני'**
+  String get commonMe;
+
+  /// Shown when an action is not available in the demo without a server
+  ///
+  /// In he, this message translates to:
+  /// **'תצוגת עיצוב בלבד'**
+  String get commonDesignPreviewOnly;
+
+  /// No description provided for @commonNoPermission.
+  ///
+  /// In he, this message translates to:
+  /// **'אין הרשאה'**
+  String get commonNoPermission;
+
+  /// No description provided for @commonNoBuildingAccess.
+  ///
+  /// In he, this message translates to:
+  /// **'אין גישה לבניין'**
+  String get commonNoBuildingAccess;
 }
 
 class _AppLocalizationsDelegate

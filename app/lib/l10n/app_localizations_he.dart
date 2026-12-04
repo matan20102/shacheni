@@ -53,4 +53,28 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get invitePosterOrCode => 'או מזינים באפליקציה את קוד הבניין';
+
+  @override
+  String get commonCancel => 'ביטול';
+
+  @override
+  String get commonRetry => 'ניסיון נוסף';
+
+  @override
+  String get commonBack => 'חזרה';
+
+  @override
+  String get commonSaving => 'שומרים…';
+
+  @override
+  String get commonMe => 'אני';
+
+  @override
+  String get commonDesignPreviewOnly => 'תצוגת עיצוב בלבד';
+
+  @override
+  String get commonNoPermission => 'אין הרשאה';
+
+  @override
+  String get commonNoBuildingAccess => 'אין גישה לבניין';
 }

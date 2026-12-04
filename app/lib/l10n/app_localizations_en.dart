@@ -54,4 +54,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invitePosterOrCode => 'Or enter the building code in the app';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonRetry => 'Try again';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get commonSaving => 'Saving…';
+
+  @override
+  String get commonMe => 'Me';
+
+  @override
+  String get commonDesignPreviewOnly => 'Design preview only';
+
+  @override
+  String get commonNoPermission => 'Not allowed';
+
+  @override
+  String get commonNoBuildingAccess => 'No access to this building';
 }
