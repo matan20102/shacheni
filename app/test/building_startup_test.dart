@@ -122,11 +122,13 @@ void main() {
     await tester.pump();
     legalResponse.complete();
     await finishLoading(tester);
-    // The home tab's personal area then reads dues and parking once each.
+    // The session's photo clean-up starts once the building is loaded, and the
+    // home tab's personal area then reads dues and parking once each.
     expect(calls, [
       'my_pending_legal_documents',
       'ba_state',
       'ba_board',
+      'ba_my_unused_images',
       'ba_committee',
       'ba_parking',
     ]);

@@ -287,11 +287,114 @@ void main() {
     },
   );
 
+  group('photo clean-up', () {
+    // One building with one post of mine that has two photos.
+    SupabaseClient client(
+      List<String> calls, {
+      bool mine = true,
+      bool storageFails = false,
+      List<String> unused = const [],
+    }) => SupabaseClient(
+      'https://example.invalid',
+      'test-key',
+      httpClient: MockClient((request) async {
+        final path = request.url.path;
+        if (path.endsWith('/rpc/ba_state')) {
+          return response({
+            'profile': null,
+            'homes': [home('b')],
+            'applications': [],
+          }, request);
+        }
+        if (path.endsWith('/rpc/ba_board')) {
+          return response([
+            {
+              ...post('b'),
+              'mine': mine,
+              'images': ['b/me/1.jpg', 'b/me/2.jpg'],
+            },
+          ], request);
+        }
+        if (path.endsWith('/rpc/ba_my_unused_images')) {
+          calls.add('unused');
+          return response(unused, request);
+        }
+        if (path.endsWith('/rpc/ba_post_action')) {
+          calls.add('action ${(jsonDecode(request.body) as Map)['p_action']}');
+          return response(null, request);
+        }
+        if (path.endsWith('/storage/v1/object/board-images')) {
+          final prefixes =
+              (jsonDecode(request.body) as Map)['prefixes'] as List;
+          calls.add('remove ${prefixes.join(' ')}');
+          if (storageFails) {
+            return http.Response(
+              '{"message":"unavailable","statusCode":"503"}',
+              503,
+              headers: {'content-type': 'application/json'},
+            );
+          }
+          return response([], request);
+        }
+        return http.Response('{}', 404, request: request);
+      }),
+    );
+
+    test('deleting my post removes its photos', () async {
+      final calls = <String>[];
+      final c = client(calls);
+      addTearDown(c.dispose);
+      final repo = SupabaseBuildingRepository(c);
+      await repo.refresh();
+      await repo.remove('post-b', repo.homes.single);
+      expect(calls, [
+        'unused',
+        'action delete',
+        'remove b/me/1.jpg b/me/2.jpg',
+      ]);
+    });
+
+    test(
+      'an admin deleting another post leaves the files to their owner',
+      () async {
+        final calls = <String>[];
+        final c = client(calls, mine: false);
+        addTearDown(c.dispose);
+        final repo = SupabaseBuildingRepository(c);
+        await repo.refresh();
+        await repo.remove('post-b', repo.homes.single);
+        expect(calls, ['unused', 'action delete']);
+      },
+    );
+
+    test(
+      'the post is still deleted when the photos cannot be removed',
+      () async {
+        final calls = <String>[];
+        final c = client(calls, storageFails: true);
+        addTearDown(c.dispose);
+        final repo = SupabaseBuildingRepository(c);
+        await repo.refresh();
+        await repo.remove('post-b', repo.homes.single);
+        expect(calls.last, 'remove b/me/1.jpg b/me/2.jpg');
+      },
+    );
+
+    test('unused photos are removed once per session', () async {
+      final calls = <String>[];
+      final c = client(calls, unused: ['b/me/old.jpg']);
+      addTearDown(c.dispose);
+      final repo = SupabaseBuildingRepository(c);
+      await repo.refresh();
+      await repo.refresh();
+      await pumpEventQueue();
+      expect(calls, ['unused', 'remove b/me/old.jpg']);
+    });
+  });
+
   group('account deletion', () {
     SupabaseClient client(List<String> calls, {bool storageFails = false}) {
-      final images = [
-        for (var i = 0; i < 150; i++) 'building/me/photo-$i.jpg',
-      ];
+      final images = [for (var i = 0; i < 150; i++) 'building/me/photo-$i.jpg'];
       return SupabaseClient(
         'https://example.invalid',
         'test-key',
@@ -302,7 +405,8 @@ void main() {
             return response(images, request);
           }
           if (path.endsWith('/storage/v1/object/board-images')) {
-            final prefixes = (jsonDecode(request.body) as Map)['prefixes'] as List;
+            final prefixes =
+                (jsonDecode(request.body) as Map)['prefixes'] as List;
             calls.add('remove ${prefixes.length}');
             if (storageFails) {
               return http.Response(

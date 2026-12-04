@@ -1016,11 +1016,21 @@ class LocalBuildingRepository implements BuildingRepository {
         apartment: home.apartment,
         text: text.trim(),
         kind: kind,
-        createdAt: DateTime.now(),
+        createdAt: _publishTime(),
         mine: true,
         images: List.unmodifiable(images),
       ),
     );
+  }
+
+  // The device clock can return the same instant twice (Windows ticks are
+  // coarse), and posts are ordered by time, so each one is strictly later.
+  DateTime _lastPublish = DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime _publishTime() {
+    final now = DateTime.now();
+    return _lastPublish = now.isAfter(_lastPublish)
+        ? now
+        : _lastPublish.add(const Duration(microseconds: 1));
   }
 
   void _update(String id, BoardPost Function(BoardPost) change) {
