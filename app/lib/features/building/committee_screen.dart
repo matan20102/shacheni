@@ -92,7 +92,8 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
   Future<void> _open(String link) async {
     final uri = Uri.tryParse(link);
     var ok = false;
-    if (uri != null) {
+    // The server only stores https links; never hand anything else to the OS.
+    if (uri != null && uri.scheme == 'https') {
       try {
         ok =
             await (widget.openLink ??

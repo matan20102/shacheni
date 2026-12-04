@@ -379,7 +379,7 @@ select t.ok('new agreement version → admin reads blocked until re-acceptance',
 -- anon: only current legal documents
 select t.as_anon();
 select t.ok('anon reads current legal documents', t.count('select * from legal_document') = 10);
-select t.ok('anon RPC returns current docs per locale', t.count($$select * from get_current_legal_documents(null, 'en')$$) = 5);
+select t.ok('anon sees current versions only', t.count('select * from legal_document where not is_current') = 0);
 select t.throws('anon cannot read profiles', 'select * from profile', '42501');
 select t.throws('anon cannot publish legal documents',
   $$select publish_legal_document('terms_of_service', 'x', 'he', 't', 'b')$$, '42501');
