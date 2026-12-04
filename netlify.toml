@@ -8,6 +8,8 @@
 [build]
   command = "bash netlify/build.sh"
   publish = "app/build/web"
+  # Skip the build when nothing that affects the website changed (netlify/ignore.sh).
+  ignore = "bash netlify/ignore.sh"
 
 # Flutter web uses #/ routes, so every page is index.html; no redirects needed.
 # Always revalidate the app shell so a new deploy is picked up on the next load.
