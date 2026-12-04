@@ -10,10 +10,13 @@ extension _BuildingMenus on _BuildingExperienceState {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('הבניינים שלי', style: Theme.of(ctx).textTheme.headlineMedium),
+            Text(
+              context.l10n.menuMyBuildings,
+              style: Theme.of(ctx).textTheme.headlineMedium,
+            ),
             const SizedBox(height: Space.s),
             Text(
-              'בוחרים בית, ומקבלים רק את מה ששייך אליו.',
+              context.l10n.menuMyBuildingsExplain,
               style: TextStyle(color: context.glass.muted),
             ),
             const SizedBox(height: Space.xl),
@@ -59,7 +62,7 @@ extension _BuildingMenus on _BuildingExperienceState {
                             Icons.info_outline_rounded,
                             size: 18,
                           ),
-                          label: const Text('מידע וניהול הבניין'),
+                          label: Text(context.l10n.residentsManageTitle),
                         ),
                       ),
                     ],
@@ -73,7 +76,7 @@ extension _BuildingMenus on _BuildingExperienceState {
                 _create();
               },
               icon: const Icon(Icons.add_home_outlined),
-              label: const Text('יצירת בניין חדש'),
+              label: Text(context.l10n.menuCreateBuilding),
             ),
             const SizedBox(height: Space.s),
             TextButton.icon(
@@ -82,10 +85,10 @@ extension _BuildingMenus on _BuildingExperienceState {
                 _join();
               },
               icon: const Icon(Icons.link_rounded),
-              label: const Text('הצטרפות עם קוד בניין'),
+              label: Text(context.l10n.menuJoinWithCode),
             ),
             if ((vm.active?.code ?? '').isNotEmpty) ...[
-              const SectionTitle('מזמינים את השכנים'),
+              SectionTitle(context.l10n.menuInviteTitle),
               GlassPanel(
                 child: Row(
                   children: [
@@ -94,7 +97,7 @@ extension _BuildingMenus on _BuildingExperienceState {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'קוד ההצטרפות לבניין',
+                            context.l10n.menuJoinCodeLabel,
                             style: TextStyle(
                               fontSize: 12,
                               color: context.glass.muted,
@@ -102,7 +105,9 @@ extension _BuildingMenus on _BuildingExperienceState {
                           ),
                           // The copy button next to it serves screen readers.
                           Semantics(
-                            label: 'קוד הבניין ${vm.active!.code}',
+                            label: context.l10n.menuCodeSemantics(
+                              vm.active!.code,
+                            ),
                             excludeSemantics: true,
                             child: SelectableText(
                               vm.active!.code,
@@ -118,12 +123,13 @@ extension _BuildingMenus on _BuildingExperienceState {
                     ),
                     IconButton(
                       onPressed: () async {
+                        final copied = context.l10n.menuCodeCopied;
                         await Clipboard.setData(
                           ClipboardData(text: vm.active!.code),
                         );
-                        if (mounted) _message('קוד הבניין הועתק');
+                        if (mounted) _message(copied);
                       },
-                      tooltip: 'העתקת קוד',
+                      tooltip: context.l10n.menuCopyCode,
                       icon: const Icon(Icons.copy_outlined),
                     ),
                   ],
@@ -136,18 +142,23 @@ extension _BuildingMenus on _BuildingExperienceState {
                     key: const Key('building-invite-copy'),
                     onPressed: () async {
                       final home = vm.active!;
+                      final l10n = context.l10n;
                       await Clipboard.setData(
                         ClipboardData(
-                          text:
-                              'הצטרפו ל״${home.name}״ ב$appNameHebrew:\n${inviteLink(home.code)}\nקוד הבניין: ${home.code}',
+                          text: l10n.menuInviteMessage(
+                            home.name,
+                            l10n.appName,
+                            inviteLink(home.code),
+                            home.code,
+                          ),
                         ),
                       );
                       if (mounted) {
-                        _message('ההזמנה הועתקה. אפשר להדביק ולשלוח.');
+                        _message(l10n.menuInviteCopied);
                       }
                     },
                     icon: const Icon(Icons.link_rounded, size: 18),
-                    label: const Text('העתקת הזמנה עם קישור'),
+                    label: Text(context.l10n.menuCopyInvite),
                   ),
                   TextButton.icon(
                     key: const Key('building-invite-qr'),
@@ -157,22 +168,22 @@ extension _BuildingMenus on _BuildingExperienceState {
                       code: vm.active!.code,
                     ),
                     icon: const Icon(Icons.qr_code_2_rounded, size: 18),
-                    label: const Text('קוד QR ללובי'),
+                    label: Text(context.l10n.menuLobbyQr),
                   ),
                   if (vm.active!.isAdmin)
                     TextButton.icon(
                       key: const Key('building-code-rotate'),
                       onPressed: vm.busy ? null : () => _rotateCode(vm.active!),
                       icon: const Icon(Icons.autorenew_rounded, size: 18),
-                      label: const Text('החלפת הקוד'),
+                      label: Text(context.l10n.menuRotateCode),
                     ),
                 ],
               ),
               const SizedBox(height: Space.m),
               Text(
                 vm.live
-                    ? 'הקוד מאפשר בקשת הצטרפות; הגישה נפתחת לאחר אישור.'
-                    : 'בתצוגה המקומית הקוד עובד באותה הפעלה בלבד.',
+                    ? context.l10n.menuCodeExplainLive
+                    : context.l10n.menuCodeExplainDemo,
                 style: TextStyle(fontSize: 12, color: context.glass.muted),
               ),
             ],
@@ -223,21 +234,29 @@ extension _BuildingMenus on _BuildingExperienceState {
     final confirmed = await showDialog<bool>(
       context: sheet,
       builder: (ctx) => AlertDialog(
-        title: Text(archive ? 'לארכב את הבניין?' : 'לצאת מהבניין?'),
+        title: Text(
+          archive
+              ? ctx.l10n.menuArchiveConfirmTitle
+              : ctx.l10n.menuLeaveConfirmTitle,
+        ),
         content: Text(
           archive
-              ? 'הפעילות ב־${home.name} תיסגר לכל הדיירים, והצטרפות חדשה תיחסם. המידע וההיסטוריה יישמרו.'
-              : 'הגישה שלך ל־${home.name} תיסגר. כדי לחזור תידרש בקשת הצטרפות חדשה ואישור.',
+              ? ctx.l10n.menuArchiveConfirmBody(home.name)
+              : ctx.l10n.menuLeaveConfirmBody(home.name),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('ביטול'),
+            child: Text(ctx.l10n.commonCancel),
           ),
           FilledButton(
             key: const Key('building-lifecycle-confirm'),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(archive ? 'ארכוב הבניין' : 'יציאה מהבניין'),
+            child: Text(
+              archive
+                  ? ctx.l10n.menuArchiveBuilding
+                  : ctx.l10n.menuLeaveBuilding,
+            ),
           ),
         ],
       ),
@@ -252,12 +271,12 @@ extension _BuildingMenus on _BuildingExperienceState {
       await showDialog<void>(
         context: sheet,
         builder: (ctx) => AlertDialog(
-          title: const Text('לא ניתן להשלים את הפעולה'),
+          title: Text(ctx.l10n.menuActionFailed),
           content: Text(buildingErrorMessage(error)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('הבנתי'),
+              child: Text(ctx.l10n.menuGotIt),
             ),
           ],
         ),
@@ -267,7 +286,7 @@ extension _BuildingMenus on _BuildingExperienceState {
     if (mounted && sheet.mounted) {
       Navigator.pop(sheet);
       vm.navigate(0);
-      _message(archive ? 'הבניין הועבר לארכיון' : 'יצאת מהבניין');
+      _message(archive ? context.l10n.menuArchived : context.l10n.menuLeft);
     }
   }
 
@@ -306,46 +325,42 @@ extension _BuildingMenus on _BuildingExperienceState {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('להחליף את קוד ההצטרפות?'),
-        content: const Text(
-          'הקוד הנוכחי וההזמנות שנשלחו איתו יפסיקו לעבוד. דיירים שכבר הצטרפו לא יושפעו.',
-        ),
+        title: Text(ctx.l10n.menuRotateConfirmTitle),
+        content: Text(ctx.l10n.menuRotateConfirmBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('ביטול'),
+            child: Text(ctx.l10n.commonCancel),
           ),
           FilledButton(
             key: const Key('building-code-rotate-confirm'),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('החלפת הקוד'),
+            child: Text(ctx.l10n.menuRotateCode),
           ),
         ],
       ),
     );
     if (confirmed != true || !mounted) return;
     final changed = await _perform(() => vm.repository.rotateCode(home));
-    if (changed && mounted) _message('קוד הבניין הוחלף');
+    if (changed && mounted) _message(context.l10n.menuCodeRotated);
   }
 
   Future<void> _deleteAccount(BuildContext sheet) async {
     final confirmed = await showDialog<bool>(
       context: sheet,
       builder: (ctx) => AlertDialog(
-        title: const Text('למחוק את החשבון?'),
-        content: const Text(
-          'השם, הטלפון, החברות בבניינים, הפרסומים והתגובות שלך יימחקו. אי אפשר לשחזר את החשבון לאחר המחיקה.',
-        ),
+        title: Text(ctx.l10n.menuDeleteAccountTitle),
+        content: Text(ctx.l10n.menuDeleteAccountBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('ביטול'),
+            child: Text(ctx.l10n.commonCancel),
           ),
           FilledButton(
             key: const Key('account-delete-confirm'),
             style: FilledButton.styleFrom(backgroundColor: context.glass.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('מחיקת החשבון'),
+            child: Text(ctx.l10n.menuDeleteAccount),
           ),
         ],
       ),
@@ -358,12 +373,12 @@ extension _BuildingMenus on _BuildingExperienceState {
       await showDialog<void>(
         context: sheet,
         builder: (ctx) => AlertDialog(
-          title: const Text('לא ניתן למחוק את החשבון כעת'),
+          title: Text(ctx.l10n.menuDeleteAccountFailed),
           content: Text(buildingErrorMessage(error)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('הבנתי'),
+              child: Text(ctx.l10n.menuGotIt),
             ),
           ],
         ),
@@ -399,10 +414,13 @@ class _HouseholdFormState extends State<_HouseholdForm>
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('שם הבית שלכם', style: Theme.of(context).textTheme.headlineMedium),
+        Text(
+          context.l10n.menuHouseholdTitle,
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
         const SizedBox(height: Space.s),
         Text(
-          'שם משותף לבני הבית, למשל משפחת כהן. אפשר להשאיר ריק.',
+          context.l10n.menuHouseholdExplain,
           style: TextStyle(color: context.glass.muted),
         ),
         const SizedBox(height: Space.xl),
@@ -410,7 +428,9 @@ class _HouseholdFormState extends State<_HouseholdForm>
           key: const Key('household-name'),
           controller: name,
           maxLength: 60,
-          decoration: const InputDecoration(labelText: 'שם הבית'),
+          decoration: InputDecoration(
+            labelText: context.l10n.menuHouseholdLabel,
+          ),
         ),
         if (submitError != null)
           Text(submitError!, style: TextStyle(color: context.glass.error)),
@@ -419,7 +439,11 @@ class _HouseholdFormState extends State<_HouseholdForm>
           onPressed: submitting
               ? null
               : () => submit(() => widget.onSave(name.text)),
-          child: Text(submitting ? 'שומרים…' : 'שמירת שם הבית'),
+          child: Text(
+            submitting
+                ? context.l10n.commonSaving
+                : context.l10n.menuHouseholdSave,
+          ),
         ),
       ],
     ),
@@ -457,15 +481,15 @@ class _BuildingFormState extends State<_BuildingForm>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Eyebrow('בית חדש ב$appNameHebrew'),
+          Eyebrow(context.l10n.menuCreateEyebrow(context.l10n.appName)),
           const SizedBox(height: Space.s),
           Text(
-            'נעים להכיר, שכנים.',
+            context.l10n.menuCreateTitle,
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           const SizedBox(height: Space.s),
           Text(
-            'כמה פרטים והבניין מוכן. אין צורך להזין מראש את כל הדירות.',
+            context.l10n.menuCreateExplain,
             style: TextStyle(color: context.glass.muted),
           ),
           const SizedBox(height: Space.xxl),
@@ -473,8 +497,8 @@ class _BuildingFormState extends State<_BuildingForm>
           const SizedBox(height: Space.l),
           _field(
             name,
-            'שם הבניין · לא חובה',
-            'אם משאירים ריק, תוצג הכתובת',
+            context.l10n.menuBuildingNameLabel,
+            context.l10n.menuBuildingNameHint,
             required: false,
             maxLength: 100,
             key: const Key('building-name'),
@@ -484,8 +508,8 @@ class _BuildingFormState extends State<_BuildingForm>
           const SizedBox(height: Space.l),
           _field(
             householdName,
-            'שם הבית שלך · לא חובה',
-            'למשל: משפחת כהן',
+            context.l10n.menuHouseholdNameLabel,
+            context.l10n.menuHouseholdNameHint,
             required: false,
             maxLength: 60,
             key: const Key('building-household-name'),
@@ -493,11 +517,11 @@ class _BuildingFormState extends State<_BuildingForm>
           const SizedBox(height: Space.xxl),
           if (submitError != null)
             Text(submitError!, style: TextStyle(color: context.glass.error)),
-          const GlassPanel(
+          GlassPanel(
             child: _FeatureLine(
               Icons.verified_user_outlined,
-              'אתה המנהל הראשון',
-              'תקבל הרשאות מנהל בניין, ועד ומנהל הדירה שלך. בהמשך תוכל לצרף מנהלים נוספים.',
+              context.l10n.menuFirstAdminTitle,
+              context.l10n.menuFirstAdminBody,
             ),
           ),
           const SizedBox(height: Space.xxl),
@@ -519,7 +543,11 @@ class _BuildingFormState extends State<_BuildingForm>
                         );
                       }
                     },
-              child: Text(submitting ? 'יוצרים…' : 'יוצרים את הבניין'),
+              child: Text(
+                submitting
+                    ? context.l10n.menuCreating
+                    : context.l10n.menuCreateSubmit,
+              ),
             ),
           ),
         ],

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../l10n/l10n.dart';
 import 'building_error.dart';
 
 /// One availability window, in the device's local time.
@@ -217,17 +218,14 @@ String parkingError(Object error) {
   final message = error is PostgrestException
       ? error.message
       : error.toString();
-  for (final entry in const {
-    'PARKING_LABEL_TAKEN':
-        'סימון החניה כבר רשום בבניין. כדאי לבדוק שהסימון נכון.',
-    'PARKING_OVERLAP': 'כבר פורסמה זמינות לחניה הזאת בשעות שנבחרו.',
-    'INVALID_TIME_RANGE': 'יש לבחור טווח עתידי תקין של עד 90 יום.',
-    'PARKING_UNAVAILABLE':
-        'החניה כבר אינה פנויה. הרשימה תתעדכן ואפשר לבחור חניה אחרת.',
-    'PARKING_EXPIRED': 'טווח החניה הזה כבר הסתיים.',
-    'OWN_PARKING': 'זו חניה של הדירה שלך; אין צורך להזמין אותה.',
-    'PARKING_HAS_BOOKING':
-        'יש לחניה הזמנה עתידית. מבטלים קודם את השיתוף שהוזמן, ואז אפשר להסיר.',
+  for (final entry in {
+    'PARKING_LABEL_TAKEN': tr.parkingErrorLabelTaken,
+    'PARKING_OVERLAP': tr.parkingErrorOverlap,
+    'INVALID_TIME_RANGE': tr.parkingErrorInvalidRange,
+    'PARKING_UNAVAILABLE': tr.parkingErrorUnavailable,
+    'PARKING_EXPIRED': tr.parkingErrorExpired,
+    'OWN_PARKING': tr.parkingErrorOwnSpace,
+    'PARKING_HAS_BOOKING': tr.parkingErrorHasBooking,
   }.entries) {
     if (message.contains(entry.key)) return entry.value;
   }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/building/building_repository.dart';
 import '../../data/building/supabase_building_repository.dart';
+import '../../l10n/l10n.dart';
 import 'glass_widgets.dart';
 
 /// Search and older posts, a page at a time. Read-only: the live board keeps
@@ -95,7 +96,10 @@ class _BoardSearchState extends State<BoardSearch> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('חיפוש בלוח', style: Theme.of(context).textTheme.headlineMedium),
+          Text(
+            context.l10n.boardSearchTitle,
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
           const SizedBox(height: Space.m),
           TextField(
             key: const Key('board-search-query'),
@@ -104,9 +108,9 @@ class _BoardSearchState extends State<BoardSearch> {
             textInputAction: TextInputAction.search,
             onChanged: (_) => _queue(),
             onSubmitted: (_) => unawaited(_load(reset: true)),
-            decoration: const InputDecoration(
-              hintText: 'מילה מפרסום או מתגובה',
-              prefixIcon: Icon(Icons.search_rounded),
+            decoration: InputDecoration(
+              hintText: context.l10n.boardSearchHint,
+              prefixIcon: const Icon(Icons.search_rounded),
               counterText: '',
             ),
           ),
@@ -125,7 +129,7 @@ class _BoardSearchState extends State<BoardSearch> {
                   ),
                   TextButton(
                     onPressed: () => unawaited(_load(reset: posts.isEmpty)),
-                    child: const Text('ניסיון נוסף'),
+                    child: Text(context.l10n.commonRetry),
                   ),
                 ],
               ),
@@ -139,8 +143,8 @@ class _BoardSearchState extends State<BoardSearch> {
                     padding: const EdgeInsets.all(24),
                     child: Text(
                       query.text.trim().isEmpty
-                          ? 'עוד אין פרסומים בלוח.'
-                          : 'לא נמצאו פרסומים מתאימים.',
+                          ? context.l10n.boardSearchNoPosts
+                          : context.l10n.boardSearchNoMatches,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: context.glass.muted),
                     ),
@@ -155,7 +159,11 @@ class _BoardSearchState extends State<BoardSearch> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${post.author} · דירה ${post.apartment} · ${_date(post.createdAt)}',
+                            [
+                              post.author,
+                              context.l10n.shellApartment(post.apartment),
+                              _date(post.createdAt),
+                            ].join(' · '),
                             style: TextStyle(
                               fontSize: 12,
                               color: context.glass.accent,
@@ -171,7 +179,7 @@ class _BoardSearchState extends State<BoardSearch> {
                                 start: 12,
                               ),
                               child: Text(
-                                '${reply.mine ? 'אני' : reply.author}: ${reply.text}',
+                                '${reply.mine ? context.l10n.commonMe : reply.author}: ${reply.text}',
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: context.glass.muted,
@@ -186,7 +194,7 @@ class _BoardSearchState extends State<BoardSearch> {
                   TextButton(
                     key: const Key('board-search-more'),
                     onPressed: () => unawaited(_load(reset: false)),
-                    child: const Text('פרסומים קודמים'),
+                    child: Text(context.l10n.boardSearchMore),
                   ),
               ],
             ),

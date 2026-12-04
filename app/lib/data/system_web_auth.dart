@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../l10n/l10n.dart';
+
 /// The iOS authentication sheet owns the callback and dismisses on completion.
 /// A null result means the user closed the sheet without signing in.
 class SystemWebAuth {
@@ -20,7 +22,7 @@ class SystemWebAuth {
         returned.path != callback.path ||
         returned.hasPort ||
         returned.userInfo.isNotEmpty) {
-      throw const AuthException('כתובת החזרה מהכניסה אינה תקינה.');
+      throw AuthException(tr.authBadReturnAddress);
     }
     return returned;
   }

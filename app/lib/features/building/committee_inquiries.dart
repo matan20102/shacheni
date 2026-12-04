@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/building/inquiry_repository.dart';
+import '../../l10n/l10n.dart';
 import 'glass_widgets.dart';
 
 /// "היום 14:05", "אתמול 09:30" or "12.11 · 18:00".
@@ -10,9 +11,9 @@ String inquiryTime(DateTime t, {DateTime? now}) {
   final today = DateUtils.dateOnly(now);
   final clock =
       '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-  if (day == today) return 'היום \u2066$clock\u2069';
+  if (day == today) return tr.inquiryTimeToday('\u2066$clock\u2069');
   if (day == today.subtract(const Duration(days: 1))) {
-    return 'אתמול \u2066$clock\u2069';
+    return tr.inquiryTimeYesterday('\u2066$clock\u2069');
   }
   return '\u2066${t.day}.${t.month} · $clock\u2069';
 }
@@ -69,12 +70,14 @@ class _InquiriesEntryState extends State<InquiriesEntry> {
     final unread = l?.unread ?? 0;
     final subtitle = committee
         ? (open == 0
-              ? 'אין פניות שמחכות לטיפול.'
-              : '$open ${open == 1 ? 'פנייה פתוחה' : 'פניות פתוחות'}')
-        : 'שאלה, בקשה או תלונה? רק הוועד יראה אותה.';
+              ? context.l10n.inquiryNoneOpen
+              : context.l10n.inquiryOpenCount(open))
+        : context.l10n.inquiryEntryResident;
     return Semantics(
       button: true,
-      label: 'פניות לוועד. $subtitle${unread > 0 ? ' $unread חדשות.' : ''}',
+      label: unread > 0
+          ? context.l10n.inquiryEntryLabelUnread(subtitle, unread)
+          : context.l10n.inquiryEntryLabel(subtitle),
       excludeSemantics: true,
       child: Pressable(
         child: InkWell(
@@ -103,7 +106,9 @@ class _InquiriesEntryState extends State<InquiriesEntry> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        committee ? 'פניות מהדיירים' : 'פנייה פרטית לוועד',
+                        committee
+                            ? context.l10n.inquiryFromResidents
+                            : context.l10n.inquiryPrivateTitle,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: Space.xs),
@@ -211,7 +216,7 @@ class _InquiriesScreenState extends State<InquiriesScreen> {
     );
     if (id == null || !mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('הפנייה נשלחה לוועד')));
+        .showSnackBar(SnackBar(content: Text(context.l10n.inquirySent)));
     await _load();
   }
 
@@ -236,14 +241,18 @@ class _InquiriesScreenState extends State<InquiriesScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: Text(committee ? 'פניות מהדיירים' : 'פניות לוועד'),
+          title: Text(
+            committee
+                ? context.l10n.inquiryFromResidents
+                : context.l10n.inquiryListTitle,
+          ),
           backgroundColor: Colors.transparent,
         ),
         floatingActionButton: FloatingActionButton.extended(
           key: const Key('inquiry-new'),
           onPressed: _compose,
           icon: const Icon(Icons.edit_outlined),
-          label: const Text('פנייה חדשה'),
+          label: Text(context.l10n.inquiryNew),
         ),
         body: RefreshIndicator(
           onRefresh: _load,
@@ -254,8 +263,8 @@ class _InquiriesScreenState extends State<InquiriesScreen> {
             children: [
               Text(
                 committee
-                    ? 'פניות פרטיות שהדיירים שלחו לוועד. רק חברי הוועד רואים אותן, והתשובה נשלחת בשם ״הוועד״.'
-                    : 'הפנייה נשלחת רק לוועד, ולא מופיעה בלוח. אפשר להמשיך לכתוב באותה פנייה עד שהעניין נסגר.',
+                    ? context.l10n.inquiryIntroCommittee
+                    : context.l10n.inquiryIntroResident,
                 style: TextStyle(color: context.glass.muted),
               ),
               const SizedBox(height: Space.l),
@@ -271,24 +280,31 @@ class _InquiriesScreenState extends State<InquiriesScreen> {
                   error: true,
                   action: TextButton(
                     onPressed: loading ? null : _load,
-                    child: const Text('ניסיון נוסף'),
+                    child: Text(context.l10n.commonRetry),
                   ),
                 )
               else if (!loaded)
-                const LoadingState(label: 'טוענים את הפניות…')
+                LoadingState(label: context.l10n.inquiryListLoading)
               else if (items.isEmpty)
                 StateMessage(
                   icon: Icons.mark_email_read_outlined,
-                  title: committee ? 'אין עדיין פניות' : 'עוד לא פנית לוועד',
+                  title: committee
+                      ? context.l10n.inquiryEmptyTitleCommittee
+                      : context.l10n.inquiryEmptyTitleResident,
                   text: committee
-                      ? 'כשדייר ישלח פנייה פרטית, היא תופיע כאן.'
-                      : 'למשל תקלה בבניין, בקשה, או משהו שלא נעים לכתוב בלוח.',
+                      ? context.l10n.inquiryEmptyTextCommittee
+                      : context.l10n.inquiryEmptyTextResident,
                 )
               else ...[
                 if (open.isNotEmpty)
-                  SectionTitle(committee ? 'מחכות לטיפול' : 'פתוחות'),
+                  SectionTitle(
+                    committee
+                        ? context.l10n.inquirySectionWaiting
+                        : context.l10n.inquirySectionOpen,
+                  ),
                 for (final i in open) _row(i, committee),
-                if (handled.isNotEmpty) const SectionTitle('טופלו'),
+                if (handled.isNotEmpty)
+                  SectionTitle(context.l10n.inquirySectionHandled),
                 for (final i in handled) _row(i, committee),
               ],
             ],
@@ -301,7 +317,9 @@ class _InquiriesScreenState extends State<InquiriesScreen> {
   Widget _row(InquirySummary i, bool committee) {
     final t = context.glass;
     final who = committee
-        ? (i.mine ? 'הפנייה שלך' : '${i.author} · דירה ${i.apartment}')
+        ? (i.mine
+              ? context.l10n.inquiryYours
+              : context.l10n.inquiryAuthorLine(i.author, i.apartment))
         : null;
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.s),
@@ -310,8 +328,8 @@ class _InquiriesScreenState extends State<InquiriesScreen> {
         label: [
           i.subject,
           ?who,
-          if (i.unread) 'הודעה חדשה',
-          if (i.handled) 'טופל',
+          if (i.unread) context.l10n.inquiryNewMessage,
+          if (i.handled) context.l10n.inquiryHandled,
         ].join('. '),
         excludeSemantics: true,
         child: Pressable(
@@ -370,7 +388,7 @@ class _InquiriesScreenState extends State<InquiriesScreen> {
                   if (i.handled) ...[
                     const SizedBox(height: Space.s),
                     SoftTag(
-                      'טופל',
+                      context.l10n.inquiryHandled,
                       color: t.muted,
                       icon: Icons.check_circle_outline_rounded,
                     ),
@@ -436,12 +454,12 @@ class _InquiryComposerState extends State<InquiryComposer> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'פנייה פרטית לוועד',
+              context.l10n.inquiryPrivateTitle,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: Space.xs),
             Text(
-              'רק חברי הוועד יראו את הפנייה. השכנים לא רואים אותה.',
+              context.l10n.inquiryComposerExplain,
               style: TextStyle(color: context.glass.muted),
             ),
             const SizedBox(height: Space.l),
@@ -450,12 +468,13 @@ class _InquiryComposerState extends State<InquiryComposer> {
               controller: subject,
               maxLength: 80,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'נושא',
-                hintText: 'למשל: נזילה בחדר המדרגות',
+              decoration: InputDecoration(
+                labelText: context.l10n.inquirySubjectLabel,
+                hintText: context.l10n.inquirySubjectHint,
               ),
-              validator: (v) =>
-                  (v ?? '').trim().isEmpty ? 'יש לכתוב נושא' : null,
+              validator: (v) => (v ?? '').trim().isEmpty
+                  ? context.l10n.inquirySubjectRequired
+                  : null,
             ),
             const SizedBox(height: Space.s),
             TextFormField(
@@ -464,12 +483,13 @@ class _InquiryComposerState extends State<InquiryComposer> {
               maxLength: 2000,
               minLines: 4,
               maxLines: 8,
-              decoration: const InputDecoration(
-                labelText: 'ההודעה',
+              decoration: InputDecoration(
+                labelText: context.l10n.inquiryBodyLabel,
                 alignLabelWithHint: true,
               ),
-              validator: (v) =>
-                  (v ?? '').trim().isEmpty ? 'יש לכתוב הודעה' : null,
+              validator: (v) => (v ?? '').trim().isEmpty
+                  ? context.l10n.inquiryBodyRequired
+                  : null,
             ),
             if (error != null) ...[
               const SizedBox(height: Space.s),
@@ -480,7 +500,11 @@ class _InquiryComposerState extends State<InquiryComposer> {
               key: const Key('inquiry-send'),
               onPressed: sending ? null : _send,
               icon: const Icon(Icons.send_rounded),
-              label: Text(sending ? 'שולחים…' : 'שליחה לוועד'),
+              label: Text(
+                sending
+                    ? context.l10n.inquirySending
+                    : context.l10n.inquirySendToCommittee,
+              ),
             ),
           ],
         ),
@@ -557,7 +581,7 @@ class _InquiryThreadScreenState extends State<InquiryThreadScreen> {
     await _run(() async {
       await widget.repository.reply(widget.inquiryId, text);
       reply.clear();
-    }, 'ההודעה נשלחה');
+    }, context.l10n.inquiryMessageSent);
   }
 
   @override
@@ -568,7 +592,7 @@ class _InquiryThreadScreenState extends State<InquiryThreadScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: Text(th?.subject ?? 'פנייה לוועד'),
+          title: Text(th?.subject ?? context.l10n.inquiryThreadTitle),
           backgroundColor: Colors.transparent,
         ),
         body: th == null
@@ -581,10 +605,10 @@ class _InquiryThreadScreenState extends State<InquiryThreadScreen> {
                         error: true,
                         action: TextButton(
                           onPressed: _load,
-                          child: const Text('ניסיון נוסף'),
+                          child: Text(context.l10n.commonRetry),
                         ),
                       )
-                    : const LoadingState(label: 'טוענים את הפנייה…'),
+                    : LoadingState(label: context.l10n.inquiryThreadLoading),
               )
             : Column(
                 children: [
@@ -600,17 +624,20 @@ class _InquiryThreadScreenState extends State<InquiryThreadScreen> {
                           children: [
                             if (th.asCommittee)
                               SoftTag(
-                                '${th.author} · דירה ${th.apartment}',
+                                context.l10n.inquiryAuthorLine(
+                                  th.author,
+                                  th.apartment,
+                                ),
                                 icon: Icons.person_outline_rounded,
                               ),
                             th.handled
                                 ? SoftTag(
-                                    'טופל',
+                                    context.l10n.inquiryHandled,
                                     color: t.muted,
                                     icon: Icons.check_circle_outline_rounded,
                                   )
-                                : const SoftTag(
-                                    'פתוחה',
+                                : SoftTag(
+                                    context.l10n.inquiryOpen,
                                     icon: Icons.mark_email_unread_outlined,
                                   ),
                           ],
@@ -618,7 +645,7 @@ class _InquiryThreadScreenState extends State<InquiryThreadScreen> {
                         if (!th.asCommittee) ...[
                           const SizedBox(height: Space.s),
                           Text(
-                            'רק הוועד רואה את השיחה הזו.',
+                            context.l10n.inquiryThreadPrivacy,
                             style: TextStyle(color: t.muted, fontSize: 13),
                           ),
                         ],
@@ -637,8 +664,8 @@ class _InquiryThreadScreenState extends State<InquiryThreadScreen> {
                                         !th.handled,
                                       ),
                                       th.handled
-                                          ? 'הפנייה נפתחה מחדש'
-                                          : 'הפנייה סומנה כטופלה',
+                                          ? context.l10n.inquiryReopened
+                                          : context.l10n.inquiryMarkedHandled,
                                     ),
                               icon: Icon(
                                 th.handled
@@ -646,7 +673,9 @@ class _InquiryThreadScreenState extends State<InquiryThreadScreen> {
                                     : Icons.check_circle_outline_rounded,
                               ),
                               label: Text(
-                                th.handled ? 'פתיחה מחדש' : 'סימון ״טופל״',
+                                th.handled
+                                    ? context.l10n.inquiryReopen
+                                    : context.l10n.inquiryMarkHandled,
                               ),
                             ),
                           ),
@@ -679,10 +708,12 @@ class _InquiryThreadScreenState extends State<InquiryThreadScreen> {
                                 maxLength: 2000,
                                 decoration: InputDecoration(
                                   hintText: th.asCommittee
-                                      ? 'תשובה בשם הוועד…'
+                                      ? context.l10n.inquiryReplyHintCommittee
                                       : (th.handled
-                                            ? 'כתיבה תפתח את הפנייה מחדש…'
-                                            : 'הוספת הודעה…'),
+                                            ? context
+                                                  .l10n
+                                                  .inquiryReplyHintHandled
+                                            : context.l10n.inquiryReplyHint),
                                   filled: false,
                                   border: InputBorder.none,
                                   enabledBorder: InputBorder.none,
@@ -693,7 +724,7 @@ class _InquiryThreadScreenState extends State<InquiryThreadScreen> {
                             ),
                             IconButton(
                               key: const Key('inquiry-reply-send'),
-                              tooltip: 'שליחה',
+                              tooltip: context.l10n.inquirySend,
                               onPressed: busy ? null : _send,
                               icon: Icon(Icons.send_rounded, color: t.accent),
                             ),
@@ -731,7 +762,12 @@ class _InquiryThreadScreenState extends State<InquiryThreadScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${m.mine ? 'אני' : m.name} · ${inquiryTime(m.createdAt)}',
+                // Committee answers carry a fixed Hebrew signature from the server.
+                '${m.mine
+                    ? context.l10n.commonMe
+                    : m.fromCommittee
+                    ? context.l10n.inquiryCommitteeName
+                    : m.name} · ${inquiryTime(m.createdAt)}',
                 style: TextStyle(
                   color: m.fromCommittee ? t.accent : t.muted,
                   fontSize: 12,

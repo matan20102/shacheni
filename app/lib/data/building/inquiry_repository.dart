@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../l10n/l10n.dart';
 import 'building_error.dart';
 
 /// A private message thread between a resident and the house committee.
@@ -177,8 +178,8 @@ class LocalInquiryRepository implements InquiryRepository {
   LocalInquiryRepository({
     required this.apartmentFor,
     required this.isCommitteeFor,
-    this.name = 'אני',
-  });
+    String? name,
+  }) : name = name ?? tr.commonMe;
   final String? Function(String buildingId) apartmentFor;
   final bool Function(String buildingId) isCommitteeFor;
   final String name;
@@ -362,9 +363,9 @@ String inquiryError(Object error) {
   final message = error is PostgrestException
       ? error.message
       : error.toString();
-  if (message.contains('INVALID_ARGUMENT')) return 'יש לכתוב נושא והודעה.';
+  if (message.contains('INVALID_ARGUMENT')) return tr.inquiryErrorInvalid;
   if (message.contains('TRY_LATER')) {
-    return 'נשלחו הרבה פניות היום. אפשר להמשיך באחת הפניות הקיימות או לנסות שוב מחר.';
+    return tr.inquiryErrorTryLater;
   }
   return buildingErrorMessage(error);
 }

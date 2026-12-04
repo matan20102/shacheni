@@ -3,6 +3,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../l10n/l10n.dart';
+
 /// Light-theme values, kept for code that has no [BuildContext] (e.g. the
 /// printable lobby notice, which is always on white). Widgets inside the app
 /// use [GlassContext.glass] so they follow light/dark mode.
@@ -826,8 +828,10 @@ class _TopFadeState extends State<TopFade> {
 /// Placeholder shapes in the layout of the home screen, gently pulsing,
 /// shown while the building loads.
 class SkeletonPage extends StatefulWidget {
-  const SkeletonPage({super.key, this.label = 'טוענים…'});
-  final String label;
+  const SkeletonPage({super.key, this.label});
+
+  /// What is loading, for screen readers. Without one, a general "loading".
+  final String? label;
   @override
   State<SkeletonPage> createState() => _SkeletonPageState();
 }
@@ -872,7 +876,7 @@ class _SkeletonPageState extends State<SkeletonPage>
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: widget.label,
+    label: widget.label ?? context.l10n.glassLoading,
     liveRegion: true,
     child: ExcludeSemantics(
       child: SafeArea(

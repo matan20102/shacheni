@@ -17,7 +17,7 @@ extension _JoinRequests on _BuildingExperienceState {
         }, refresh: false); // apply() already reloads the application state.
         if (!ctx.mounted || !mounted) return;
         Navigator.pop(ctx);
-        _message('הבקשה נשלחה. נעדכן אותך כשההצטרפות תאושר.');
+        _message(context.l10n.joinRequestSent);
       },
     ),
   );
@@ -74,12 +74,12 @@ extension _JoinRequests on _BuildingExperienceState {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'עדכונים ובקשות',
+                    context.l10n.joinUpdatesTitle,
                     style: Theme.of(ctx).textTheme.headlineMedium,
                   ),
                   const SizedBox(height: Space.s),
                   Text(
-                    'הגישה לתוכן הבניין נפתחת רק אחרי האישורים הנדרשים.',
+                    context.l10n.joinUpdatesIntro,
                     style: TextStyle(color: context.glass.muted),
                   ),
                   const SizedBox(height: Space.xl),
@@ -87,11 +87,11 @@ extension _JoinRequests on _BuildingExperienceState {
                       notes.isEmpty &&
                       vm.pending.isEmpty &&
                       vm.inbox.isEmpty)
-                    const GlassPanel(
+                    GlassPanel(
                       child: _FeatureLine(
                         Icons.check_circle_outline,
-                        'הכול מעודכן',
-                        'אין כרגע עדכונים חדשים או בקשות.',
+                        context.l10n.joinUpToDateTitle,
+                        context.l10n.joinUpToDateBody,
                       ),
                     ),
                   for (final update in updates) ...[
@@ -102,8 +102,8 @@ extension _JoinRequests on _BuildingExperienceState {
                         children: [
                           _FeatureLine(
                             Icons.check_circle_outline,
-                            'התקבלת לבניין',
-                            'ההצטרפות ל${update.buildingName} אושרה. ברוכים הבאים!',
+                            context.l10n.joinAcceptedTitle,
+                            context.l10n.joinAcceptedBody(update.buildingName),
                           ),
                           const SizedBox(height: Space.m),
                           TextButton.icon(
@@ -119,7 +119,7 @@ extension _JoinRequests on _BuildingExperienceState {
                                     );
                                   },
                             icon: const Icon(Icons.home_outlined),
-                            label: const Text('לפתוח את הבניין'),
+                            label: Text(context.l10n.joinOpenBuilding),
                           ),
                         ],
                       ),
@@ -154,7 +154,7 @@ extension _JoinRequests on _BuildingExperienceState {
                                         unawaited(_openInquiries(note));
                                       },
                                 icon: const Icon(Icons.forum_outlined),
-                                label: const Text('לפניות לוועד'),
+                                label: Text(context.l10n.joinToInquiries),
                               ),
                             ],
                           );
@@ -164,13 +164,13 @@ extension _JoinRequests on _BuildingExperienceState {
                     const SizedBox(height: Space.m),
                   ],
                   if (vm.pending.isNotEmpty)
-                    const SectionTitle('בקשות ההצטרפות שלי'),
+                    SectionTitle(context.l10n.joinMyRequests),
                   for (final application in [...vm.pending, ...vm.inbox]) ...[
                     _pendingCard(application),
                     const SizedBox(height: Space.m),
                     if (!vm.live)
-                      const SoftTag(
-                        'כלי בדיקה · הדמיית מנהלים',
+                      SoftTag(
+                        context.l10n.joinDemoAdminsTag,
                         icon: Icons.science_outlined,
                       ),
                     const SizedBox(height: Space.s),
@@ -186,8 +186,8 @@ extension _JoinRequests on _BuildingExperienceState {
                                 : () => _approve(application, true),
                             child: Text(
                               vm.live
-                                  ? 'אישור הצטרפות לבניין'
-                                  : 'הדמיית אישור מנהל הבניין',
+                                  ? context.l10n.joinApproveBuilding
+                                  : context.l10n.joinDemoApproveBuilding,
                             ),
                           ),
                         if (application.apartmentHasAdmin &&
@@ -199,8 +199,8 @@ extension _JoinRequests on _BuildingExperienceState {
                                 : () => _approve(application, false),
                             child: Text(
                               vm.live
-                                  ? 'אישור הצטרפות לדירה'
-                                  : 'הדמיית אישור מנהל הדירה',
+                                  ? context.l10n.joinApproveApartment
+                                  : context.l10n.joinDemoApproveApartment,
                             ),
                           ),
                       ],
@@ -212,14 +212,14 @@ extension _JoinRequests on _BuildingExperienceState {
                             : () => _perform(
                                 () => vm.repository.withdraw(application.id),
                               ),
-                        child: const Text('ביטול הבקשה'),
+                        child: Text(context.l10n.joinWithdraw),
                       )
                     else if (application.canApproveBuilding ||
                         application.canApproveApartment)
                       TextButton(
                         key: ValueKey('application-reject-${application.id}'),
                         onPressed: vm.busy ? null : () => _reject(application),
-                        child: const Text('דחיית הבקשה'),
+                        child: Text(context.l10n.joinReject),
                       ),
                     const SizedBox(height: Space.xl),
                   ],
@@ -249,20 +249,20 @@ extension _JoinRequests on _BuildingExperienceState {
             ),
           ),
         Text(
-          'דירה ${a.apartment}',
+          context.l10n.joinApartmentLabel(a.apartment),
           style: TextStyle(color: context.glass.muted),
         ),
         const SizedBox(height: Space.l),
-        _approvalLine('מנהל הבניין', a.buildingApproved),
+        _approvalLine(context.l10n.joinBuildingAdmin, a.buildingApproved),
         if (a.apartmentHasAdmin) ...[
           const SizedBox(height: Space.s),
-          _approvalLine('מנהל הדירה', a.apartmentApproved),
+          _approvalLine(context.l10n.joinApartmentAdmin, a.apartmentApproved),
         ] else ...[
           const SizedBox(height: Space.s),
           Text(
             a.mine
-                ? 'דירה חדשה: לאחר אישור הבניין תהיה מנהל הדירה הראשון.'
-                : 'דירה חדשה: המצטרף הראשון יהפוך למנהל הדירה.',
+                ? context.l10n.joinNewApartmentMine
+                : context.l10n.joinNewApartmentOther,
             style: TextStyle(fontSize: 12, color: context.glass.muted),
           ),
         ],
@@ -280,7 +280,7 @@ extension _JoinRequests on _BuildingExperienceState {
       const SizedBox(width: Space.s),
       Expanded(child: Text(label)),
       Text(
-        approved ? 'אושר' : 'ממתין לאישור',
+        approved ? context.l10n.joinApproved : context.l10n.joinWaiting,
         style: TextStyle(
           color: approved ? context.glass.accent : context.glass.muted,
           fontSize: 12,
@@ -295,8 +295,9 @@ extension _JoinRequests on _BuildingExperienceState {
     );
     if (!succeeded || !mounted) return;
     if (a.mine && vm.homes.any((h) => h.id == a.building.id)) {
+      final approved = context.l10n.joinApprovedSwitch;
       await _perform(() => vm.select(a.building.id), refresh: false);
-      _message('ההצטרפות אושרה. אפשר לעבור לבניין החדש למעלה.');
+      _message(approved);
     }
   }
 
@@ -304,19 +305,17 @@ extension _JoinRequests on _BuildingExperienceState {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('לדחות את הבקשה של ${a.applicantName}?'),
-        content: const Text(
-          'המבקש יקבל עדכון שהבקשה לא אושרה, ויוכל לשלוח בקשה חדשה.',
-        ),
+        title: Text(ctx.l10n.joinRejectTitle(a.applicantName)),
+        content: Text(ctx.l10n.joinRejectBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('ביטול'),
+            child: Text(ctx.l10n.commonCancel),
           ),
           FilledButton(
             key: const Key('application-reject-confirm'),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('דחיית הבקשה'),
+            child: Text(ctx.l10n.joinReject),
           ),
         ],
       ),
@@ -341,59 +340,58 @@ extension _JoinRequests on _BuildingExperienceState {
   }
 
   ({IconData icon, String title, String body}) _updateText(BuildingUpdate u) {
+    final l10n = context.l10n;
     final when = u.startsAt == null ? '' : ' · ${parkingTime(u.startsAt!)}';
-    final quote = u.text.isEmpty ? '' : '\n״${u.text}״';
+    final quote = u.text.isEmpty ? '' : '\n${l10n.joinUpdateQuote(u.text)}';
     return switch (u.type) {
       'community.application_rejected' => (
         icon: Icons.info_outline_rounded,
-        title: 'הבקשה לא אושרה',
-        body:
-            'בקשת ההצטרפות ל${u.buildingName} לא אושרה. אפשר לבדוק את הפרטים ולשלוח בקשה חדשה.',
+        title: l10n.joinUpdateRejectedTitle,
+        body: l10n.joinUpdateRejectedBody(u.buildingName),
       ),
       'community.member_removed' => (
         icon: Icons.info_outline_rounded,
-        title: 'החברות בבניין הסתיימה',
-        body: 'מנהל הבניין הסיר את החברות שלך ב${u.buildingName}.',
+        title: l10n.joinUpdateRemovedTitle,
+        body: l10n.joinUpdateRemovedBody(u.buildingName),
       ),
       'board.reply' => (
         icon: Icons.chat_bubble_outline_rounded,
-        title: 'תגובה חדשה לפרסום שלך',
+        title: l10n.joinUpdateBoardReplyTitle,
         body: '${u.buildingName}$quote',
       ),
       'board.report' => (
         icon: Icons.flag_outlined,
-        title: 'דיווח על תוכן בלוח',
-        body:
-            '${u.buildingName}$quote\nאפשר לטפל בדיווח ממסך מידע וניהול הבניין.',
+        title: l10n.joinUpdateBoardReportTitle,
+        body: '${u.buildingName}$quote\n${l10n.joinUpdateBoardReportHint}',
       ),
       'parking.booked' => (
         icon: Icons.local_parking_rounded,
-        title: 'החניה שלכם הוזמנה',
-        body: 'חניה ${u.text}$when · ${u.buildingName}',
+        title: l10n.joinUpdateParkingBookedTitle,
+        body: l10n.joinUpdateParkingBookedBody(u.text, when, u.buildingName),
       ),
       'parking.booking_cancelled' => (
         icon: Icons.local_parking_rounded,
-        title: 'הזמנת חניה בוטלה',
-        body: 'חניה ${u.text}$when חזרה להיות פנויה לשכנים.',
+        title: l10n.joinUpdateParkingBookingCancelledTitle,
+        body: l10n.joinUpdateParkingBookingCancelledBody(u.text, when),
       ),
       'parking.offer_cancelled' => (
         icon: Icons.local_parking_rounded,
-        title: 'שיתוף החניה בוטל',
-        body: 'חניה ${u.text}$when כבר אינה שמורה לך.',
+        title: l10n.joinUpdateParkingOfferCancelledTitle,
+        body: l10n.joinUpdateParkingOfferCancelledBody(u.text, when),
       ),
       'committee.inquiry' => (
         icon: Icons.mark_email_unread_outlined,
-        title: 'פנייה חדשה לוועד',
+        title: l10n.joinUpdateInquiryTitle,
         body: '${u.buildingName}$quote',
       ),
       'committee.inquiry_reply' => (
         icon: Icons.mark_email_unread_outlined,
-        title: 'הוועד ענה לפנייה שלך',
+        title: l10n.joinUpdateInquiryReplyTitle,
         body: '${u.buildingName}$quote',
       ),
       _ => (
         icon: Icons.notifications_none_rounded,
-        title: 'עדכון חדש',
+        title: l10n.joinUpdateGenericTitle,
         body: u.buildingName,
       ),
     };
@@ -475,7 +473,7 @@ class _JoinFormState extends State<_JoinForm> with _AsyncForm<_JoinForm> {
   void _checkCode() {
     if (submitting) return;
     if (code.text.trim().isEmpty) {
-      setState(() => error = 'יש להזין את קוד הבניין');
+      setState(() => error = context.l10n.joinCodeRequired);
       return;
     }
     submit(() async {
@@ -484,7 +482,7 @@ class _JoinFormState extends State<_JoinForm> with _AsyncForm<_JoinForm> {
       setState(() {
         _resetApartment();
         found = result;
-        error = found == null ? 'לא נמצא בניין עם הקוד הזה' : null;
+        error = found == null ? context.l10n.joinCodeNotFound : null;
       });
       _queueApartmentCheck();
     });
@@ -508,15 +506,15 @@ class _JoinFormState extends State<_JoinForm> with _AsyncForm<_JoinForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Eyebrow('מצטרפים לשכנים'),
+          Eyebrow(context.l10n.joinFormEyebrow),
           const SizedBox(height: Space.s),
           Text(
-            'יש לך מקום כאן.',
+            context.l10n.joinFormTitle,
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           const SizedBox(height: Space.s),
           Text(
-            'מזינים את הקוד שקיבלת ממנהל הבניין.',
+            context.l10n.joinFormIntro,
             style: TextStyle(color: context.glass.muted),
           ),
           const SizedBox(height: Space.xxl),
@@ -529,7 +527,7 @@ class _JoinFormState extends State<_JoinForm> with _AsyncForm<_JoinForm> {
             textInputAction: TextInputAction.search,
             onSubmitted: (_) => _checkCode(),
             decoration: InputDecoration(
-              labelText: 'קוד בניין',
+              labelText: context.l10n.joinCodeLabel,
               errorText: error,
             ),
             onChanged: (_) => setState(() {
@@ -541,13 +539,13 @@ class _JoinFormState extends State<_JoinForm> with _AsyncForm<_JoinForm> {
           const SizedBox(height: Space.m),
           if (!widget.repository.isRemote)
             Text(
-              'קוד לבדיקה: NEIGHBOR. בדירות 1, 2 ו־12 יש מנהל דירה.',
+              context.l10n.joinDemoCodeHint,
               style: TextStyle(fontSize: 12, color: context.glass.muted),
             ),
           const SizedBox(height: Space.m),
           OutlinedButton(
             onPressed: submitting ? null : _checkCode,
-            child: const Text('בדיקת הקוד'),
+            child: Text(context.l10n.joinCheckCode),
           ),
           if (submitError != null)
             Text(submitError!, style: TextStyle(color: context.glass.error)),
@@ -569,14 +567,14 @@ class _JoinFormState extends State<_JoinForm> with _AsyncForm<_JoinForm> {
             const SizedBox(height: Space.m),
             if (checkingApartment)
               Text(
-                'בודקים את הדירה…',
+                context.l10n.joinCheckingApartment,
                 style: TextStyle(color: context.glass.muted),
               ),
             if (lookupError != null) ...[
               Text(lookupError!, style: TextStyle(color: context.glass.error)),
               TextButton(
                 onPressed: _queueApartmentCheck,
-                child: const Text('בדיקת הדירה מחדש'),
+                child: Text(context.l10n.joinCheckApartmentAgain),
               ),
             ],
             if (status != null) ...[
@@ -585,20 +583,22 @@ class _JoinFormState extends State<_JoinForm> with _AsyncForm<_JoinForm> {
                   status!.exists
                       ? Icons.verified_user_outlined
                       : Icons.home_outlined,
-                  status!.exists ? 'מצטרפים לבית קיים' : 'בית חדש בבניין',
+                  status!.exists
+                      ? context.l10n.joinExistingHomeTitle
+                      : context.l10n.joinNewHomeTitle,
                   status!.hasAdmin
-                      ? 'הבקשה תועבר לאישור מנהל הבניין ומנהל הבית. נדרשים שני האישורים לפני פתיחת הגישה.'
+                      ? context.l10n.joinNeedsBothApprovals
                       : status!.exists
-                      ? 'הבקשה תועבר לאישור מנהל הבניין. שם הבית הקיים נשמר.'
-                      : 'לאחר אישור מנהל הבניין תהיו מנהלי הבית הראשונים.',
+                      ? context.l10n.joinExistingHomeNote
+                      : context.l10n.joinNewHomeNote,
                 ),
               ),
               if (!status!.exists) ...[
                 const SizedBox(height: Space.l),
                 _field(
                   household,
-                  'שם הבית · לא חובה',
-                  'למשל: משפחת כהן',
+                  context.l10n.joinHouseholdLabel,
+                  context.l10n.joinHouseholdHint,
                   required: false,
                   maxLength: 60,
                   key: const Key('join-household-name'),
@@ -606,7 +606,13 @@ class _JoinFormState extends State<_JoinForm> with _AsyncForm<_JoinForm> {
               ],
             ],
             const SizedBox(height: Space.l),
-            _field(floor, 'קומה · לא חובה', '', required: false, maxLength: 20),
+            _field(
+              floor,
+              context.l10n.joinFloorLabel,
+              '',
+              required: false,
+              maxLength: 20,
+            ),
             const SizedBox(height: Space.xl),
             SizedBox(
               width: double.infinity,
@@ -626,7 +632,7 @@ class _JoinFormState extends State<_JoinForm> with _AsyncForm<_JoinForm> {
                           );
                         }
                       },
-                child: const Text('שליחת בקשת הצטרפות'),
+                child: Text(context.l10n.joinSubmit),
               ),
             ),
           ],

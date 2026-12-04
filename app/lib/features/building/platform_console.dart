@@ -6,6 +6,7 @@ import 'package:flutter/widget_previews.dart';
 import '../../app/crash_reporting.dart';
 import '../../data/building/platform_repository.dart';
 import '../../data/building/supabase_building_repository.dart';
+import '../../l10n/l10n.dart';
 import 'glass_widgets.dart';
 
 @Preview(name: 'נייבור · ניהול המערכת', size: Size(390, 844))
@@ -60,7 +61,7 @@ class _ConsolePreviewRepository extends PlatformRepository {
   ]);
   @override
   Future<void> act(ConsoleAction action, String id, String note) async {
-    throw StateError('זוהי תצוגת עיצוב בלבד');
+    throw StateError(tr.platformPreviewOnly);
   }
 }
 
@@ -107,23 +108,24 @@ class _PlatformConsoleState extends State<PlatformConsole> {
   Widget build(BuildContext context) => GlassBackground(
     child: Scaffold(
       appBar: AppBar(
-        title: const Text('ניהול המערכת'),
+        title: Text(context.l10n.platformTitle),
         backgroundColor: Colors.transparent,
         actions: [
           if (crashReportingEnabled)
             IconButton(
               key: const Key('console-crash-test'),
-              tooltip: 'שליחת דיווח בדיקה לניטור הקריסות',
+              tooltip: context.l10n.platformCrashTestTooltip,
               icon: const Icon(Icons.bug_report_outlined),
               onPressed: () async {
                 final messenger = ScaffoldMessenger.of(context);
+                final l10n = context.l10n;
                 final sent = await sendCrashReportingTest();
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text(
                       sent
-                          ? 'נשלח דיווח בדיקה. הוא יופיע ב־Sentry תוך דקה.'
-                          : 'הדיווח לא נשלח. כדאי לבדוק את SENTRY_DSN.',
+                          ? l10n.platformCrashTestSent
+                          : l10n.platformCrashTestFailed,
                     ),
                   ),
                 );
@@ -142,7 +144,7 @@ class _PlatformConsoleState extends State<PlatformConsole> {
                   Padding(
                     padding: EdgeInsets.fromLTRB(20, 4, 20, 12),
                     child: Text(
-                      'משתמשים, בניינים ובקשות · שינויים נשמרים ביומן',
+                      context.l10n.platformSubtitle,
                       style: TextStyle(color: context.glass.muted),
                     ),
                   ),
@@ -178,9 +180,9 @@ class _PlatformConsoleState extends State<PlatformConsole> {
                       key: const Key('console-search'),
                       controller: search,
                       maxLength: 100,
-                      decoration: const InputDecoration(
-                        labelText: 'חיפוש',
-                        prefixIcon: Icon(Icons.search_rounded),
+                      decoration: InputDecoration(
+                        labelText: context.l10n.platformSearch,
+                        prefixIcon: const Icon(Icons.search_rounded),
                         counterText: '',
                       ),
                       onChanged: (value) {
@@ -208,14 +210,14 @@ class _PlatformConsoleState extends State<PlatformConsole> {
                                   TextButton(
                                     onPressed: () =>
                                         vm.load(nextOffset: vm.offset),
-                                    child: const Text('ניסיון נוסף'),
+                                    child: Text(context.l10n.commonRetry),
                                   ),
                                 ],
                               ),
                             ),
                           )
                         : vm.items.isEmpty && !vm.loading
-                        ? const Center(child: Text('לא נמצאו תוצאות'))
+                        ? Center(child: Text(context.l10n.platformNoResults))
                         : ListView.builder(
                             padding: const EdgeInsets.symmetric(horizontal: 20),
                             itemCount: vm.items.length,
@@ -289,14 +291,14 @@ class _PlatformConsoleState extends State<PlatformConsole> {
                           onPressed: vm.loading || vm.saving || vm.offset == 0
                               ? null
                               : () => vm.load(nextOffset: vm.offset - 25),
-                          child: const Text('הקודם'),
+                          child: Text(context.l10n.platformPrevious),
                         ),
-                        Text('עמוד ${vm.offset ~/ 25 + 1}'),
+                        Text(context.l10n.platformPage(vm.offset ~/ 25 + 1)),
                         TextButton(
                           onPressed: vm.loading || vm.saving || !vm.hasMore
                               ? null
                               : () => vm.load(nextOffset: vm.offset + 25),
-                          child: const Text('הבא'),
+                          child: Text(context.l10n.platformNext),
                         ),
                       ],
                     ),
@@ -366,11 +368,10 @@ class _ConsoleActionDialogState extends State<_ConsoleActionDialog> {
             Text(widget.item.title),
             const SizedBox(height: Space.m),
             Text(switch (widget.action) {
-              ConsoleAction.archive =>
-                'הבניין ייסגר לפעילות לכל הדיירים וההיסטוריה תישמר.',
-              ConsoleAction.restore =>
-                'הבניין יחזור לפעילות ולהצטרפות עם ההרשאות הקיימות.',
-              ConsoleAction.approveBuilding => 'האישור הוא מטעם הבניין. בדירה עם מנהל נדרש גם אישור מנהל הדירה.',
+              ConsoleAction.archive => context.l10n.platformArchiveExplain,
+              ConsoleAction.restore => context.l10n.platformRestoreExplain,
+              ConsoleAction.approveBuilding =>
+                context.l10n.platformApproveBuildingExplain,
             }),
             const SizedBox(height: Space.l),
             TextFormField(
@@ -378,10 +379,12 @@ class _ConsoleActionDialogState extends State<_ConsoleActionDialog> {
               controller: reason,
               enabled: !saving,
               maxLength: 300,
-              decoration: const InputDecoration(labelText: 'סיבת הפעולה'),
+              decoration: InputDecoration(
+                labelText: context.l10n.platformActionReason,
+              ),
               maxLines: 3,
               validator: (value) => (value?.trim().length ?? 0) < 3
-                  ? 'יש לציין סיבה קצרה לפעולה'
+                  ? context.l10n.platformActionReasonRequired
                   : null,
             ),
             if (error != null)
@@ -395,12 +398,16 @@ class _ConsoleActionDialogState extends State<_ConsoleActionDialog> {
       actions: [
         TextButton(
           onPressed: saving ? null : () => Navigator.pop(context, false),
-          child: const Text('ביטול'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           key: const Key('console-action-confirm'),
           onPressed: saving ? null : save,
-          child: Text(saving ? 'שומר…' : 'אישור הפעולה'),
+          child: Text(
+            saving
+                ? context.l10n.platformSaving
+                : context.l10n.platformConfirmAction,
+          ),
         ),
       ],
     ),

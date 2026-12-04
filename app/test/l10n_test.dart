@@ -3,6 +3,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shacheni_app/app/language.dart';
+import 'package:shacheni_app/data/building/building_repository.dart';
+import 'package:shacheni_app/features/building/account_widgets.dart';
+import 'package:shacheni_app/features/building/building_app.dart';
+import 'package:shacheni_app/features/building/glass_widgets.dart';
 import 'package:shacheni_app/features/building/invite_qr.dart';
 import 'package:shacheni_app/l10n/l10n.dart';
 
@@ -52,7 +57,95 @@ void main() {
     }
   });
 
-  test('only complete languages are offered to residents', () {
-    expect(appLocales, const [Locale('he')]);
+  test('the app is offered in Hebrew and English', () {
+    expect(appLocales, const [Locale('he'), Locale('en')]);
+  });
+
+  group('in English', () {
+    final hebrew = RegExp('[֐-׿]');
+    setUp(() => appLanguage.value = const Locale('en'));
+    tearDown(() => appLanguage.value = const Locale('he'));
+
+    Widget english(BuildingViewModel vm) => MaterialApp(
+      locale: const Locale('en'),
+      supportedLocales: appLocales,
+      localizationsDelegates: appLocalizationsDelegates,
+      theme: buildingTheme(),
+      home: BuildingExperience(viewModel: vm),
+    );
+
+    // Every piece of text on screen, including tooltips and screen-reader labels.
+    Set<String> shown(WidgetTester tester) => {
+      for (final t in tester.widgetList<Text>(find.byType(Text)))
+        t.data ?? t.textSpan?.toPlainText() ?? '',
+      for (final t in tester.widgetList<Tooltip>(find.byType(Tooltip)))
+        t.message ?? '',
+      for (final s in tester.widgetList<Semantics>(find.byType(Semantics)))
+        s.properties.label ?? '',
+    };
+
+    testWidgets('no Hebrew is left on any tab of a building', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final repo = LocalBuildingRepository(seed: false);
+      final home = repo.createBuilding('Oak House', 'Oak Street 18', '12', 2);
+      repo.publish(home, 'Lost keys near the elevator', PostKind.notice);
+      final vm = BuildingViewModel(repo)..enter();
+      addTearDown(vm.dispose);
+      await tester.pumpWidget(english(vm));
+      for (var tab = 0; tab < 4; tab++) {
+        vm.navigate(tab);
+        await tester.pumpAndSettle();
+        expect(
+          shown(tester).where(hebrew.hasMatch),
+          isEmpty,
+          reason: 'tab $tab',
+        );
+      }
+      expect(find.text('Building board'), findsWidgets);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('no Hebrew is left before joining a building', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final vm = BuildingViewModel(LocalBuildingRepository(seed: false))
+        ..enter();
+      addTearDown(vm.dispose);
+      await tester.pumpWidget(english(vm));
+      for (var tab = 0; tab < 4; tab++) {
+        vm.navigate(tab);
+        await tester.pumpAndSettle();
+        expect(
+          shown(tester).where(hebrew.hasMatch),
+          isEmpty,
+          reason: 'tab $tab',
+        );
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  testWidgets('choosing English in the language picker switches the app', (
+    tester,
+  ) async {
+    addTearDown(() => appLanguage.value = const Locale('he'));
+    await tester.pumpWidget(
+      ListenableBuilder(
+        listenable: appLanguage,
+        builder: (context, _) => MaterialApp(
+          locale: appLanguage.value,
+          supportedLocales: appLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: const Scaffold(body: LanguagePicker()),
+        ),
+      ),
+    );
+    expect(find.text('שפה'), findsOneWidget);
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(appLanguage.value, const Locale('en'));
+    expect(find.text('Language'), findsOneWidget);
+    expect(find.text('שפה'), findsNothing);
   });
 }
