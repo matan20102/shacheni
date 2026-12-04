@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The teal of the app icon (tool/icon/make_icons.mjs). -->
+    <color name="ic_launcher_background">#066E7A</color>
+</resources>
