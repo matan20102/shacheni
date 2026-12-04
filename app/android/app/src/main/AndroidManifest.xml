@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The app talks to the server. Debug builds get this from their own manifest;
+         release builds need it here. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="נייבור"
         android:name="${applicationName}"
@@ -24,6 +27,17 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Google sign-in returns from the browser to this address
+                 (kMobileAuthRedirect in lib/app/config.dart). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="com.shacheni.shacheniapp" android:host="login-callback"/>
+            </intent-filter>
+            <!-- Supabase handles the sign-in address; Flutter's Navigator must not
+                 also try to open it as a route (same as FlutterDeepLinkingEnabled on iOS). -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
