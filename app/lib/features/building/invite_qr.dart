@@ -4,6 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app/brand.dart';
 import '../../app/config.dart';
+import '../../l10n/l10n.dart';
 import 'glass_widgets.dart';
 
 /// QR code of the building's existing invitation link ([inviteLink]).
@@ -15,7 +16,7 @@ class InviteQrCode extends StatelessWidget {
   String get link => inviteLink(code);
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'קוד QR להצטרפות לבניין',
+    label: context.l10n.inviteQrLabel,
     image: true,
     child: QrImageView(
       data: link,
@@ -41,10 +42,13 @@ class InviteQrPanel extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('הזמנה בסריקה', style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          context.l10n.inviteQrTitle,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(height: Space.xs),
         Text(
-          'שכנים שסורקים את הקוד מגיעים ישר לבקשת הצטרפות. הגישה נפתחת רק אחרי אישור.',
+          context.l10n.inviteQrExplain,
           style: TextStyle(fontSize: 12, color: context.glass.muted),
         ),
         const SizedBox(height: Space.l),
@@ -64,7 +68,7 @@ class InviteQrPanel extends StatelessWidget {
             key: const Key('invite-qr-poster'),
             onPressed: () => showInvitePoster(context, name: name, code: code),
             icon: const Icon(Icons.print_outlined, size: 18),
-            label: const Text('מודעה ללוח בלובי'),
+            label: Text(context.l10n.invitePosterOpen),
           ),
         ),
       ],
@@ -91,6 +95,7 @@ class InvitePoster extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final link = inviteLink(code);
+    final l10n = context.l10n;
     // Printed on paper: always the light look, whatever the app mode.
     return Theme(
       data: buildingTheme(),
@@ -100,16 +105,16 @@ class InvitePoster extends StatelessWidget {
           backgroundColor: Colors.white,
           surfaceTintColor: Colors.white,
           foregroundColor: glassInk,
-          title: const Text('מודעה ללוח בלובי'),
+          title: Text(l10n.invitePosterOpen),
           actions: [
             IconButton(
-              tooltip: 'העתקת הקישור',
+              tooltip: l10n.inviteCopyLink,
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: link));
                 if (context.mounted) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(const SnackBar(content: Text('הקישור הועתק')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(l10n.inviteLinkCopied)),
+                  );
                 }
               },
               icon: const Icon(Icons.copy_outlined),
@@ -131,28 +136,31 @@ class InvitePoster extends StatelessWidget {
                     child: Column(
                       children: [
                         Text(
-                          'שכנים יקרים',
+                          l10n.invitePosterGreeting,
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.headlineMedium,
                         ),
                         const SizedBox(height: Space.s),
                         Text(
-                          'הצטרפו ל״$name״ ב$appNameHebrew: לוח הבניין, בקשות בין שכנים ושיתוף חניות.',
+                          l10n.invitePosterBody(name, appNameHebrew),
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
                         const SizedBox(height: Space.xxl),
                         InviteQrCode(code: code, size: qr),
                         const SizedBox(height: Space.xl),
-                        const Text(
-                          'סורקים במצלמה של הטלפון ושולחים בקשת הצטרפות',
+                        Text(
+                          l10n.invitePosterScan,
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 15, color: glassInk),
+                          style: const TextStyle(fontSize: 15, color: glassInk),
                         ),
                         const SizedBox(height: Space.xl),
-                        const Text(
-                          'או מזינים באפליקציה את קוד הבניין',
-                          style: TextStyle(fontSize: 13, color: glassMuted),
+                        Text(
+                          l10n.invitePosterOrCode,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: glassMuted,
+                          ),
                         ),
                         SelectableText(
                           code,

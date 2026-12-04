@@ -1,0 +1,30 @@
+{
+  "@@locale": "he",
+  "tabHome": "הבית שלי",
+  "@tabHome": {"description": "Bottom navigation: the resident's personal area"},
+  "tabBoard": "לוח הבניין",
+  "@tabBoard": {"description": "Bottom navigation: the building's message board"},
+  "tabParking": "חניה",
+  "@tabParking": {"description": "Bottom navigation: shared parking"},
+  "tabCommittee": "ועד בית",
+  "@tabCommittee": {"description": "Bottom navigation: house committee and payments"},
+  "inviteQrLabel": "קוד QR להצטרפות לבניין",
+  "@inviteQrLabel": {"description": "Screen-reader label of the invitation QR code"},
+  "inviteQrTitle": "הזמנה בסריקה",
+  "inviteQrExplain": "שכנים שסורקים את הקוד מגיעים ישר לבקשת הצטרפות. הגישה נפתחת רק אחרי אישור.",
+  "invitePosterOpen": "מודעה ללוח בלובי",
+  "@invitePosterOpen": {"description": "Button and page title: a printable notice for the lobby board"},
+  "inviteCopyLink": "העתקת הקישור",
+  "inviteLinkCopied": "הקישור הועתק",
+  "invitePosterGreeting": "שכנים יקרים",
+  "invitePosterBody": "הצטרפו ל״{building}״ ב{app}: לוח הבניין, בקשות בין שכנים ושיתוף חניות.",
+  "@invitePosterBody": {
+    "description": "Invitation text on the lobby notice",
+    "placeholders": {
+      "building": {"type": "String", "example": "הגפן 18"},
+      "app": {"type": "String", "example": "נייבור"}
+    }
+  },
+  "invitePosterScan": "סורקים במצלמה של הטלפון ושולחים בקשת הצטרפות",
+  "invitePosterOrCode": "או מזינים באפליקציה את קוד הבניין"
+}

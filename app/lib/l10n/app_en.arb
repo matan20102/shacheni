@@ -1,0 +1,17 @@
+{
+  "@@locale": "en",
+  "tabHome": "My home",
+  "tabBoard": "Building board",
+  "tabParking": "Parking",
+  "tabCommittee": "House committee",
+  "inviteQrLabel": "QR code for joining the building",
+  "inviteQrTitle": "Invite by scanning",
+  "inviteQrExplain": "Neighbors who scan the code go straight to a join request. Access opens only after approval.",
+  "invitePosterOpen": "Notice for the lobby board",
+  "inviteCopyLink": "Copy the link",
+  "inviteLinkCopied": "Link copied",
+  "invitePosterGreeting": "Dear neighbors",
+  "invitePosterBody": "Join \"{building}\" on {app}: the building board, requests between neighbors and shared parking.",
+  "invitePosterScan": "Scan with your phone camera and send a join request",
+  "invitePosterOrCode": "Or enter the building code in the app"
+}
