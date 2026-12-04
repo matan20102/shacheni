@@ -15,10 +15,10 @@ extension _BoardTab on _BuildingExperienceState {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Eyebrow('השיחה של הבניין'),
+                    Eyebrow(context.l10n.boardEyebrow),
                     const SizedBox(height: Space.xs),
                     Text(
-                      'לוח הבניין',
+                      context.l10n.tabBoard,
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                   ],
@@ -27,14 +27,14 @@ extension _BoardTab on _BuildingExperienceState {
               IconButton(
                 key: const Key('board-search'),
                 onPressed: vm.active == null ? null : _search,
-                tooltip: 'חיפוש ופרסומים קודמים',
+                tooltip: context.l10n.boardSearchTooltip,
                 icon: const Icon(Icons.search_rounded),
               ),
               const SizedBox(width: Space.xs),
               IconButton.filled(
                 key: const Key('board-new-post'),
                 onPressed: vm.active == null ? null : _compose,
-                tooltip: 'פרסום חדש',
+                tooltip: context.l10n.boardNewPost,
                 icon: const Icon(Icons.add_rounded),
               ),
             ],
@@ -46,7 +46,10 @@ extension _BoardTab on _BuildingExperienceState {
               ? ListView(
                   padding: const EdgeInsets.all(24),
                   children: [
-                    _notResident(Icons.forum_outlined, 'הפרסומים של השכנים'),
+                    _notResident(
+                      Icons.forum_outlined,
+                      context.l10n.boardNotResidentWhat,
+                    ),
                   ],
                 )
               : posts.isEmpty
@@ -54,8 +57,8 @@ extension _BoardTab on _BuildingExperienceState {
                   padding: const EdgeInsets.all(24),
                   children: [
                     _empty(
-                      'עוד אין כאן פרסומים',
-                      'יש משהו לשתף עם השכנים?',
+                      context.l10n.boardEmptyTitle,
+                      context.l10n.boardEmptyText,
                       _compose,
                     ),
                   ],
@@ -86,11 +89,11 @@ extension _BoardTab on _BuildingExperienceState {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.history_rounded, size: 18),
-          label: const Text('טעינת פרסומים קודמים'),
+          label: Text(context.l10n.boardLoadOlder),
         ),
         if (vm.olderError != null)
           Text(
-            'הטעינה נכשלה. אפשר לנסות שוב.',
+            context.l10n.boardLoadOlderFailed,
             style: TextStyle(fontSize: 12, color: context.glass.muted),
           ),
       ],
@@ -114,7 +117,7 @@ extension _BoardTab on _BuildingExperienceState {
             ),
             const SizedBox(width: Space.s),
             Text(
-              pinned.length == 1 ? 'נעוץ' : '${pinned.length} נעוצים',
+              context.l10n.boardPinnedCount(pinned.length),
               style: TextStyle(fontSize: 11, color: context.glass.accent),
             ),
             const SizedBox(width: Space.s),
@@ -158,7 +161,9 @@ extension _BoardTab on _BuildingExperienceState {
                         ? context.glass.onAccent
                         : context.glass.ink,
                     child: Text(
-                      post.author.isEmpty ? 'ש' : post.author.characters.first,
+                      post.author.isEmpty
+                          ? context.l10n.boardAuthorInitialFallback
+                          : post.author.characters.first,
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 12,
@@ -180,7 +185,15 @@ extension _BoardTab on _BuildingExperienceState {
                           ),
                         ),
                         Text(
-                          'דירה ${post.apartment.split(' · כניסה ').first} · ${post.kind == PostKind.request ? 'בקשת עזרה' : 'מודעה'} · ${_relative(post.createdAt)}',
+                          [
+                            context.l10n.shellApartment(
+                              post.apartment.split(' · כניסה ').first,
+                            ),
+                            post.kind == PostKind.request
+                                ? context.l10n.boardKindRequest
+                                : context.l10n.boardKindNotice,
+                            _relative(post.createdAt),
+                          ].join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -230,7 +243,9 @@ extension _BoardTab on _BuildingExperienceState {
               ),
               if (post.closed)
                 Text(
-                  post.kind == PostKind.request ? 'נפתר' : 'לא רלוונטי',
+                  post.kind == PostKind.request
+                      ? context.l10n.boardClosedSolved
+                      : context.l10n.boardClosedNotRelevant,
                   style: TextStyle(fontSize: 10, color: context.glass.muted),
                 ),
               Wrap(
@@ -241,8 +256,8 @@ extension _BoardTab on _BuildingExperienceState {
                     ActionChip(
                       padding: EdgeInsets.zero,
                       tooltip: post.myReactions.contains(reaction.key)
-                          ? 'ביטול התגובה ${reaction.key}'
-                          : 'הוספת תגובה ${reaction.key}',
+                          ? context.l10n.boardReactionRemove(reaction.key)
+                          : context.l10n.boardReactionAdd(reaction.key),
                       backgroundColor: post.myReactions.contains(reaction.key)
                           ? context.glass.accent.withValues(alpha: .28)
                           : context.glass.chip,
@@ -258,7 +273,7 @@ extension _BoardTab on _BuildingExperienceState {
                             ),
                     ),
                   PopupMenuButton<String>(
-                    tooltip: 'הוספת תגובה באימוג׳י',
+                    tooltip: context.l10n.boardReactionPick,
                     icon: Icon(
                       Icons.add_reaction_outlined,
                       size: 18,
@@ -298,33 +313,41 @@ extension _BoardTab on _BuildingExperienceState {
   );
 
   Widget _postOptions(BoardPost post) => PopupMenuButton<String>(
-    tooltip: 'אפשרויות פרסום',
+    tooltip: context.l10n.boardPostOptions,
     iconSize: 18,
     padding: EdgeInsets.zero,
     onSelected: (value) => _postAction(value, post),
     itemBuilder: (_) => [
       if (post.mine) ...[
-        const PopupMenuItem(value: 'edit', child: Text('עריכת פרסום')),
+        PopupMenuItem(value: 'edit', child: Text(context.l10n.boardEditPost)),
         PopupMenuItem(
           value: 'close',
           child: Text(
             post.closed
-                ? 'פתיחה מחדש'
+                ? context.l10n.boardReopen
                 : post.kind == PostKind.request
-                ? 'סימון כנפתר'
-                : 'לא רלוונטי יותר',
+                ? context.l10n.boardMarkSolved
+                : context.l10n.boardMarkNotRelevant,
           ),
         ),
       ],
       if (vm.active?.isAdmin ?? false)
         PopupMenuItem(
           value: 'pin',
-          child: Text(post.pinned ? 'ביטול נעיצה' : 'נעיצה בלוח'),
+          child: Text(
+            post.pinned ? context.l10n.boardUnpin : context.l10n.boardPin,
+          ),
         ),
       if (post.mine || (vm.active?.isAdmin ?? false))
-        const PopupMenuItem(value: 'delete', child: Text('מחיקת פרסום')),
+        PopupMenuItem(
+          value: 'delete',
+          child: Text(context.l10n.boardDeletePost),
+        ),
       if (!post.mine)
-        const PopupMenuItem(value: 'report', child: Text('דיווח והסתרה')),
+        PopupMenuItem(
+          value: 'report',
+          child: Text(context.l10n.boardReportAndHide),
+        ),
     ],
   );
 
@@ -369,16 +392,16 @@ extension _BoardTab on _BuildingExperienceState {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('למחוק את הפרסום?'),
-            content: const Text('גם התגובות לפרסום יימחקו.'),
+            title: Text(context.l10n.boardDeleteConfirmTitle),
+            content: Text(context.l10n.boardDeleteConfirmText),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('להשאיר'),
+                child: Text(context.l10n.boardDeleteKeep),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('למחוק'),
+                child: Text(context.l10n.boardDeleteConfirm),
               ),
             ],
           ),
@@ -405,22 +428,20 @@ extension _BoardTab on _BuildingExperienceState {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('לדווח למנהלי הבניין?'),
+        title: Text(context.l10n.boardReportTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'התוכן יוסתר אצלך, ומנהלי הבניין יחליטו אם להסיר אותו. הכותב לא יראה מי דיווח.',
-            ),
+            Text(context.l10n.boardReportExplain),
             const SizedBox(height: Space.m),
             TextField(
               key: const Key('report-reason'),
               maxLength: 300,
               maxLines: 2,
               onChanged: (value) => reason = value,
-              decoration: const InputDecoration(
-                labelText: 'מה הבעיה? (לא חובה)',
+              decoration: InputDecoration(
+                labelText: context.l10n.boardReportReasonLabel,
               ),
             ),
           ],
@@ -428,12 +449,12 @@ extension _BoardTab on _BuildingExperienceState {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('ביטול'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             key: const Key('report-confirm'),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('דיווח והסתרה'),
+            child: Text(context.l10n.boardReportAndHide),
           ),
         ],
       ),
@@ -442,7 +463,7 @@ extension _BoardTab on _BuildingExperienceState {
     final sent = await _perform(
       () => vm.repository.report(postId, replyId: replyId, reason: reason),
     );
-    if (sent && mounted) _message('הדיווח נשלח למנהלי הבניין.');
+    if (sent && mounted) _message(context.l10n.boardReportSent);
   }
 }
 
@@ -473,25 +494,27 @@ class _PostFormState extends State<_PostForm> with _AsyncForm<_PostForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Eyebrow('רק לשכנים בבניין שלך'),
+          Eyebrow(context.l10n.boardFormEyebrow),
           const SizedBox(height: Space.s),
           Text(
-            widget.post == null ? 'מה תרצה לשתף?' : 'עריכת הפרסום',
+            widget.post == null
+                ? context.l10n.boardFormTitleNew
+                : context.l10n.boardFormTitleEdit,
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           const SizedBox(height: Space.xxl),
           if (widget.post == null)
             SegmentedButton<PostKind>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: PostKind.notice,
-                  label: Text('מודעה'),
-                  icon: Icon(Icons.campaign_outlined),
+                  label: Text(context.l10n.boardKindNotice),
+                  icon: const Icon(Icons.campaign_outlined),
                 ),
                 ButtonSegment(
                   value: PostKind.request,
-                  label: Text('בקשת עזרה'),
-                  icon: Icon(Icons.waving_hand_outlined),
+                  label: Text(context.l10n.boardKindRequest),
+                  icon: const Icon(Icons.waving_hand_outlined),
                 ),
               ],
               selected: {kind},
@@ -506,11 +529,11 @@ class _PostFormState extends State<_PostForm> with _AsyncForm<_PostForm> {
             maxLength: 2000,
             decoration: InputDecoration(
               hintText: kind == PostKind.request
-                  ? 'איזו עזרה תשמח לקבל?'
-                  : 'עדכון קטן, שאלה או משהו טוב שקרה…',
+                  ? context.l10n.boardFormHintRequest
+                  : context.l10n.boardFormHintNotice,
             ),
             validator: (v) => (v?.trim().isEmpty ?? true)
-                ? 'יש לכתוב משהו לפני הפרסום'
+                ? context.l10n.boardFormEmpty
                 : null,
           ),
           if (widget.post == null) ...[
@@ -537,7 +560,11 @@ class _PostFormState extends State<_PostForm> with _AsyncForm<_PostForm> {
                         );
                       }
                     },
-              child: Text(widget.post == null ? 'פרסום בלוח' : 'שמירת השינוי'),
+              child: Text(
+                widget.post == null
+                    ? context.l10n.boardPublish
+                    : context.l10n.boardSaveChange,
+              ),
             ),
           ),
         ],
@@ -567,18 +594,27 @@ class _ConversationState extends State<_Conversation>
     final admin = widget.vm.active?.isAdmin ?? false;
     return PopupMenuButton<String>(
       key: ValueKey('reply-menu-${r.id}'),
-      tooltip: 'אפשרויות תגובה',
+      tooltip: context.l10n.boardReplyOptions,
       iconSize: 18,
       padding: EdgeInsets.zero,
       enabled: !submitting,
       onSelected: (value) => _replyAction(value, r, post),
       itemBuilder: (_) => [
         if (r.mine)
-          const PopupMenuItem(value: 'edit', child: Text('עריכת תגובה')),
+          PopupMenuItem(
+            value: 'edit',
+            child: Text(context.l10n.boardEditReply),
+          ),
         if (r.mine || admin)
-          const PopupMenuItem(value: 'delete', child: Text('מחיקת תגובה')),
+          PopupMenuItem(
+            value: 'delete',
+            child: Text(context.l10n.boardDeleteReply),
+          ),
         if (!r.mine)
-          const PopupMenuItem(value: 'report', child: Text('דיווח והסתרה')),
+          PopupMenuItem(
+            value: 'report',
+            child: Text(context.l10n.boardReportAndHide),
+          ),
       ],
     );
   }
@@ -591,7 +627,7 @@ class _ConversationState extends State<_Conversation>
         final saved = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('עריכת תגובה'),
+            title: Text(context.l10n.boardEditReply),
             content: TextFormField(
               key: const Key('reply-edit-text'),
               initialValue: r.text,
@@ -604,12 +640,12 @@ class _ConversationState extends State<_Conversation>
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('ביטול'),
+                child: Text(context.l10n.commonCancel),
               ),
               FilledButton(
                 key: const Key('reply-edit-save'),
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('שמירה'),
+                child: Text(context.l10n.boardSave),
               ),
             ],
           ),
@@ -635,9 +671,9 @@ class _ConversationState extends State<_Conversation>
           .where((p) => p.id == widget.postId)
           .firstOrNull;
       if (post == null) {
-        return const Padding(
-          padding: EdgeInsets.all(24),
-          child: Text('הפרסום אינו זמין בבניין הנוכחי.'),
+        return Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(context.l10n.boardPostUnavailable),
         );
       }
       return LayoutBuilder(
@@ -655,12 +691,12 @@ class _ConversationState extends State<_Conversation>
                       children: [
                         Expanded(
                           child: Text(
-                            'השיחה על הפרסום',
+                            context.l10n.boardConversationTitle,
                             style: Theme.of(context).textTheme.titleLarge,
                           ),
                         ),
                         IconButton(
-                          tooltip: 'סגירת שיחה',
+                          tooltip: context.l10n.boardCloseConversation,
                           onPressed: () => Navigator.pop(context),
                           icon: const Icon(Icons.close_rounded),
                         ),
@@ -692,10 +728,10 @@ class _ConversationState extends State<_Conversation>
                         ),
                         const SizedBox(height: Space.xl),
                         if (post.replies.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.all(20),
+                          Padding(
+                            padding: const EdgeInsets.all(20),
                             child: Text(
-                              'עוד אין תגובות. אפשר להתחיל את השיחה.',
+                              context.l10n.boardNoReplies,
                               textAlign: TextAlign.center,
                             ),
                           ),
@@ -712,7 +748,9 @@ class _ConversationState extends State<_Conversation>
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          r.mine ? 'אני' : r.author,
+                                          r.mine
+                                              ? context.l10n.commonMe
+                                              : r.author,
                                           style: TextStyle(
                                             fontSize: 12,
                                             color: context.glass.accent,
@@ -722,7 +760,7 @@ class _ConversationState extends State<_Conversation>
                                       ),
                                       if (r.edited)
                                         Text(
-                                          'נערך',
+                                          context.l10n.boardEdited,
                                           style: TextStyle(
                                             fontSize: 10,
                                             color: context.glass.muted,
@@ -750,7 +788,7 @@ class _ConversationState extends State<_Conversation>
                     ),
                   if (post.closed)
                     Text(
-                      'הפרסום סגור לתגובות. הכותב יכול לפתוח אותו מחדש.',
+                      context.l10n.boardClosedForReplies,
                       style: TextStyle(color: context.glass.muted),
                     )
                   else
@@ -763,8 +801,8 @@ class _ConversationState extends State<_Conversation>
                             minLines: 1,
                             maxLines: compact ? 1 : 3,
                             maxLength: 1000,
-                            decoration: const InputDecoration(
-                              hintText: 'כותבים לשכנים…',
+                            decoration: InputDecoration(
+                              hintText: context.l10n.boardReplyHint,
                               counterText: '',
                             ),
                             onChanged: (_) => setState(() {}),
@@ -772,7 +810,7 @@ class _ConversationState extends State<_Conversation>
                         ),
                         const SizedBox(width: Space.s),
                         IconButton.filled(
-                          tooltip: 'שליחת תגובה',
+                          tooltip: context.l10n.boardSendReply,
                           onPressed: submitting || reply.text.trim().isEmpty
                               ? null
                               : () => submit(() async {
@@ -790,7 +828,7 @@ class _ConversationState extends State<_Conversation>
                         ),
                         if (compact)
                           IconButton(
-                            tooltip: 'סגירת שיחה',
+                            tooltip: context.l10n.boardCloseConversation,
                             onPressed: () => Navigator.pop(context),
                             icon: const Icon(Icons.close_rounded),
                           ),

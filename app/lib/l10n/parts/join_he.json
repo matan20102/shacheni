@@ -1,0 +1,318 @@
+{
+  "joinRequestSent": "הבקשה נשלחה. נעדכן אותך כשההצטרפות תאושר.",
+  "joinUpdatesTitle": "עדכונים ובקשות",
+  "@joinUpdatesTitle": {
+    "description": "Title of the sheet listing updates and join requests"
+  },
+  "joinUpdatesIntro": "הגישה לתוכן הבניין נפתחת רק אחרי האישורים הנדרשים.",
+  "joinUpToDateTitle": "הכול מעודכן",
+  "joinUpToDateBody": "אין כרגע עדכונים חדשים או בקשות.",
+  "joinAcceptedTitle": "התקבלת לבניין",
+  "joinAcceptedBody": "ההצטרפות ל{building} אושרה. ברוכים הבאים!",
+  "@joinAcceptedBody": {
+    "placeholders": {
+      "building": {
+        "type": "String",
+        "example": "הגפן 18"
+      }
+    }
+  },
+  "joinOpenBuilding": "לפתוח את הבניין",
+  "joinToInquiries": "לפניות לוועד",
+  "@joinToInquiries": {
+    "description": "Button: opens the messages sent to the house committee"
+  },
+  "joinMyRequests": "בקשות ההצטרפות שלי",
+  "joinDemoAdminsTag": "כלי בדיקה · הדמיית מנהלים",
+  "@joinDemoAdminsTag": {
+    "description": "Tag shown only in the demo without a server, above buttons that simulate the admins' approvals"
+  },
+  "joinApproveBuilding": "אישור הצטרפות לבניין",
+  "joinDemoApproveBuilding": "הדמיית אישור מנהל הבניין",
+  "@joinDemoApproveBuilding": {
+    "description": "Demo only: simulates the building admin approving the request"
+  },
+  "joinApproveApartment": "אישור הצטרפות לדירה",
+  "joinDemoApproveApartment": "הדמיית אישור מנהל הדירה",
+  "@joinDemoApproveApartment": {
+    "description": "Demo only: simulates the apartment admin approving the request"
+  },
+  "joinWithdraw": "ביטול הבקשה",
+  "@joinWithdraw": {
+    "description": "Button: the applicant withdraws their own join request"
+  },
+  "joinReject": "דחיית הבקשה",
+  "@joinReject": {
+    "description": "Button: an admin rejects someone's join request"
+  },
+  "joinApartmentLabel": "דירה {apartment}",
+  "@joinApartmentLabel": {
+    "placeholders": {
+      "apartment": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "joinBuildingAdmin": "מנהל הבניין",
+  "@joinBuildingAdmin": {
+    "description": "Row label: whose approval this is"
+  },
+  "joinApartmentAdmin": "מנהל הדירה",
+  "@joinApartmentAdmin": {
+    "description": "Row label: whose approval this is"
+  },
+  "joinNewApartmentMine": "דירה חדשה: לאחר אישור הבניין תהיה מנהל הדירה הראשון.",
+  "joinNewApartmentOther": "דירה חדשה: המצטרף הראשון יהפוך למנהל הדירה.",
+  "joinApproved": "אושר",
+  "joinWaiting": "ממתין לאישור",
+  "joinApprovedSwitch": "ההצטרפות אושרה. אפשר לעבור לבניין החדש למעלה.",
+  "joinRejectTitle": "לדחות את הבקשה של {name}?",
+  "@joinRejectTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "דנה לוי"
+      }
+    }
+  },
+  "joinRejectBody": "המבקש יקבל עדכון שהבקשה לא אושרה, ויוכל לשלוח בקשה חדשה.",
+  "joinUpdateQuote": "״{text}״",
+  "@joinUpdateQuote": {
+    "description": "Quotation marks around a quoted message inside an update",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "joinUpdateRejectedTitle": "הבקשה לא אושרה",
+  "joinUpdateRejectedBody": "בקשת ההצטרפות ל{building} לא אושרה. אפשר לבדוק את הפרטים ולשלוח בקשה חדשה.",
+  "@joinUpdateRejectedBody": {
+    "placeholders": {
+      "building": {
+        "type": "String",
+        "example": "הגפן 18"
+      }
+    }
+  },
+  "joinUpdateRemovedTitle": "החברות בבניין הסתיימה",
+  "joinUpdateRemovedBody": "מנהל הבניין הסיר את החברות שלך ב{building}.",
+  "@joinUpdateRemovedBody": {
+    "placeholders": {
+      "building": {
+        "type": "String",
+        "example": "הגפן 18"
+      }
+    }
+  },
+  "joinUpdateBoardReplyTitle": "תגובה חדשה לפרסום שלך",
+  "joinUpdateBoardReportTitle": "דיווח על תוכן בלוח",
+  "joinUpdateBoardReportHint": "אפשר לטפל בדיווח ממסך מידע וניהול הבניין.",
+  "joinUpdateParkingBookedTitle": "החניה שלכם הוזמנה",
+  "joinUpdateParkingBookedBody": "חניה {space}{when} · {building}",
+  "@joinUpdateParkingBookedBody": {
+    "description": "A neighbor booked the home's shared parking space",
+    "placeholders": {
+      "space": {
+        "type": "String",
+        "example": "14"
+      },
+      "when": {
+        "type": "String",
+        "description": "Empty, or ' · ' followed by the time",
+        "example": " · היום 18:00"
+      },
+      "building": {
+        "type": "String",
+        "example": "הגפן 18"
+      }
+    }
+  },
+  "joinUpdateParkingBookingCancelledTitle": "הזמנת חניה בוטלה",
+  "joinUpdateParkingBookingCancelledBody": "חניה {space}{when} חזרה להיות פנויה לשכנים.",
+  "@joinUpdateParkingBookingCancelledBody": {
+    "placeholders": {
+      "space": {
+        "type": "String",
+        "example": "14"
+      },
+      "when": {
+        "type": "String",
+        "description": "Empty, or ' · ' followed by the time",
+        "example": " · היום 18:00"
+      }
+    }
+  },
+  "joinUpdateParkingOfferCancelledTitle": "שיתוף החניה בוטל",
+  "joinUpdateParkingOfferCancelledBody": "חניה {space}{when} כבר אינה שמורה לך.",
+  "@joinUpdateParkingOfferCancelledBody": {
+    "description": "The owner stopped sharing a parking space the resident had booked",
+    "placeholders": {
+      "space": {
+        "type": "String",
+        "example": "14"
+      },
+      "when": {
+        "type": "String",
+        "description": "Empty, or ' · ' followed by the time",
+        "example": " · היום 18:00"
+      }
+    }
+  },
+  "joinUpdateInquiryTitle": "פנייה חדשה לוועד",
+  "joinUpdateInquiryReplyTitle": "הוועד ענה לפנייה שלך",
+  "joinUpdateGenericTitle": "עדכון חדש",
+  "joinCodeRequired": "יש להזין את קוד הבניין",
+  "joinCodeNotFound": "לא נמצא בניין עם הקוד הזה",
+  "joinFormEyebrow": "מצטרפים לשכנים",
+  "joinFormTitle": "יש לך מקום כאן.",
+  "joinFormIntro": "מזינים את הקוד שקיבלת ממנהל הבניין.",
+  "joinCodeLabel": "קוד בניין",
+  "joinDemoCodeHint": "קוד לבדיקה: NEIGHBOR. בדירות 1, 2 ו־12 יש מנהל דירה.",
+  "@joinDemoCodeHint": {
+    "description": "Shown only in the demo without a server"
+  },
+  "joinCheckCode": "בדיקת הקוד",
+  "joinCheckingApartment": "בודקים את הדירה…",
+  "joinCheckApartmentAgain": "בדיקת הדירה מחדש",
+  "joinExistingHomeTitle": "מצטרפים לבית קיים",
+  "@joinExistingHomeTitle": {
+    "description": "A home is the household living in an apartment"
+  },
+  "joinNewHomeTitle": "בית חדש בבניין",
+  "joinNeedsBothApprovals": "הבקשה תועבר לאישור מנהל הבניין ומנהל הבית. נדרשים שני האישורים לפני פתיחת הגישה.",
+  "joinExistingHomeNote": "הבקשה תועבר לאישור מנהל הבניין. שם הבית הקיים נשמר.",
+  "joinNewHomeNote": "לאחר אישור מנהל הבניין תהיו מנהלי הבית הראשונים.",
+  "joinHouseholdLabel": "שם הבית · לא חובה",
+  "joinHouseholdHint": "למשל: משפחת כהן",
+  "joinFloorLabel": "קומה · לא חובה",
+  "joinSubmit": "שליחת בקשת הצטרפות",
+  "addressStreetCity": "רחוב ועיר",
+  "addressRequired": "יש להזין כתובת",
+  "addressTooLong": "הכתובת ארוכה מדי",
+  "addressNumberLabel": "מספר בית / זיהוי הבניין",
+  "addressNumberHint": "למשל: 216 או 216 כניסה א׳",
+  "addressNumberHelper": "טקסט חופשי — אפשר לציין גם כניסה לבניין.",
+  "addressNumberRequired": "יש להזין מספר בית",
+  "addressPickHint": "בחרו רחוב ועיר מהרשימה, או הקלידו אותם ידנית.",
+  "addressSource": "מקור הרחובות: רשות האוכלוסין וההגירה · data.gov.il",
+  "@addressSource": {
+    "description": "Credit for the street list: Israel's Population and Immigration Authority"
+  },
+  "consentAlmostHome": "עוד רגע בבית",
+  "@consentAlmostHome": {
+    "description": "Small tag on the welcome screen shown before accepting the terms"
+  },
+  "consentTitle": "נעים להכיר,\nנעים להיות שכנים.",
+  "consentIntro": "לפני שנכנסים, מכירים את תנאי השימוש\nואת הדרך שבה מטפלים במידע שלך.",
+  "consentListAnd": "{list} ו{last}",
+  "@consentListAnd": {
+    "description": "Joins document names: the earlier ones (comma separated) and the last one",
+    "placeholders": {
+      "list": {
+        "type": "String",
+        "example": "תנאי השימוש"
+      },
+      "last": {
+        "type": "String",
+        "example": "מדיניות הפרטיות"
+      }
+    }
+  },
+  "consentAccept": "קראתי ואני מאשר את {documents}.",
+  "@consentAccept": {
+    "description": "Checkbox label; documents is the list of document names",
+    "placeholders": {
+      "documents": {
+        "type": "String",
+        "example": "תנאי השימוש ומדיניות הפרטיות"
+      }
+    }
+  },
+  "consentSaving": "רגע, שומרים…",
+  "consentContinue": "מסכימים וממשיכים",
+  "consentVersion": "גרסה {version}",
+  "@consentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "2026-01"
+      }
+    }
+  },
+  "consentCloseDocument": "סגירת המסמך",
+  "consentBackToApp": "חזרה ל{app}",
+  "@consentBackToApp": {
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "נייבור"
+      }
+    }
+  },
+  "consentTermsTitle": "תנאי השימוש",
+  "consentPrivacyTitle": "מדיניות הפרטיות",
+  "consentPrivacySubtitle": "איך מטפלים במידע שלך",
+  "consentTermsSubtitle": "הכללים לשימוש ב{app}",
+  "@consentTermsSubtitle": {
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "נייבור"
+      }
+    }
+  },
+  "startupLoading": "טוענים את הבניין…",
+  "startupErrorTitle": "משהו השתבש",
+  "startupTagline": "בית אחד.\nהרבה שכנים טובים.",
+  "@startupTagline": {
+    "description": "Headline of the sign-in screen"
+  },
+  "startupIntro": "כל מה שקורה בבניין, במקום אחד פשוט.\nלהתעדכן, לעזור ולנהל את הבית יחד.",
+  "startupSigningIn": "מתחברים…",
+  "startupSignInGoogle": "כניסה עם Google",
+  "startupJoinOrCreate": "מצטרפים עם קוד בניין, או יוצרים בית חדש ב{app}.",
+  "@startupJoinOrCreate": {
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "נייבור"
+      }
+    }
+  },
+  "accountSignOut": "יציאה מהחשבון",
+  "accountMenuTooltip": "החשבון שלי",
+  "@accountMenuTooltip": {
+    "description": "Tooltip of the account menu, and its heading when the resident has no name yet"
+  },
+  "accountProfile": "הפרופיל שלי",
+  "accountAppearanceItem": "מראה: בהיר או כהה",
+  "@accountAppearanceItem": {
+    "description": "Menu item: choose a light or dark look"
+  },
+  "accountPlatform": "ניהול המערכת",
+  "@accountPlatform": {
+    "description": "Menu item for the app's own operators"
+  },
+  "accountProfileIntro": "ככה השכנים יכירו אותך.",
+  "accountNameLabel": "שם מלא",
+  "accountNameTooShort": "יש להזין שם באורך שני תווים לפחות",
+  "accountPhoneLabel": "טלפון נייד (לא חובה)",
+  "accountPhoneInvalid": "יש להזין מספר נייד ישראלי תקין",
+  "accountSaving": "שומר…",
+  "accountSaveProfile": "שמירת פרופיל",
+  "accountDelete": "מחיקת החשבון",
+  "accountDeleteNote": "מוחק את הפרטים, החברות בבניינים והתוכן שכתבת.",
+  "accountAppearanceTitle": "מראה",
+  "@accountAppearanceTitle": {
+    "description": "Title of the light/dark picker"
+  },
+  "accountAppearanceSaved": "הבחירה נשמרת במכשיר הזה.",
+  "accountAppearanceSystem": "כמו בטלפון",
+  "@accountAppearanceSystem": {
+    "description": "Appearance option: follow the phone's light/dark setting"
+  },
+  "accountAppearanceLight": "בהיר",
+  "accountAppearanceDark": "כהה"
+}

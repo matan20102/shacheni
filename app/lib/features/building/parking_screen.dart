@@ -5,28 +5,29 @@ import 'package:flutter/widget_previews.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../../data/building/parking_repository.dart';
+import '../../l10n/l10n.dart';
 import 'glass_widgets.dart';
 
 String parkingTime(DateTime date) =>
-    '\u2066${date.day}.${date.month} · ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}\u2069';
+    '\u2066${tr.parkingDayMonth(date.day, date.month)} ·  ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}\u2069';
 
-const parkingDayLetters = {
-  DateTime.sunday: 'א׳',
-  DateTime.monday: 'ב׳',
-  DateTime.tuesday: 'ג׳',
-  DateTime.wednesday: 'ד׳',
-  DateTime.thursday: 'ה׳',
-  DateTime.friday: 'ו׳',
-  DateTime.saturday: 'ש׳',
+Map<int, String> get parkingDayLetters => {
+  DateTime.sunday: tr.parkingDayLetterSunday,
+  DateTime.monday: tr.parkingDayLetterMonday,
+  DateTime.tuesday: tr.parkingDayLetterTuesday,
+  DateTime.wednesday: tr.parkingDayLetterWednesday,
+  DateTime.thursday: tr.parkingDayLetterThursday,
+  DateTime.friday: tr.parkingDayLetterFriday,
+  DateTime.saturday: tr.parkingDayLetterSaturday,
 };
-const parkingDayNames = {
-  DateTime.sunday: 'ראשון',
-  DateTime.monday: 'שני',
-  DateTime.tuesday: 'שלישי',
-  DateTime.wednesday: 'רביעי',
-  DateTime.thursday: 'חמישי',
-  DateTime.friday: 'שישי',
-  DateTime.saturday: 'שבת',
+Map<int, String> get parkingDayNames => {
+  DateTime.sunday: tr.parkingDayNameSunday,
+  DateTime.monday: tr.parkingDayNameMonday,
+  DateTime.tuesday: tr.parkingDayNameTuesday,
+  DateTime.wednesday: tr.parkingDayNameWednesday,
+  DateTime.thursday: tr.parkingDayNameThursday,
+  DateTime.friday: tr.parkingDayNameFriday,
+  DateTime.saturday: tr.parkingDayNameSaturday,
 };
 
 /// Sunday first, as on an Israeli calendar.
@@ -93,14 +94,19 @@ List<ParkingWindow> regularParkingWindows({
 String _clock(TimeOfDay t) =>
     '\u2066${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}\u2069';
 
-String _dayAndTime(DateTime t) =>
-    'יום ${parkingDayNames[t.weekday]} ${t.day}.${t.month} בשעה ${_clock(TimeOfDay.fromDateTime(t))}';
+String _dayAndTime(DateTime t) => tr.parkingDayAndTime(
+  parkingDayNames[t.weekday]!,
+  tr.parkingDayMonth(t.day, t.month),
+  _clock(TimeOfDay.fromDateTime(t)),
+);
 
 /// "א׳–ה׳", "כל יום", or the letters of the chosen days.
 String parkingDaysLabel(Set<int> days) {
-  if (days.length == 7) return 'כל יום';
+  if (days.length == 7) return tr.parkingEveryDay;
   const workweek = {1, 2, 3, 4, 7};
-  if (days.length == 5 && days.containsAll(workweek)) return 'א׳–ה׳';
+  if (days.length == 5 && days.containsAll(workweek)) {
+    return tr.parkingWorkweek;
+  }
   return [
     for (final d in parkingWeekOrder)
       if (days.contains(d)) parkingDayLetters[d]!,
@@ -126,6 +132,7 @@ class _ParkingScreenState extends State<ParkingScreen>
     ..load();
   Timer? timer;
   int section = 0;
+  AppLocalizations get l10n => context.l10n;
   @override
   void initState() {
     super.initState();
@@ -165,26 +172,27 @@ class _ParkingScreenState extends State<ParkingScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('להסיר את חניה ${space.label}?'),
-        content: const Text(
-          'זמנים פנויים שפורסמו לחניה יבוטלו. ההיסטוריה נשמרת, ואפשר להוסיף את החניה שוב בהמשך.',
-        ),
+        title: Text(l10n.parkingRemoveTitle(space.label)),
+        content: Text(l10n.parkingRemoveBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('חזרה'),
+            child: Text(l10n.commonBack),
           ),
           FilledButton(
             key: const Key('parking-remove-confirm'),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('הסרת החניה'),
+            child: Text(l10n.parkingRemoveConfirm),
           ),
         ],
       ),
     );
     if (confirmed != true || !mounted) return;
     final ok = await model.run(() => model.repository.removeSpace(space.id));
-    if (mounted) _message(ok ? 'החניה הוסרה' : model.error ?? 'הפעולה נכשלה');
+    if (!mounted) return;
+    _message(
+      ok ? l10n.parkingRemoved : model.error ?? l10n.parkingActionFailed,
+    );
   }
 
   Future<void> _editor([ParkingSpace? space, bool details = false]) async {
@@ -205,7 +213,7 @@ class _ParkingScreenState extends State<ParkingScreen>
     );
     if (saved == true && mounted) {
       setState(() => section = 1);
-      _message(details ? 'פרטי החניה עודכנו' : 'החניה פורסמה לשכנים');
+      _message(details ? l10n.parkingDetailsUpdated : l10n.parkingPublished);
     }
   }
 
@@ -215,35 +223,42 @@ class _ParkingScreenState extends State<ParkingScreen>
       builder: (ctx) => AlertDialog(
         title: Text(
           cancel
-              ? (offer.ownSpace ? 'לבטל את שיתוף החניה?' : 'לבטל את ההזמנה?')
-              : 'להזמין את חניה ${offer.space.label}?',
+              ? (offer.ownSpace
+                    ? l10n.parkingCancelShareTitle
+                    : l10n.parkingCancelBookingTitle)
+              : l10n.parkingBookTitle(offer.space.label),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'מ־${parkingTime(offer.startsAt)}\nעד ${parkingTime(offer.endsAt)}',
+              l10n.parkingRangeTwoLines(
+                parkingTime(offer.startsAt),
+                parkingTime(offer.endsAt),
+              ),
             ),
             const SizedBox(height: Space.m),
             Text(
               cancel
                   ? (offer.ownSpace
-                        ? 'הפרסום ייסגר. אם החניה כבר הוזמנה, גם ההזמנה תבוטל והמזמין יראה את הביטול.'
-                        : 'החניה תחזור להיות פנויה לשכנים לכל הטווח.')
-                  : 'השיתוף בחינם. כל הטווח יישמר לך מיד, ללא אישור נוסף.',
+                        ? l10n.parkingCancelShareBody
+                        : l10n.parkingCancelBookingBody)
+                  : l10n.parkingBookBody,
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('חזרה'),
+            child: Text(l10n.commonBack),
           ),
           FilledButton(
             key: const Key('parking-confirm'),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(cancel ? 'אישור ביטול' : 'הזמנה בחינם'),
+            child: Text(
+              cancel ? l10n.parkingCancelConfirm : l10n.parkingBookConfirm,
+            ),
           ),
         ],
       ),
@@ -257,9 +272,9 @@ class _ParkingScreenState extends State<ParkingScreen>
     if (!mounted) return;
     if (ok) {
       if (!cancel) setState(() => section = 2);
-      _message(cancel ? 'הביטול נשמר' : 'החניה הוזמנה עבורך');
+      _message(cancel ? l10n.parkingCancelSaved : l10n.parkingBooked);
     } else {
-      _message(model.error ?? 'הפעולה לא הושלמה');
+      _message(model.error ?? l10n.parkingActionIncomplete);
     }
   }
 
@@ -286,15 +301,15 @@ class _ParkingScreenState extends State<ParkingScreen>
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
           children: [
-            const Eyebrow('מפנים מקום לשכנים'),
+            Eyebrow(l10n.parkingEyebrow),
             const SizedBox(height: Space.xs),
             Text(
-              'החניון שלנו',
+              l10n.parkingTitle,
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: Space.s),
             Text(
-              'חניה פנויה אצלך? לשכן זה יכול לעשות את היום.',
+              l10n.parkingIntro,
               style: TextStyle(color: context.glass.muted),
             ),
             const SizedBox(height: Space.m),
@@ -302,7 +317,7 @@ class _ParkingScreenState extends State<ParkingScreen>
               key: const Key('parking-share'),
               onPressed: model.saving || model.loading ? null : () => _editor(),
               icon: const Icon(Icons.local_parking_rounded),
-              label: const Text('שיתוף החניה שלי'),
+              label: Text(l10n.parkingShareMine),
             ),
             const SizedBox(height: Space.m),
             Wrap(
@@ -318,7 +333,12 @@ class _ParkingScreenState extends State<ParkingScreen>
                       if (i == 3) unawaited(model.loadHistory());
                     },
                     label: Text(
-                      ['פנויות', 'החניות שלנו', 'ההזמנות שלי', 'היסטוריה'][i],
+                      [
+                        l10n.parkingSectionAvailable,
+                        l10n.parkingSectionOurs,
+                        l10n.parkingSectionMyBookings,
+                        l10n.parkingSectionHistory,
+                      ][i],
                     ),
                   ),
               ],
@@ -342,7 +362,7 @@ class _ParkingScreenState extends State<ParkingScreen>
                         onPressed: model.loading || model.saving
                             ? null
                             : model.load,
-                        child: const Text('ניסיון נוסף'),
+                        child: Text(l10n.commonRetry),
                       ),
                     ],
                   ),
@@ -357,13 +377,16 @@ class _ParkingScreenState extends State<ParkingScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _spaceTitle(space, 'של דירה ${widget.apartment}'),
+                        _spaceTitle(
+                          space,
+                          l10n.parkingOfApartment(widget.apartment),
+                        ),
                         const SizedBox(height: Space.m),
                         OutlinedButton.icon(
                           key: ValueKey('parking-share-${space.id}'),
                           onPressed: model.saving ? null : () => _editor(space),
                           icon: const Icon(Icons.add_rounded),
-                          label: const Text('שיתוף זמן פנוי'),
+                          label: Text(l10n.parkingShareFreeTime),
                         ),
                         Wrap(
                           spacing: 4,
@@ -373,14 +396,14 @@ class _ParkingScreenState extends State<ParkingScreen>
                               onPressed: model.saving
                                   ? null
                                   : () => _editor(space, true),
-                              child: const Text('עריכת פרטים'),
+                              child: Text(l10n.parkingEditDetails),
                             ),
                             TextButton(
                               key: ValueKey('parking-remove-${space.id}'),
                               onPressed: model.saving
                                   ? null
                                   : () => _remove(space),
-                              child: const Text('הסרה'),
+                              child: Text(l10n.parkingRemove),
                             ),
                           ],
                         ),
@@ -388,7 +411,7 @@ class _ParkingScreenState extends State<ParkingScreen>
                     ),
                   ),
                 ),
-              if (offers.isNotEmpty) const SectionTitle('הזמנים ששיתפנו'),
+              if (offers.isNotEmpty) SectionTitle(l10n.parkingSharedTimesTitle),
             ],
             if (section == 3)
               for (final past in model.history)
@@ -403,12 +426,15 @@ class _ParkingScreenState extends State<ParkingScreen>
                         _spaceTitle(
                           past.space,
                           past.ownSpace
-                              ? 'החניה שלנו'
-                              : 'של דירה ${past.apartment}',
+                              ? l10n.parkingOurSpace
+                              : l10n.parkingOfApartment(past.apartment),
                         ),
                         const SizedBox(height: Space.s),
                         Text(
-                          'מ־${parkingTime(past.startsAt)} עד ${parkingTime(past.endsAt)}',
+                          l10n.parkingRangeOneLine(
+                            parkingTime(past.startsAt),
+                            parkingTime(past.endsAt),
+                          ),
                         ),
                         const SizedBox(height: Space.xs),
                         Text(
@@ -445,20 +471,20 @@ class _ParkingScreenState extends State<ParkingScreen>
                     const SizedBox(height: Space.m),
                     Text(
                       [
-                        'עדיין אין חניות פנויות',
-                        'החניות של הבית, במקום אחד',
-                        'עוד אין לך הזמנות',
-                        'עוד אין היסטוריה',
+                        l10n.parkingEmptyAvailableTitle,
+                        l10n.parkingEmptyOursTitle,
+                        l10n.parkingEmptyBookingsTitle,
+                        l10n.parkingEmptyHistoryTitle,
                       ][section],
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: Space.s),
                     Text(
                       [
-                        'כששכן ישתף חניה, אפשר יהיה להזמין אותה כאן.',
-                        'לוחצים ״שיתוף החניה שלי״, בוחרים מתי היא פנויה, וזהו. החניה נשמרת לכל בני הבית.',
-                        'חניה שהזמנת תופיע כאן עם השעות והמיקום.',
-                        'שיתופים והזמנות שהסתיימו או בוטלו יופיעו כאן.',
+                        l10n.parkingEmptyAvailableBody,
+                        l10n.parkingEmptyOursBody,
+                        l10n.parkingEmptyBookingsBody,
+                        l10n.parkingEmptyHistoryBody,
                       ][section],
                       style: TextStyle(color: context.glass.muted),
                     ),
@@ -471,10 +497,20 @@ class _ParkingScreenState extends State<ParkingScreen>
     },
   );
   String _historyStatus(ParkingOffer o) {
-    final who = o.bookerName.isEmpty ? '' : ' · ${o.bookerName}';
-    if (o.bookingStatus == 'confirmed') return 'הוזמנה$who';
-    if (o.bookingStatus == 'cancelled') return 'ההזמנה בוטלה$who';
-    return o.status == 'cancelled' ? 'השיתוף בוטל' : 'לא הוזמנה';
+    final who = o.bookerName;
+    if (o.bookingStatus == 'confirmed') {
+      return who.isEmpty
+          ? l10n.parkingStatusBooked
+          : l10n.parkingStatusBookedBy(who);
+    }
+    if (o.bookingStatus == 'cancelled') {
+      return who.isEmpty
+          ? l10n.parkingStatusBookingCancelled
+          : l10n.parkingStatusBookingCancelledBy(who);
+    }
+    return o.status == 'cancelled'
+        ? l10n.parkingStatusShareCancelled
+        : l10n.parkingStatusNotBooked;
   }
 
   Widget _spaceTitle(ParkingSpace space, String subtitle) => Row(
@@ -495,11 +531,16 @@ class _ParkingScreenState extends State<ParkingScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'חניה ${space.label}',
+              l10n.parkingSpaceName(space.label),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             Text(
-              '$subtitle${space.level.isEmpty ? '' : ' · מפלס \u2066${space.level}\u2069'}',
+              space.level.isEmpty
+                  ? subtitle
+                  : l10n.parkingSubtitleWithLevel(
+                      subtitle,
+                      '\u2066${space.level}\u2069',
+                    ),
               style: TextStyle(fontSize: 12, color: context.glass.muted),
             ),
           ],
@@ -513,10 +554,13 @@ class _ParkingScreenState extends State<ParkingScreen>
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _spaceTitle(o.space, 'דירה ${o.apartment}'),
+        _spaceTitle(o.space, l10n.parkingApartment(o.apartment)),
         const SizedBox(height: Space.l),
         Text(
-          'מ־${parkingTime(o.startsAt)}\nעד ${parkingTime(o.endsAt)}',
+          l10n.parkingRangeTwoLines(
+            parkingTime(o.startsAt),
+            parkingTime(o.endsAt),
+          ),
           style: const TextStyle(fontWeight: FontWeight.w600, height: 1.7),
         ),
         if (o.space.notes.isNotEmpty)
@@ -534,14 +578,16 @@ class _ParkingScreenState extends State<ParkingScreen>
           children: [
             SoftTag(
               o.status == 'cancelled'
-                  ? 'השיתוף בוטל'
+                  ? l10n.parkingStatusShareCancelled
                   : o.status == 'booked'
                   ? (o.myBooking
-                        ? 'מוזמנת עבורך'
-                        : 'הוזמנה${o.bookerName.isEmpty ? '' : ' · ${o.bookerName}'}')
+                        ? l10n.parkingStatusBookedForYou
+                        : o.bookerName.isEmpty
+                        ? l10n.parkingStatusBooked
+                        : l10n.parkingStatusBookedBy(o.bookerName))
                   : o.myBooking && o.bookingStatus == 'cancelled'
-                  ? 'ההזמנה בוטלה · החניה פנויה'
-                  : 'שיתוף בחינם',
+                  ? l10n.parkingStatusCancelledAvailable
+                  : l10n.parkingStatusFreeShare,
               icon: o.status == 'booked'
                   ? Icons.check_circle_outline_rounded
                   : Icons.favorite_border_rounded,
@@ -561,7 +607,7 @@ class _ParkingScreenState extends State<ParkingScreen>
                     onPressed: model.saving
                         ? null
                         : () => _act(o, cancel: false),
-                    child: const Text('הזמנה לכל הטווח'),
+                    child: Text(l10n.parkingBookWholeRange),
                   ),
                 if (o.canCancel)
                   TextButton(
@@ -569,7 +615,11 @@ class _ParkingScreenState extends State<ParkingScreen>
                     onPressed: model.saving
                         ? null
                         : () => _act(o, cancel: true),
-                    child: Text(o.ownSpace ? 'ביטול השיתוף' : 'ביטול ההזמנה'),
+                    child: Text(
+                      o.ownSpace
+                          ? l10n.parkingCancelShare
+                          : l10n.parkingCancelBooking,
+                    ),
                   ),
               ],
             ),
@@ -600,6 +650,7 @@ class ParkingEditor extends StatefulWidget {
 
 class _ParkingEditorState extends State<ParkingEditor> {
   final form = GlobalKey<FormState>();
+  AppLocalizations get l10n => context.l10n;
 
   /// The household's spaces, to pick which one is being shared.
   late final List<ParkingSpace> spaces = widget.model.snapshot.spaces;
@@ -634,7 +685,11 @@ class _ParkingEditorState extends State<ParkingEditor> {
 
   /// Week counts on offer; 4 weeks of every day is 28 windows, under the
   /// server's limit of 31 per publish.
-  static const weekChoices = {1: 'השבוע', 2: 'שבועיים', 4: 'חודש'};
+  Map<int, String> get weekChoices => {
+    1: l10n.parkingWeeksOne,
+    2: l10n.parkingWeeksTwo,
+    4: l10n.parkingWeeksFour,
+  };
 
   List<ParkingWindow> _windows() => regularParkingWindows(
     days: days,
@@ -726,12 +781,24 @@ class _ParkingEditorState extends State<ParkingEditor> {
 
   String get _summary {
     if (!regular) {
-      return 'פנויה מ${_dayAndTime(start)} עד ${_dayAndTime(end)}.';
+      return l10n.parkingSummaryContinuous(
+        _dayAndTime(start),
+        _dayAndTime(end),
+      );
     }
-    final n = _windows().length;
-    return 'פנויה ב${days.length == 7 ? 'כל יום' : 'ימים ${parkingDaysLabel(days)}'}, '
-        'בין ${_clock(dailyFrom)} ל־${_clock(dailyTo)}, ${weekChoices[weeks] == 'השבוע' ? 'השבוע' : 'במשך ${weekChoices[weeks]}'} '
-        '(${n == 1 ? 'פעם אחת' : '$n פעמים'}).';
+    return l10n.parkingSummaryRegular(
+      days.length == 7
+          ? l10n.parkingSummaryEveryDay
+          : l10n.parkingSummaryDays(parkingDaysLabel(days)),
+      _clock(dailyFrom),
+      _clock(dailyTo),
+      switch (weeks) {
+        1 => l10n.parkingSummaryPeriodOne,
+        2 => l10n.parkingSummaryPeriodTwo,
+        _ => l10n.parkingSummaryPeriodFour,
+      },
+      _windows().length,
+    );
   }
 
   bool get _spaceDetailsChanged =>
@@ -743,11 +810,11 @@ class _ParkingEditorState extends State<ParkingEditor> {
     if (saving || !form.currentState!.validate()) return;
     if (!describing && regular) {
       if (days.isEmpty) {
-        setState(() => error = 'יש לבחור לפחות יום אחד.');
+        setState(() => error = l10n.parkingErrorPickDay);
         return;
       }
       if (_windows().isEmpty) {
-        setState(() => error = 'אין מועד עתידי בטווח שבחרת.');
+        setState(() => error = l10n.parkingErrorNoFutureWindow);
         return;
       }
     }
@@ -760,7 +827,7 @@ class _ParkingEditorState extends State<ParkingEditor> {
             ) ||
             start.isAfter(DateTime.now().add(const Duration(days: 90))) ||
             end.difference(start) > const Duration(days: 90))) {
-      setState(() => error = 'יש לבחור טווח עתידי תקין של עד 90 יום.');
+      setState(() => error = l10n.parkingErrorInvalidRange);
       return;
     }
     setState(() {
@@ -849,15 +916,15 @@ class _ParkingEditorState extends State<ParkingEditor> {
           children: [
             Text(
               widget.details
-                  ? 'פרטי חניה ${widget.space!.label}'
-                  : 'שיתוף החניה שלי',
+                  ? l10n.parkingDetailsTitle(widget.space!.label)
+                  : l10n.parkingShareMine,
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: Space.s),
             Text(
               widget.details
-                  ? 'החניה שייכת לדירה ${widget.apartment}. כל בני הבית יכולים לשתף אותה.'
-                  : 'שלושה צעדים קצרים, ושכן יוכל להזמין בלחיצה.',
+                  ? l10n.parkingDetailsIntro(widget.apartment)
+                  : l10n.parkingShareIntro,
               style: TextStyle(color: context.glass.muted),
             ),
             const SizedBox(height: Space.xxl),
@@ -867,12 +934,12 @@ class _ParkingEditorState extends State<ParkingEditor> {
                 controller: label,
                 enabled: !saving,
                 maxLength: 20,
-                decoration: const InputDecoration(
-                  labelText: 'מספר או סימון החניה',
-                  hintText: 'למשל 42 או א׳־12',
+                decoration: InputDecoration(
+                  labelText: l10n.parkingLabelOrMarkingField,
+                  hintText: l10n.parkingLabelHint,
                 ),
                 validator: (v) => v == null || v.trim().isEmpty
-                    ? 'יש להזין סימון חניה'
+                    ? l10n.parkingLabelOrMarkingRequired
                     : null,
               ),
               const SizedBox(height: Space.m),
@@ -881,9 +948,9 @@ class _ParkingEditorState extends State<ParkingEditor> {
                 controller: level,
                 enabled: !saving,
                 maxLength: 20,
-                decoration: const InputDecoration(
-                  labelText: 'מפלס (לא חובה)',
-                  hintText: 'למשל ‎-1',
+                decoration: InputDecoration(
+                  labelText: l10n.parkingLevelOptionalField,
+                  hintText: l10n.parkingLevelHint,
                 ),
               ),
               const SizedBox(height: Space.m),
@@ -893,13 +960,13 @@ class _ParkingEditorState extends State<ParkingEditor> {
                 enabled: !saving,
                 maxLength: 200,
                 maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'איך מוצאים אותה? (לא חובה)',
-                  hintText: 'למשל ליד המעלית',
+                decoration: InputDecoration(
+                  labelText: l10n.parkingFindItOptionalField,
+                  hintText: l10n.parkingFindItHint,
                 ),
               ),
             ] else ...[
-              _step(1, 'איזו חניה?'),
+              _step(1, l10n.parkingStepWhich),
               if (spaces.isNotEmpty && createdId == null)
                 Wrap(
                   spacing: 8,
@@ -910,13 +977,13 @@ class _ParkingEditorState extends State<ParkingEditor> {
                         key: ValueKey('parking-pick-${s.id}'),
                         selected: chosen?.id == s.id,
                         onSelected: saving ? null : (_) => _choose(s),
-                        label: Text('חניה ${s.label}'),
+                        label: Text(l10n.parkingSpaceName(s.label)),
                       ),
                     ChoiceChip(
                       key: const Key('parking-pick-new'),
                       selected: chosen == null,
                       onSelected: saving ? null : (_) => _choose(null),
-                      label: const Text('חניה אחרת'),
+                      label: Text(l10n.parkingOtherSpace),
                     ),
                   ],
                 ),
@@ -928,36 +995,36 @@ class _ParkingEditorState extends State<ParkingEditor> {
                   enabled: !saving && createdId == null,
                   maxLength: 20,
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    labelText: 'מספר החניה',
-                    hintText: 'למשל 42 או א׳־12',
+                  decoration: InputDecoration(
+                    labelText: l10n.parkingNumberField,
+                    hintText: l10n.parkingLabelHint,
                   ),
                   validator: (v) => v == null || v.trim().isEmpty
-                      ? 'יש להזין את מספר החניה'
+                      ? l10n.parkingNumberRequired
                       : null,
                 ),
                 Text(
-                  'נשמור אותה לדירה ${widget.apartment}, ובפעם הבאה רק בוחרים מתי.',
+                  l10n.parkingSavedForApartment(widget.apartment),
                   style: TextStyle(color: context.glass.muted, fontSize: 12),
                 ),
               ],
               const SizedBox(height: Space.xxl),
-              _step(2, 'מתי היא פנויה?'),
+              _step(2, l10n.parkingStepWhen),
               SegmentedButton<bool>(
                 key: const Key('parking-mode'),
                 showSelectedIcon: false,
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: false,
-                    icon: Icon(Icons.flight_takeoff_rounded),
-                    label: Text('ברצף'),
-                    tooltip: 'למשל: נוסע, פנויה מחמישי עד שלישי',
+                    icon: const Icon(Icons.flight_takeoff_rounded),
+                    label: Text(l10n.parkingModeContinuous),
+                    tooltip: l10n.parkingModeContinuousTooltip,
                   ),
                   ButtonSegment(
                     value: true,
-                    icon: Icon(Icons.event_repeat_rounded),
-                    label: Text('בימים קבועים'),
-                    tooltip: 'למשל: בעבודה א׳–ה׳ 7:00–14:00',
+                    icon: const Icon(Icons.event_repeat_rounded),
+                    label: Text(l10n.parkingModeRegular),
+                    tooltip: l10n.parkingModeRegularTooltip,
                   ),
                 ],
                 selected: {regular},
@@ -974,18 +1041,18 @@ class _ParkingEditorState extends State<ParkingEditor> {
                   key: const Key('parking-start'),
                   onPressed: saving ? null : () => _pick(true),
                   icon: const Icon(Icons.event_available_outlined),
-                  label: Text('מ${_dayAndTime(start)}'),
+                  label: Text(l10n.parkingFromMoment(_dayAndTime(start))),
                 ),
                 const SizedBox(height: Space.s),
                 OutlinedButton.icon(
                   key: const Key('parking-end'),
                   onPressed: saving ? null : () => _pick(false),
                   icon: const Icon(Icons.event_busy_outlined),
-                  label: Text('עד ${_dayAndTime(end)}'),
+                  label: Text(l10n.parkingUntil(_dayAndTime(end))),
                 ),
               ] else ...[
                 Text(
-                  'באילו ימים?',
+                  l10n.parkingWhichDays,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: Space.xs),
@@ -1021,20 +1088,20 @@ class _ParkingEditorState extends State<ParkingEditor> {
                       onPressed: saving
                           ? null
                           : () => setState(() => days = {1, 2, 3, 4, 7}),
-                      child: const Text('א׳–ה׳'),
+                      child: Text(l10n.parkingWorkweek),
                     ),
                     TextButton(
                       key: const Key('parking-days-all'),
                       onPressed: saving
                           ? null
                           : () => setState(() => days = {...parkingWeekOrder}),
-                      child: const Text('כל יום'),
+                      child: Text(l10n.parkingEveryDay),
                     ),
                   ],
                 ),
                 const SizedBox(height: Space.s),
                 Text(
-                  'באילו שעות?',
+                  l10n.parkingWhichHours,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: Space.xs),
@@ -1044,7 +1111,7 @@ class _ParkingEditorState extends State<ParkingEditor> {
                       child: OutlinedButton(
                         key: const Key('parking-daily-from'),
                         onPressed: saving ? null : () => _pickDaily(true),
-                        child: Text('מ־${_clock(dailyFrom)}'),
+                        child: Text(l10n.parkingFromClock(_clock(dailyFrom))),
                       ),
                     ),
                     const SizedBox(width: Space.s),
@@ -1052,13 +1119,16 @@ class _ParkingEditorState extends State<ParkingEditor> {
                       child: OutlinedButton(
                         key: const Key('parking-daily-to'),
                         onPressed: saving ? null : () => _pickDaily(false),
-                        child: Text('עד ${_clock(dailyTo)}'),
+                        child: Text(l10n.parkingUntil(_clock(dailyTo))),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: Space.m),
-                Text('לכמה זמן?', style: Theme.of(context).textTheme.bodySmall),
+                Text(
+                  l10n.parkingHowLong,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
                 const SizedBox(height: Space.xs),
                 Wrap(
                   spacing: 8,
@@ -1076,15 +1146,15 @@ class _ParkingEditorState extends State<ParkingEditor> {
                 ),
               ],
               const SizedBox(height: Space.xxl),
-              _step(3, 'איפה היא? (לא חובה)'),
+              _step(3, l10n.parkingStepWhere),
               TextFormField(
                 key: const Key('parking-level'),
                 controller: level,
                 enabled: !saving,
                 maxLength: 20,
-                decoration: const InputDecoration(
-                  labelText: 'מפלס',
-                  hintText: 'למשל ‎-1',
+                decoration: InputDecoration(
+                  labelText: l10n.parkingLevelField,
+                  hintText: l10n.parkingLevelHint,
                 ),
               ),
               const SizedBox(height: Space.s),
@@ -1094,9 +1164,9 @@ class _ParkingEditorState extends State<ParkingEditor> {
                 enabled: !saving,
                 maxLength: 200,
                 maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'הערות לשכנים',
-                  hintText: 'למשל: שורה ג׳, ליד המעלית',
+                decoration: InputDecoration(
+                  labelText: l10n.parkingNotesField,
+                  hintText: l10n.parkingNotesHint,
                 ),
               ),
               const SizedBox(height: Space.l),
@@ -1114,7 +1184,12 @@ class _ParkingEditorState extends State<ParkingEditor> {
                     const SizedBox(width: Space.s),
                     Expanded(
                       child: Text(
-                        '${_spaceName.isEmpty ? 'החניה' : 'חניה $_spaceName'}: $_summary\nבחינם, וכל שכן יכול להזמין בלחיצה.',
+                        l10n.parkingSummaryLine(
+                          _spaceName.isEmpty
+                              ? l10n.parkingSummaryTheSpace
+                              : l10n.parkingSpaceName(_spaceName),
+                          _summary,
+                        ),
                         style: const TextStyle(height: 1.6),
                       ),
                     ),
@@ -1136,10 +1211,10 @@ class _ParkingEditorState extends State<ParkingEditor> {
               onPressed: saving ? null : _save,
               child: Text(
                 saving
-                    ? 'שומרים…'
+                    ? l10n.commonSaving
                     : widget.details
-                    ? 'שמירת הפרטים'
-                    : 'פרסום לשכנים',
+                    ? l10n.parkingSaveDetails
+                    : l10n.parkingPublish,
               ),
             ),
           ],
@@ -1192,23 +1267,25 @@ class _ParkingPreviewRepository implements ParkingRepository {
   );
   @override
   Future<String> addSpace(String b, String l, String level, String n) async =>
-      throw StateError('תצוגת עיצוב בלבד');
+      throw StateError(tr.commonDesignPreviewOnly);
   @override
   Future<void> publish(String id, DateTime start, DateTime end) async =>
-      throw StateError('תצוגת עיצוב בלבד');
+      throw StateError(tr.commonDesignPreviewOnly);
   @override
-  Future<void> book(String id) async => throw StateError('תצוגת עיצוב בלבד');
+  Future<void> book(String id) async =>
+      throw StateError(tr.commonDesignPreviewOnly);
   @override
-  Future<void> cancel(String id) async => throw StateError('תצוגת עיצוב בלבד');
+  Future<void> cancel(String id) async =>
+      throw StateError(tr.commonDesignPreviewOnly);
   @override
   Future<void> updateSpace(String id, String l, String level, String n) async =>
-      throw StateError('תצוגת עיצוב בלבד');
+      throw StateError(tr.commonDesignPreviewOnly);
   @override
   Future<void> removeSpace(String id) async =>
-      throw StateError('תצוגת עיצוב בלבד');
+      throw StateError(tr.commonDesignPreviewOnly);
   @override
   Future<void> publishSeries(String id, List<ParkingWindow> windows) async =>
-      throw StateError('תצוגת עיצוב בלבד');
+      throw StateError(tr.commonDesignPreviewOnly);
   @override
   Future<List<ParkingOffer>> history(String buildingId) async => const [];
 }
@@ -1232,7 +1309,7 @@ class _DayToggle extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: 'יום $name',
+      label: context.l10n.parkingDaySemantics(name),
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,

@@ -1,0 +1,429 @@
+{
+  "parkingDayLetterSunday": "א׳",
+  "@parkingDayLetterSunday": {
+    "description": "Very short weekday label on a narrow toggle button; also joined with spaces to list chosen days. Same for the other parkingDayLetter keys"
+  },
+  "parkingDayLetterMonday": "ב׳",
+  "parkingDayLetterTuesday": "ג׳",
+  "parkingDayLetterWednesday": "ד׳",
+  "parkingDayLetterThursday": "ה׳",
+  "parkingDayLetterFriday": "ו׳",
+  "parkingDayLetterSaturday": "ש׳",
+  "parkingDayNameSunday": "ראשון",
+  "@parkingDayNameSunday": {
+    "description": "Full weekday name, placed inside parkingDayAndTime and parkingDaySemantics. Same for the other parkingDayName keys"
+  },
+  "parkingDayNameMonday": "שני",
+  "parkingDayNameTuesday": "שלישי",
+  "parkingDayNameWednesday": "רביעי",
+  "parkingDayNameThursday": "חמישי",
+  "parkingDayNameFriday": "שישי",
+  "parkingDayNameSaturday": "שבת",
+  "parkingDayMonth": "{day}.{month}",
+  "@parkingDayMonth": {
+    "description": "Short date without a year",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "24"
+      },
+      "month": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "parkingDayAndTime": "יום {day} {date} בשעה {time}",
+  "@parkingDayAndTime": {
+    "description": "A moment in time, placed inside parkingFromMoment, parkingUntil and parkingSummaryContinuous",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "חמישי"
+      },
+      "date": {
+        "type": "String",
+        "example": "24.12"
+      },
+      "time": {
+        "type": "String",
+        "example": "07:00"
+      }
+    }
+  },
+  "parkingDaySemantics": "יום {name}",
+  "@parkingDaySemantics": {
+    "description": "Screen-reader label of a weekday toggle",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "ראשון"
+      }
+    }
+  },
+  "parkingEveryDay": "כל יום",
+  "@parkingEveryDay": {
+    "description": "Button that selects all seven weekdays; also the label of a schedule that covers every day"
+  },
+  "parkingWorkweek": "א׳–ה׳",
+  "@parkingWorkweek": {
+    "description": "Button that selects the Israeli work week, Sunday to Thursday; also the label of such a schedule"
+  },
+  "parkingErrorLabelTaken": "סימון החניה כבר רשום בבניין. כדאי לבדוק שהסימון נכון.",
+  "parkingErrorOverlap": "כבר פורסמה זמינות לחניה הזאת בשעות שנבחרו.",
+  "parkingErrorInvalidRange": "יש לבחור טווח עתידי תקין של עד 90 יום.",
+  "parkingErrorUnavailable": "החניה כבר אינה פנויה. הרשימה תתעדכן ואפשר לבחור חניה אחרת.",
+  "parkingErrorExpired": "טווח החניה הזה כבר הסתיים.",
+  "parkingErrorOwnSpace": "זו חניה של הדירה שלך; אין צורך להזמין אותה.",
+  "parkingErrorHasBooking": "יש לחניה הזמנה עתידית. מבטלים קודם את השיתוף שהוזמן, ואז אפשר להסיר.",
+  "parkingErrorCheckSpaceDetails": "יש לבדוק את פרטי החניה",
+  "parkingErrorCheckInput": "יש לבדוק את הפרטים שהזנת.",
+  "parkingErrorPickDay": "יש לבחור לפחות יום אחד.",
+  "parkingErrorNoFutureWindow": "אין מועד עתידי בטווח שבחרת.",
+  "parkingRemoveTitle": "להסיר את חניה {label}?",
+  "@parkingRemoveTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "parkingRemoveBody": "זמנים פנויים שפורסמו לחניה יבוטלו. ההיסטוריה נשמרת, ואפשר להוסיף את החניה שוב בהמשך.",
+  "parkingRemoveConfirm": "הסרת החניה",
+  "parkingRemoved": "החניה הוסרה",
+  "parkingActionFailed": "הפעולה נכשלה",
+  "parkingActionIncomplete": "הפעולה לא הושלמה",
+  "parkingDetailsUpdated": "פרטי החניה עודכנו",
+  "parkingPublished": "החניה פורסמה לשכנים",
+  "parkingCancelShareTitle": "לבטל את שיתוף החניה?",
+  "parkingCancelBookingTitle": "לבטל את ההזמנה?",
+  "parkingBookTitle": "להזמין את חניה {label}?",
+  "@parkingBookTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "parkingRangeTwoLines": "מ־{from}\nעד {to}",
+  "@parkingRangeTwoLines": {
+    "description": "Start and end of an availability window, on two lines",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "24.12 · 07:00"
+      },
+      "to": {
+        "type": "String",
+        "example": "24.12 · 14:00"
+      }
+    }
+  },
+  "parkingRangeOneLine": "מ־{from} עד {to}",
+  "@parkingRangeOneLine": {
+    "description": "Start and end of an availability window, on one line",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "24.12 · 07:00"
+      },
+      "to": {
+        "type": "String",
+        "example": "24.12 · 14:00"
+      }
+    }
+  },
+  "parkingCancelShareBody": "הפרסום ייסגר. אם החניה כבר הוזמנה, גם ההזמנה תבוטל והמזמין יראה את הביטול.",
+  "parkingCancelBookingBody": "החניה תחזור להיות פנויה לשכנים לכל הטווח.",
+  "parkingBookBody": "השיתוף בחינם. כל הטווח יישמר לך מיד, ללא אישור נוסף.",
+  "parkingCancelConfirm": "אישור ביטול",
+  "parkingBookConfirm": "הזמנה בחינם",
+  "parkingCancelSaved": "הביטול נשמר",
+  "parkingBooked": "החניה הוזמנה עבורך",
+  "parkingEyebrow": "מפנים מקום לשכנים",
+  "@parkingEyebrow": {
+    "description": "Small line above the parking screen's title"
+  },
+  "parkingTitle": "החניון שלנו",
+  "parkingIntro": "חניה פנויה אצלך? לשכן זה יכול לעשות את היום.",
+  "parkingShareMine": "שיתוף החניה שלי",
+  "@parkingShareMine": {
+    "description": "Main button of the parking screen and title of the sharing form. parkingEmptyOursBody quotes it"
+  },
+  "parkingSectionAvailable": "פנויות",
+  "@parkingSectionAvailable": {
+    "description": "Filter chip: parking spaces free to book"
+  },
+  "parkingSectionOurs": "החניות שלנו",
+  "@parkingSectionOurs": {
+    "description": "Filter chip: the parking spaces of the resident's apartment"
+  },
+  "parkingSectionMyBookings": "ההזמנות שלי",
+  "parkingSectionHistory": "היסטוריה",
+  "parkingOfApartment": "של דירה {apartment}",
+  "@parkingOfApartment": {
+    "description": "Line under a parking space's name: whose space it is",
+    "placeholders": {
+      "apartment": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "parkingApartment": "דירה {apartment}",
+  "@parkingApartment": {
+    "placeholders": {
+      "apartment": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "parkingOurSpace": "החניה שלנו",
+  "parkingShareFreeTime": "שיתוף זמן פנוי",
+  "parkingEditDetails": "עריכת פרטים",
+  "parkingRemove": "הסרה",
+  "parkingSharedTimesTitle": "הזמנים ששיתפנו",
+  "parkingEmptyAvailableTitle": "עדיין אין חניות פנויות",
+  "parkingEmptyAvailableBody": "כששכן ישתף חניה, אפשר יהיה להזמין אותה כאן.",
+  "parkingEmptyOursTitle": "החניות של הבית, במקום אחד",
+  "parkingEmptyOursBody": "לוחצים ״שיתוף החניה שלי״, בוחרים מתי היא פנויה, וזהו. החניה נשמרת לכל בני הבית.",
+  "parkingEmptyBookingsTitle": "עוד אין לך הזמנות",
+  "parkingEmptyBookingsBody": "חניה שהזמנת תופיע כאן עם השעות והמיקום.",
+  "parkingEmptyHistoryTitle": "עוד אין היסטוריה",
+  "parkingEmptyHistoryBody": "שיתופים והזמנות שהסתיימו או בוטלו יופיעו כאן.",
+  "parkingStatusBooked": "הוזמנה",
+  "@parkingStatusBooked": {
+    "description": "Status of a shared parking space: someone booked it"
+  },
+  "parkingStatusBookedBy": "הוזמנה · {name}",
+  "@parkingStatusBookedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "דנה"
+      }
+    }
+  },
+  "parkingStatusBookingCancelled": "ההזמנה בוטלה",
+  "parkingStatusBookingCancelledBy": "ההזמנה בוטלה · {name}",
+  "@parkingStatusBookingCancelledBy": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "דנה"
+      }
+    }
+  },
+  "parkingStatusShareCancelled": "השיתוף בוטל",
+  "parkingStatusNotBooked": "לא הוזמנה",
+  "parkingStatusBookedForYou": "מוזמנת עבורך",
+  "parkingStatusCancelledAvailable": "ההזמנה בוטלה · החניה פנויה",
+  "parkingStatusFreeShare": "שיתוף בחינם",
+  "@parkingStatusFreeShare": {
+    "description": "Tag on an available parking space: sharing costs nothing"
+  },
+  "parkingSpaceName": "חניה {label}",
+  "@parkingSpaceName": {
+    "description": "A parking space with its number or marking",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "parkingSubtitleWithLevel": "{subtitle} · מפלס {level}",
+  "@parkingSubtitleWithLevel": {
+    "description": "Line under a parking space's name, with the garage level",
+    "placeholders": {
+      "subtitle": {
+        "type": "String",
+        "example": "דירה 12"
+      },
+      "level": {
+        "type": "String",
+        "example": "-1"
+      }
+    }
+  },
+  "parkingBookWholeRange": "הזמנה לכל הטווח",
+  "parkingCancelShare": "ביטול השיתוף",
+  "parkingCancelBooking": "ביטול ההזמנה",
+  "parkingDetailsTitle": "פרטי חניה {label}",
+  "@parkingDetailsTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "parkingDetailsIntro": "החניה שייכת לדירה {apartment}. כל בני הבית יכולים לשתף אותה.",
+  "@parkingDetailsIntro": {
+    "placeholders": {
+      "apartment": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "parkingShareIntro": "שלושה צעדים קצרים, ושכן יוכל להזמין בלחיצה.",
+  "parkingLabelOrMarkingField": "מספר או סימון החניה",
+  "parkingLabelHint": "למשל 42 או א׳־12",
+  "parkingLabelOrMarkingRequired": "יש להזין סימון חניה",
+  "parkingLevelOptionalField": "מפלס (לא חובה)",
+  "parkingLevelHint": "למשל ‎-1",
+  "parkingFindItOptionalField": "איך מוצאים אותה? (לא חובה)",
+  "parkingFindItHint": "למשל ליד המעלית",
+  "parkingStepWhich": "איזו חניה?",
+  "parkingOtherSpace": "חניה אחרת",
+  "parkingNumberField": "מספר החניה",
+  "parkingNumberRequired": "יש להזין את מספר החניה",
+  "parkingSavedForApartment": "נשמור אותה לדירה {apartment}, ובפעם הבאה רק בוחרים מתי.",
+  "@parkingSavedForApartment": {
+    "placeholders": {
+      "apartment": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "parkingStepWhen": "מתי היא פנויה?",
+  "parkingModeContinuous": "ברצף",
+  "@parkingModeContinuous": {
+    "description": "Choice: the space is free for one continuous stretch, possibly several days"
+  },
+  "parkingModeContinuousTooltip": "למשל: נוסע, פנויה מחמישי עד שלישי",
+  "parkingModeRegular": "בימים קבועים",
+  "@parkingModeRegular": {
+    "description": "Choice: the space is free at the same hours on chosen weekdays"
+  },
+  "parkingModeRegularTooltip": "למשל: בעבודה א׳–ה׳ 7:00–14:00",
+  "parkingFromMoment": "מ{when}",
+  "@parkingFromMoment": {
+    "description": "Button showing when the availability starts",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "יום חמישי 24.12 בשעה 07:00"
+      }
+    }
+  },
+  "parkingUntil": "עד {when}",
+  "@parkingUntil": {
+    "description": "Button showing when the availability ends: a day and time, or only a time",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "14:00"
+      }
+    }
+  },
+  "parkingFromClock": "מ־{time}",
+  "@parkingFromClock": {
+    "description": "Button showing the daily start time",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "07:00"
+      }
+    }
+  },
+  "parkingWhichDays": "באילו ימים?",
+  "parkingWhichHours": "באילו שעות?",
+  "parkingHowLong": "לכמה זמן?",
+  "parkingWeeksOne": "השבוע",
+  "@parkingWeeksOne": {
+    "description": "Choice of how long a regular schedule runs: one week"
+  },
+  "parkingWeeksTwo": "שבועיים",
+  "parkingWeeksFour": "חודש",
+  "parkingStepWhere": "איפה היא? (לא חובה)",
+  "parkingLevelField": "מפלס",
+  "@parkingLevelField": {
+    "description": "Field label: the level (floor) of the garage"
+  },
+  "parkingNotesField": "הערות לשכנים",
+  "parkingNotesHint": "למשל: שורה ג׳, ליד המעלית",
+  "parkingSummaryContinuous": "פנויה מ{from} עד {to}.",
+  "@parkingSummaryContinuous": {
+    "description": "Summary of a continuous availability; from and to come from parkingDayAndTime",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "יום חמישי 24.12 בשעה 07:00"
+      },
+      "to": {
+        "type": "String",
+        "example": "יום שלישי 29.12 בשעה 14:00"
+      }
+    }
+  },
+  "parkingSummaryRegular": "פנויה ב{days}, בין {from} ל־{to}, {period} ({count, plural, =1{פעם אחת} other{{count} פעמים}}).",
+  "@parkingSummaryRegular": {
+    "description": "Summary of a regular schedule. days is parkingSummaryEveryDay or parkingSummaryDays, period is one of parkingSummaryPeriod*, count is the number of resulting time windows",
+    "placeholders": {
+      "days": {
+        "type": "String",
+        "example": "ימים א׳–ה׳"
+      },
+      "from": {
+        "type": "String",
+        "example": "07:00"
+      },
+      "to": {
+        "type": "String",
+        "example": "14:00"
+      },
+      "period": {
+        "type": "String",
+        "example": "במשך שבועיים"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parkingSummaryEveryDay": "כל יום",
+  "@parkingSummaryEveryDay": {
+    "description": "Inside parkingSummaryRegular: all seven days"
+  },
+  "parkingSummaryDays": "ימים {days}",
+  "@parkingSummaryDays": {
+    "description": "Inside parkingSummaryRegular: the chosen weekdays",
+    "placeholders": {
+      "days": {
+        "type": "String",
+        "example": "א׳–ה׳"
+      }
+    }
+  },
+  "parkingSummaryPeriodOne": "השבוע",
+  "@parkingSummaryPeriodOne": {
+    "description": "Inside parkingSummaryRegular: the schedule runs this week only"
+  },
+  "parkingSummaryPeriodTwo": "במשך שבועיים",
+  "parkingSummaryPeriodFour": "במשך חודש",
+  "parkingSummaryTheSpace": "החניה",
+  "@parkingSummaryTheSpace": {
+    "description": "Start of the summary before the space has a number"
+  },
+  "parkingSummaryLine": "{space}: {summary}\nבחינם, וכל שכן יכול להזמין בלחיצה.",
+  "@parkingSummaryLine": {
+    "description": "Summary panel before publishing. space is parkingSummaryTheSpace or parkingSpaceName, summary is parkingSummaryContinuous or parkingSummaryRegular",
+    "placeholders": {
+      "space": {
+        "type": "String",
+        "example": "חניה 42"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingSaveDetails": "שמירת הפרטים",
+  "parkingPublish": "פרסום לשכנים"
+}

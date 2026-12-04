@@ -3,39 +3,56 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/building/committee_repository.dart';
+import '../../l10n/l10n.dart';
 import 'committee_inquiries.dart';
 import 'glass_widgets.dart';
 
-const _months = [
-  'ינואר',
-  'פברואר',
-  'מרץ',
-  'אפריל',
-  'מאי',
-  'יוני',
-  'יולי',
-  'אוגוסט',
-  'ספטמבר',
-  'אוקטובר',
-  'נובמבר',
-  'דצמבר',
-];
-const _weekdays = ['ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'שבת', 'א׳'];
+String _month(int month) {
+  final t = tr;
+  return [
+    t.committeeMonth1,
+    t.committeeMonth2,
+    t.committeeMonth3,
+    t.committeeMonth4,
+    t.committeeMonth5,
+    t.committeeMonth6,
+    t.committeeMonth7,
+    t.committeeMonth8,
+    t.committeeMonth9,
+    t.committeeMonth10,
+    t.committeeMonth11,
+    t.committeeMonth12,
+  ][month - 1];
+}
 
 /// "יום ג׳ 15.12", or "שבת 19.12".
 String committeeDate(DateTime d) {
-  final day = _weekdays[d.weekday - 1];
-  return '${day == 'שבת' ? day : 'יום $day'} ${d.day}.${d.month}';
+  final t = tr;
+  final weekday = [
+    t.committeeWeekdayMon,
+    t.committeeWeekdayTue,
+    t.committeeWeekdayWed,
+    t.committeeWeekdayThu,
+    t.committeeWeekdayFri,
+    t.committeeWeekdaySat,
+    t.committeeWeekdaySun,
+  ][d.weekday - 1];
+  return t.committeeDate(weekday, d.day, d.month);
 }
 
 /// The name residents see for a charge: a monthly fee carries its month.
 String committeeTitle(CommitteeCharge c) => c.monthly && c.period != null
-    ? '${c.title} · ${_months[c.period!.month - 1]}'
+    ? tr.committeeTitleWithMonth(c.title, _month(c.period!.month))
     : c.title;
 
 String shekels(int amount) => '\u2066$amount ₪\u2069';
 
-const _methods = {'bit': 'bit', 'paybox': 'PayBox', 'cash': 'מזומן'};
+/// Payment methods by their stored code, named for a list of choices.
+Map<String, String> _methods() => {
+  'bit': 'bit',
+  'paybox': 'PayBox',
+  'cash': tr.committeeMethodCash,
+};
 
 class CommitteeScreen extends StatefulWidget {
   const CommitteeScreen({
@@ -77,7 +94,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                 (u) => launchUrl(u, mode: LaunchMode.externalApplication))(uri);
       } catch (_) {}
     }
-    if (!ok && mounted) _message('לא הצלחנו לפתוח את קישור התשלום.');
+    if (!ok && mounted) _message(context.l10n.committeeLinkFailed);
   }
 
   Future<void> _reportPaid(CommitteeCharge c) async {
@@ -85,16 +102,16 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
     final method = await showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('איך שילמת?'),
+        title: Text(ctx.l10n.committeeHowPaidTitle),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
             child: Text(
-              'הוועד יקבל עדכון ויאשר את התשלום של ${committeeTitle(c)}.',
+              ctx.l10n.committeeHowPaidBody(committeeTitle(c)),
               style: TextStyle(color: ctx.glass.muted),
             ),
           ),
-          for (final m in _methods.entries)
+          for (final m in _methods().entries)
             if (m.key == 'cash' ||
                 (m.key == 'bit' && settings.bitLink.isNotEmpty) ||
                 (m.key == 'paybox' && settings.payboxLink.isNotEmpty) ||
@@ -115,7 +132,11 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
       () => widget.repository.reportPaid(c.id, method),
     );
     if (mounted) {
-      _message(ok ? 'תודה! הוועד יאשר את התשלום.' : model.error ?? 'לא נשמר');
+      _message(
+        ok
+            ? context.l10n.committeeReportThanks
+            : model.error ?? context.l10n.committeeNotSaved,
+      );
     }
   }
 
@@ -167,19 +188,17 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
         final sure = await showDialog<bool>(
           context: ctx,
           builder: (d) => AlertDialog(
-            title: Text('לבטל את ${committeeTitle(c)}?'),
-            content: const Text(
-              'החיוב ייעלם מהדף של כל הדיירים. תשלומים שכבר סומנו נשמרים ברישום.',
-            ),
+            title: Text(d.l10n.committeeCancelTitle(committeeTitle(c))),
+            content: Text(d.l10n.committeeCancelBody),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(d, false),
-                child: const Text('חזרה'),
+                child: Text(d.l10n.commonBack),
               ),
               FilledButton(
                 key: const Key('committee-cancel-confirm'),
                 onPressed: () => Navigator.pop(d, true),
-                child: const Text('ביטול החיוב'),
+                child: Text(d.l10n.committeeCancelCharge),
               ),
             ],
           ),
@@ -187,7 +206,13 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
         if (sure != true) return;
         final ok = await model.run(() => widget.repository.cancelCharge(c.id));
         if (ok && ctx.mounted) Navigator.pop(ctx);
-        if (mounted) _message(ok ? 'החיוב בוטל' : model.error ?? 'לא בוטל');
+        if (mounted) {
+          _message(
+            ok
+                ? context.l10n.committeeChargeCancelled
+                : model.error ?? context.l10n.committeeNotCancelled,
+          );
+        }
       },
     ),
   );
@@ -207,14 +232,17 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
           children: [
-            const Eyebrow('הבית שלנו, בניהול משותף'),
+            Eyebrow(context.l10n.committeeEyebrow),
             const SizedBox(height: Space.xs),
-            Text('ועד הבית', style: Theme.of(context).textTheme.headlineMedium),
+            Text(
+              context.l10n.committeeHeading,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
             const SizedBox(height: Space.s),
             Text(
               s.committee.isEmpty
-                  ? 'כל התשלומים של הבניין, במקום אחד.'
-                  : 'הוועד: ${s.committee.join(', ')}',
+                  ? context.l10n.committeeIntro
+                  : context.l10n.committeeMembersLine(s.committee.join(', ')),
               style: TextStyle(color: context.glass.muted),
             ),
             if (s.isCommittee) ...[
@@ -226,7 +254,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                       key: const Key('committee-add'),
                       onPressed: model.saving ? null : _addCharge,
                       icon: const Icon(Icons.add_rounded),
-                      label: const Text('חיוב חדש'),
+                      label: Text(context.l10n.committeeNewCharge),
                     ),
                   ),
                   const SizedBox(width: Space.s),
@@ -235,7 +263,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                       key: const Key('committee-settings'),
                       onPressed: model.saving ? null : _settings,
                       icon: const Icon(Icons.tune_rounded),
-                      label: const Text('דמי ועד ותשלום'),
+                      label: Text(context.l10n.committeeFeeAndPayment),
                     ),
                   ),
                 ],
@@ -263,24 +291,25 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                     onPressed: model.loading || model.saving
                         ? null
                         : model.load,
-                    child: const Text('ניסיון נוסף'),
+                    child: Text(context.l10n.commonRetry),
                   ),
                 ),
               ),
             if (!model.loaded && model.loading)
-              const LoadingState(label: 'טוענים את דף הוועד…')
+              LoadingState(label: context.l10n.committeeLoading)
             else if (model.error == null && s.charges.isEmpty)
               StateMessage(
                 icon: Icons.account_balance_wallet_outlined,
                 title: s.isCommittee
-                    ? 'מתחילים בדמי הוועד'
-                    : 'אין כרגע תשלומים לוועד',
+                    ? context.l10n.committeeEmptyTitleCommittee
+                    : context.l10n.committeeEmptyTitleResident,
                 text: s.isCommittee
-                    ? 'קובעים סכום חודשי ומדביקים קישור bit או PayBox. כל חודש ייפתח חיוב חדש לבד, וכל דייר יוכל לשלם בלחיצה.'
-                    : 'כשהוועד יפתח חיוב, למשל דמי ועד או תיקון, הוא יופיע כאן עם כפתור תשלום.',
+                    ? context.l10n.committeeEmptyTextCommittee
+                    : context.l10n.committeeEmptyTextResident,
               )
             else ...[
-              if (open.isNotEmpty) const SectionTitle('לתשלום'),
+              if (open.isNotEmpty)
+                SectionTitle(context.l10n.committeeSectionToPay),
               for (final c in open)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
@@ -288,7 +317,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                 ),
               if (settled.isNotEmpty) ...[
                 const SizedBox(height: Space.s),
-                const SectionTitle('שולם'),
+                SectionTitle(context.l10n.committeeSectionPaid),
                 for (final c in settled)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -327,7 +356,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                     ),
                     const SizedBox(height: Space.xs),
                     Text(
-                      'לתשלום עד ${committeeDate(c.dueOn)}',
+                      context.l10n.committeeDueBy(committeeDate(c.dueOn)),
                       style: TextStyle(color: late ? t.error : t.muted),
                     ),
                   ],
@@ -350,19 +379,19 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
             runSpacing: 8,
             children: [
               if (reported)
-                const SoftTag(
-                  'ממתין לאישור הוועד',
+                SoftTag(
+                  context.l10n.committeeAwaitingConfirm,
                   icon: Icons.hourglass_top_rounded,
                 )
               else if (late)
                 SoftTag(
-                  'עבר מועד התשלום',
+                  context.l10n.committeeOverdue,
                   color: t.error,
                   icon: Icons.schedule_rounded,
                 ),
               if (c.households > 0)
                 SoftTag(
-                  '${c.paid} מתוך ${c.households} דירות שילמו',
+                  context.l10n.committeePaidCount(c.paid, c.households),
                   color: t.muted,
                   icon: Icons.groups_2_outlined,
                 ),
@@ -378,19 +407,19 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                   FilledButton(
                     key: ValueKey('committee-bit-${c.id}'),
                     onPressed: () => _open(s.bitLink),
-                    child: const Text('תשלום ב־bit'),
+                    child: Text(context.l10n.committeePayWith('bit')),
                   ),
                 if (s.payboxLink.isNotEmpty)
                   OutlinedButton(
                     key: ValueKey('committee-paybox-${c.id}'),
                     onPressed: () => _open(s.payboxLink),
-                    child: const Text('תשלום ב־PayBox'),
+                    child: Text(context.l10n.committeePayWith('PayBox')),
                   ),
                 TextButton.icon(
                   key: ValueKey('committee-paid-${c.id}'),
                   onPressed: model.saving ? null : () => _reportPaid(c),
                   icon: const Icon(Icons.check_rounded),
-                  label: const Text('שילמתי'),
+                  label: Text(context.l10n.committeeIPaid),
                 ),
               ],
             ),
@@ -399,8 +428,9 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                 padding: const EdgeInsets.only(top: Space.s),
                 child: Text(
                   [
-                    if (!s.canPayInApp) 'אפשר לשלם לוועד במזומן.',
-                    if (s.cashNote.isNotEmpty) 'מזומן: ${s.cashNote}',
+                    if (!s.canPayInApp) context.l10n.committeeCashAllowed,
+                    if (s.cashNote.isNotEmpty)
+                      context.l10n.committeeCashNote(s.cashNote),
                   ].join(' '),
                   style: TextStyle(color: t.muted, fontSize: 13),
                 ),
@@ -414,7 +444,9 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                 onPressed: model.saving ? null : () => _payments(c),
                 icon: const Icon(Icons.fact_check_outlined),
                 label: Text(
-                  'מי שילם${_waiting(c) > 0 ? ' · ${_waiting(c)} ממתינים לאישור' : ''}',
+                  _waiting(c) > 0
+                      ? context.l10n.committeeWhoPaidWaiting(_waiting(c))
+                      : context.l10n.committeeWhoPaid,
                 ),
               ),
             ),
@@ -438,7 +470,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
         Text(shekels(c.amount)),
         if (model.snapshot.isCommittee)
           IconButton(
-            tooltip: 'מי שילם',
+            tooltip: context.l10n.committeeWhoPaid,
             onPressed: model.saving ? null : () => _payments(c),
             icon: const Icon(Icons.fact_check_outlined),
           ),
@@ -506,8 +538,9 @@ class _ChargeEditorState extends State<ChargeEditor> {
     if (!mounted) return;
     if (ok) {
       Navigator.pop(context);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('החיוב פורסם לדיירים')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.committeeChargePublished)),
+      );
     } else {
       setState(() {
         saving = false;
@@ -526,10 +559,13 @@ class _ChargeEditorState extends State<ChargeEditor> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('חיוב חדש', style: Theme.of(context).textTheme.headlineMedium),
+            Text(
+              context.l10n.committeeNewCharge,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
             const SizedBox(height: Space.s),
             Text(
-              'למשל תיקון דלת הכניסה. כל דירה תראה את החיוב עם כפתור תשלום.',
+              context.l10n.committeeChargeIntro,
               style: TextStyle(color: context.glass.muted),
             ),
             const SizedBox(height: Space.xxl),
@@ -538,12 +574,13 @@ class _ChargeEditorState extends State<ChargeEditor> {
               controller: title,
               enabled: !saving,
               maxLength: 80,
-              decoration: const InputDecoration(
-                labelText: 'על מה משלמים?',
-                hintText: 'למשל תיקון דלת הכניסה',
+              decoration: InputDecoration(
+                labelText: context.l10n.committeeChargeTitleLabel,
+                hintText: context.l10n.committeeChargeTitleHint,
               ),
-              validator: (v) =>
-                  (v?.trim().isEmpty ?? true) ? 'יש לכתוב על מה החיוב' : null,
+              validator: (v) => (v?.trim().isEmpty ?? true)
+                  ? context.l10n.committeeChargeTitleRequired
+                  : null,
             ),
             const SizedBox(height: Space.m),
             TextFormField(
@@ -553,14 +590,14 @@ class _ChargeEditorState extends State<ChargeEditor> {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
-                labelText: 'סכום לכל דירה',
+              decoration: InputDecoration(
+                labelText: context.l10n.committeeChargeAmountLabel,
                 suffixText: '₪',
               ),
               validator: (v) {
                 final n = int.tryParse(v?.trim() ?? '');
                 return n == null || n < 1 || n > 100000
-                    ? 'יש להזין סכום בשקלים'
+                    ? context.l10n.committeeChargeAmountInvalid
                     : null;
               },
             ),
@@ -569,7 +606,7 @@ class _ChargeEditorState extends State<ChargeEditor> {
               key: const Key('charge-due'),
               onPressed: saving ? null : _pickDue,
               icon: const Icon(Icons.event_outlined),
-              label: Text('לתשלום עד ${committeeDate(due)}'),
+              label: Text(context.l10n.committeeDueBy(committeeDate(due))),
             ),
             const SizedBox(height: Space.m),
             TextFormField(
@@ -578,9 +615,9 @@ class _ChargeEditorState extends State<ChargeEditor> {
               enabled: !saving,
               maxLength: 500,
               maxLines: 3,
-              decoration: const InputDecoration(
-                labelText: 'פרטים לדיירים (לא חובה)',
-                hintText: 'למשל: הצעת מחיר של המנעולן, אפשר לשלם גם במזומן',
+              decoration: InputDecoration(
+                labelText: context.l10n.committeeChargeNotesLabel,
+                hintText: context.l10n.committeeChargeNotesHint,
               ),
             ),
             if (int.tryParse(amount.text.trim()) case final n? when n > 0) ...[
@@ -589,7 +626,10 @@ class _ChargeEditorState extends State<ChargeEditor> {
                 tone: GlassTone.accent,
                 padding: const EdgeInsets.all(Space.l),
                 child: Text(
-                  'כל דירה תשלם ${shekels(n)} עד ${committeeDate(due)}.',
+                  context.l10n.committeeChargeSummary(
+                    shekels(n),
+                    committeeDate(due),
+                  ),
                 ),
               ),
             ],
@@ -605,7 +645,11 @@ class _ChargeEditorState extends State<ChargeEditor> {
             FilledButton(
               key: const Key('charge-save'),
               onPressed: saving ? null : _save,
-              child: Text(saving ? 'שומרים…' : 'פרסום החיוב'),
+              child: Text(
+                saving
+                    ? context.l10n.commonSaving
+                    : context.l10n.committeeChargePublish,
+              ),
             ),
           ],
         ),
@@ -652,12 +696,12 @@ class _CommitteeSettingsEditorState extends State<CommitteeSettingsEditor> {
     super.dispose();
   }
 
-  static String? _link(String? v, String name) {
+  String? _link(String? v, String name) {
     final text = v?.trim() ?? '';
     if (text.isEmpty) return null;
     return text.startsWith('https://') && !text.contains(' ')
         ? null
-        : 'יש להדביק את קישור $name המלא, שמתחיל ב־https://';
+        : context.l10n.committeeLinkInvalid(name);
   }
 
   Future<void> _save() async {
@@ -678,8 +722,9 @@ class _CommitteeSettingsEditorState extends State<CommitteeSettingsEditor> {
     if (!mounted) return;
     if (ok) {
       Navigator.pop(context);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('ההגדרות נשמרו')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.committeeSettingsSaved)),
+      );
     } else {
       setState(() {
         saving = false;
@@ -699,12 +744,12 @@ class _CommitteeSettingsEditorState extends State<CommitteeSettingsEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'דמי ועד ותשלום',
+              context.l10n.committeeFeeAndPayment,
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: Space.xxl),
             Text(
-              'דמי ועד חודשיים',
+              context.l10n.committeeMonthlyFee,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: Space.s),
@@ -718,14 +763,14 @@ class _CommitteeSettingsEditorState extends State<CommitteeSettingsEditor> {
                     enabled: !saving,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(
-                      labelText: 'סכום לדירה',
-                      hintText: 'ריק = בלי',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.committeeMonthlyAmountLabel,
+                      hintText: context.l10n.committeeMonthlyAmountHint,
                       suffixText: '₪',
                     ),
                     validator: (v) =>
                         (int.tryParse(v?.trim() ?? '') ?? 0) > 100000
-                        ? 'סכום גבוה מדי'
+                        ? context.l10n.committeeAmountTooHigh
                         : null,
                   ),
                 ),
@@ -734,8 +779,8 @@ class _CommitteeSettingsEditorState extends State<CommitteeSettingsEditor> {
                   child: DropdownButtonFormField<int>(
                     key: const Key('committee-due-day'),
                     initialValue: day,
-                    decoration: const InputDecoration(
-                      labelText: 'עד יום בחודש',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.committeeDueDayLabel,
                     ),
                     items: [
                       for (var d = 1; d <= 28; d++)
@@ -749,12 +794,12 @@ class _CommitteeSettingsEditorState extends State<CommitteeSettingsEditor> {
               ],
             ),
             Text(
-              'בכל חודש ייפתח לבד חיוב של דמי ועד לכל דירה.',
+              context.l10n.committeeMonthlyExplain,
               style: TextStyle(color: context.glass.muted, fontSize: 13),
             ),
             const SizedBox(height: Space.xl),
             Text(
-              'איך משלמים לוועד',
+              context.l10n.committeeHowToPay,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: Space.s),
@@ -764,8 +809,8 @@ class _CommitteeSettingsEditorState extends State<CommitteeSettingsEditor> {
               enabled: !saving,
               keyboardType: TextInputType.url,
               textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(
-                labelText: 'קישור לתשלום ב־bit (לא חובה)',
+              decoration: InputDecoration(
+                labelText: context.l10n.committeeBitLinkLabel,
               ),
               validator: (v) => _link(v, 'bit'),
             ),
@@ -776,8 +821,8 @@ class _CommitteeSettingsEditorState extends State<CommitteeSettingsEditor> {
               enabled: !saving,
               keyboardType: TextInputType.url,
               textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(
-                labelText: 'קישור לקבוצת PayBox (לא חובה)',
+              decoration: InputDecoration(
+                labelText: context.l10n.committeePayboxLinkLabel,
               ),
               validator: (v) => _link(v, 'PayBox'),
             ),
@@ -787,9 +832,9 @@ class _CommitteeSettingsEditorState extends State<CommitteeSettingsEditor> {
               controller: cash,
               enabled: !saving,
               maxLength: 200,
-              decoration: const InputDecoration(
-                labelText: 'מזומן: למי מוסרים? (לא חובה)',
-                hintText: 'למשל: לרונית מדירה 4',
+              decoration: InputDecoration(
+                labelText: context.l10n.committeeCashLabel,
+                hintText: context.l10n.committeeCashHint,
               ),
             ),
             if (error != null)
@@ -804,13 +849,18 @@ class _CommitteeSettingsEditorState extends State<CommitteeSettingsEditor> {
             FilledButton(
               key: const Key('committee-settings-save'),
               onPressed: saving ? null : _save,
-              child: Text(saving ? 'שומרים…' : 'שמירה'),
+              child: Text(
+                saving ? context.l10n.commonSaving : context.l10n.committeeSave,
+              ),
             ),
             const SizedBox(height: Space.xxl),
-            Text('חברי הוועד', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              context.l10n.committeeMembersTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: Space.xs),
             Text(
-              'מנהלי הבניין תמיד בוועד. אפשר לצרף עוד שכנים.',
+              context.l10n.committeeMembersExplain,
               style: TextStyle(color: context.glass.muted, fontSize: 13),
             ),
             ListenableBuilder(
@@ -824,7 +874,9 @@ class _CommitteeSettingsEditorState extends State<CommitteeSettingsEditor> {
                       controlAffinity: ListTileControlAffinity.leading,
                       title: Text(m.name),
                       subtitle: Text(
-                        'דירה ${m.apartment}${m.isAdmin ? ' · מנהל/ת הבניין' : ''}',
+                        m.isAdmin
+                            ? context.l10n.committeeApartmentAdmin(m.apartment)
+                            : context.l10n.committeeApartment(m.apartment),
                       ),
                       value: m.onCommittee,
                       onChanged: m.isAdmin || widget.model.saving
@@ -870,12 +922,18 @@ class ChargePayments extends StatelessWidget {
         key: ValueKey('committee-apartment-${a.apartmentId}'),
         contentPadding: EdgeInsets.zero,
         controlAffinity: ListTileControlAffinity.leading,
-        title: Text('דירה ${a.apartment}'),
+        title: Text(context.l10n.committeeApartment(a.apartment)),
         subtitle: Text(
           switch (a.status) {
-            'confirmed' => 'שולם${_methodName(a.method)}',
-            'reported' => 'הדייר סימן ששילם${_methodName(a.method)}. מאשרים?',
-            _ => 'עוד לא שולם',
+            'confirmed' => switch (_methodName(a.method)) {
+              null => context.l10n.committeeStatusPaid,
+              final m => context.l10n.committeeStatusPaidWith(m),
+            },
+            'reported' => switch (_methodName(a.method)) {
+              null => context.l10n.committeeStatusReported,
+              final m => context.l10n.committeeStatusReportedWith(m),
+            },
+            _ => context.l10n.committeeStatusUnpaid,
           },
           style: TextStyle(color: a.status == 'reported' ? t.accent : t.muted),
         ),
@@ -893,29 +951,36 @@ class ChargePayments extends StatelessWidget {
             ),
             const SizedBox(height: Space.s),
             Text(
-              '${shekels(c.amount)} לדירה · ${c.paid} מתוך ${c.households} שילמו',
+              context.l10n.committeePaymentsSummary(
+                shekels(c.amount),
+                c.paid,
+                c.households,
+              ),
               style: TextStyle(color: t.muted),
             ),
             const SizedBox(height: Space.s),
             Text(
-              'רק הוועד רואה את הרשימה הזאת. הדיירים רואים רק את המספר הכולל.',
+              context.l10n.committeePaymentsPrivacy,
               style: TextStyle(color: t.muted, fontSize: 13),
             ),
             if (model.saving) const LinearProgressIndicator(minHeight: 2),
             if (waiting.isNotEmpty) ...[
               const SizedBox(height: Space.l),
-              const SectionTitle('ממתינים לאישור'),
+              SectionTitle(context.l10n.committeeSectionWaiting),
               for (final a in waiting) row(a),
             ],
             const SizedBox(height: Space.l),
-            const SectionTitle('כל הדירות'),
+            SectionTitle(context.l10n.committeeSectionAll),
             for (final a in rest) row(a),
             const SizedBox(height: Space.xl),
             TextButton.icon(
               key: const Key('committee-cancel'),
               onPressed: model.saving ? null : onCancel,
               icon: Icon(Icons.delete_outline_rounded, color: t.error),
-              label: Text('ביטול החיוב', style: TextStyle(color: t.error)),
+              label: Text(
+                context.l10n.committeeCancelCharge,
+                style: TextStyle(color: t.error),
+              ),
             ),
           ],
         ),
@@ -923,6 +988,11 @@ class ChargePayments extends StatelessWidget {
     },
   );
 
-  static String _methodName(String m) =>
-      _methods[m] == null ? '' : ' ב־${_methods[m]}';
+  /// The method as it reads inside a sentence, or null when none is known.
+  static String? _methodName(String m) => switch (m) {
+    'bit' => 'bit',
+    'paybox' => 'PayBox',
+    'cash' => tr.committeeMethodCashInline,
+    _ => null,
+  };
 }

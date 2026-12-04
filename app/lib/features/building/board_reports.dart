@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/building/building_repository.dart';
 import '../../data/building/supabase_building_repository.dart';
+import '../../l10n/l10n.dart';
 import 'glass_widgets.dart';
 
 /// Reported posts and replies for a building manager to resolve.
@@ -67,12 +68,12 @@ class _BoardReportsPanelState extends State<BoardReportsPanel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'דיווחים על תוכן',
+            context.l10n.boardReportsTitle,
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: Space.xs),
           Text(
-            'שכנים ביקשו לבדוק את התוכן הזה. הכותב אינו רואה מי דיווח.',
+            context.l10n.boardReportsExplain,
             style: TextStyle(color: context.glass.muted, fontSize: 12),
           ),
           const SizedBox(height: Space.l),
@@ -94,7 +95,12 @@ class _BoardReportsPanelState extends State<BoardReportsPanel> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${report.replyId == null ? 'פרסום' : 'תגובה'} של ${report.author} · ${report.count == 1 ? 'דיווח אחד' : '${report.count} דיווחים'}',
+                      [
+                        report.replyId == null
+                            ? context.l10n.boardReportPostBy(report.author)
+                            : context.l10n.boardReportReplyBy(report.author),
+                        context.l10n.boardReportCount(report.count),
+                      ].join(' · '),
                       style: TextStyle(
                         fontSize: 12,
                         color: context.glass.accent,
@@ -107,7 +113,7 @@ class _BoardReportsPanelState extends State<BoardReportsPanel> {
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
-                          'סיבה: $reason',
+                          context.l10n.boardReportReason(reason),
                           style: TextStyle(
                             fontSize: 12,
                             color: context.glass.muted,
@@ -123,14 +129,14 @@ class _BoardReportsPanelState extends State<BoardReportsPanel> {
                           onPressed: saving
                               ? null
                               : () => _resolve(report, remove: true),
-                          child: const Text('הסרת התוכן'),
+                          child: Text(context.l10n.boardReportRemove),
                         ),
                         TextButton(
                           key: ValueKey('report-keep-${report.postId}'),
                           onPressed: saving
                               ? null
                               : () => _resolve(report, remove: false),
-                          child: const Text('התוכן בסדר'),
+                          child: Text(context.l10n.boardReportKeep),
                         ),
                       ],
                     ),

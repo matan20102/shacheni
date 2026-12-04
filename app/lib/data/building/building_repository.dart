@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../l10n/l10n.dart';
 import 'committee_repository.dart';
 import 'parking_repository.dart';
 import 'local_parking_repository.dart';
@@ -419,7 +420,7 @@ class LocalBuildingRepository implements BuildingRepository {
         ),
         ResidentMember(
           id: 'self-$buildingId',
-          name: profile.name.isEmpty ? 'אני' : profile.name,
+          name: profile.name.isEmpty ? tr.commonMe : profile.name,
           apartment: home.apartment,
           mine: true,
           isAdmin: home.isAdmin,
@@ -452,15 +453,13 @@ class LocalBuildingRepository implements BuildingRepository {
       (e) => e.value.any((m) => m.id == memberId),
     );
     final home = _homes.firstWhere((h) => h.id == entry.key);
-    if (!home.isAdmin) throw StateError('אין הרשאה');
+    if (!home.isAdmin) throw StateError(tr.commonNoPermission);
     final index = entry.value.indexWhere((m) => m.id == memberId);
     final member = entry.value[index];
     if (!admin &&
         member.isAdmin &&
         entry.value.where((m) => m.isAdmin).length == 1) {
-      throw StateError(
-        'מנהל הבניין האחרון צריך למנות מחליף או לארכב את הבניין לפני היציאה.',
-      );
+      throw StateError(tr.errorLastBuildingAdmin);
     }
     entry.value[index] = member.withAdmin(admin);
     if (member.mine) {
@@ -475,7 +474,7 @@ class LocalBuildingRepository implements BuildingRepository {
   @override
   void updateProfile(String name, String phone) {
     if (name.trim().length < 2 || name.trim().length > 100) {
-      throw StateError('יש להזין שם באורך 2–100 תווים');
+      throw StateError(tr.errorNameLength);
     }
     profile = ResidentProfile(
       name: name.trim(),
@@ -486,19 +485,19 @@ class LocalBuildingRepository implements BuildingRepository {
 
   @override
   void leave(BuildingHome home) {
-    if (!_homes.contains(home)) throw StateError('אין גישה לבניין');
+    if (!_homes.contains(home)) throw StateError(tr.commonNoBuildingAccess);
     if (home.isAdmin &&
         (_directories[home.id]?.where((m) => m.isAdmin).length ?? 1) == 1) {
-      throw StateError(
-        'מנהל הבניין האחרון צריך למנות מחליף או לארכב את הבניין לפני היציאה.',
-      );
+      throw StateError(tr.errorLastBuildingAdmin);
     }
     _removeHome(home);
   }
 
   @override
   void archive(BuildingHome home) {
-    if (!_homes.contains(home) || !home.isAdmin) throw StateError('אין הרשאה');
+    if (!_homes.contains(home) || !home.isAdmin) {
+      throw StateError(tr.commonNoPermission);
+    }
     _removeHome(home);
   }
 
@@ -514,7 +513,7 @@ class LocalBuildingRepository implements BuildingRepository {
   @override
   void reject(String id) {
     final index = _applications.indexWhere((a) => a.id == id && !a.approved);
-    if (index < 0) throw StateError('הבקשה כבר השתנתה. נסה לרענן.');
+    if (index < 0) throw StateError(tr.errorInvalidState);
     _applications.removeAt(index);
   }
 
@@ -524,11 +523,11 @@ class LocalBuildingRepository implements BuildingRepository {
       (e) => e.value.any((m) => m.id == memberId),
     );
     final home = _homes.firstWhere((h) => h.id == entry.key);
-    if (!home.isAdmin) throw StateError('אין הרשאה');
+    if (!home.isAdmin) throw StateError(tr.commonNoPermission);
     final member = entry.value.firstWhere((m) => m.id == memberId);
-    if (member.mine) throw StateError('כדי לעזוב משתמשים ביציאה מהבניין.');
+    if (member.mine) throw StateError(tr.errorLeaveViaExit);
     if (member.isAdmin) {
-      throw StateError('יש להסיר קודם את הרשאת ניהול הבניין.');
+      throw StateError(tr.errorRemoveAdminFirst);
     }
     entry.value.remove(member);
   }
@@ -546,7 +545,9 @@ class LocalBuildingRepository implements BuildingRepository {
   @override
   String rotateCode(BuildingHome home) {
     final index = _homes.indexWhere((h) => h.id == home.id);
-    if (index < 0 || !_homes[index].isAdmin) throw StateError('אין הרשאה');
+    if (index < 0 || !_homes[index].isAdmin) {
+      throw StateError(tr.commonNoPermission);
+    }
     final code =
         'SH${_id('code').hashCode.abs().toRadixString(36).toUpperCase()}';
     _homes[index] = _homes[index].copyWith(code: code);
@@ -555,14 +556,14 @@ class LocalBuildingRepository implements BuildingRepository {
 
   BoardPost _postOfReply(String replyId) => _posts.firstWhere(
     (p) => replyId.isNotEmpty && p.replies.any((r) => r.id == replyId),
-    orElse: () => throw StateError('התגובה לא נמצאה'),
+    orElse: () => throw StateError(tr.errorReplyNotFound),
   );
 
   @override
   void editReply(String replyId, String text) {
     final post = _postOfReply(replyId);
     if (text.trim().isEmpty || text.trim().length > 1000) {
-      throw ArgumentError('תגובה לא תקינה');
+      throw ArgumentError(tr.errorReplyInvalid);
     }
     _update(
       post.id,
@@ -572,7 +573,7 @@ class LocalBuildingRepository implements BuildingRepository {
             if (r.id != replyId)
               r
             else if (!r.mine)
-              throw StateError('אין הרשאה')
+              throw StateError(tr.commonNoPermission)
             else
               BoardReply(
                 r.author,
@@ -591,7 +592,9 @@ class LocalBuildingRepository implements BuildingRepository {
     final post = _postOfReply(replyId);
     final reply = post.replies.firstWhere((r) => r.id == replyId);
     final home = _homes.where((h) => h.id == post.buildingId).firstOrNull;
-    if (!reply.mine && !(home?.isAdmin ?? false)) throw StateError('אין הרשאה');
+    if (!reply.mine && !(home?.isAdmin ?? false)) {
+      throw StateError(tr.commonNoPermission);
+    }
     _update(
       post.id,
       (p) => p.copyWith(
@@ -605,14 +608,14 @@ class LocalBuildingRepository implements BuildingRepository {
   void report(String postId, {String? replyId, String reason = ''}) {
     final post = _posts.firstWhere((p) => p.id == postId);
     if (!_homes.any((h) => h.id == post.buildingId)) {
-      throw StateError('אין גישה לבניין');
+      throw StateError(tr.commonNoBuildingAccess);
     }
-    if (reason.trim().length > 300) throw ArgumentError('הסבר ארוך מדי');
+    if (reason.trim().length > 300) throw ArgumentError(tr.errorReasonTooLong);
     final reply = replyId == null
         ? null
         : post.replies.firstWhere((r) => r.id == replyId);
     if (reply?.mine ?? post.mine) {
-      throw StateError('אי אפשר לדווח על תוכן שכתבת.');
+      throw StateError(tr.errorReportOwnContent);
     }
     if (replyId == null
         ? !_hiddenPosts.add(postId)
@@ -635,7 +638,7 @@ class LocalBuildingRepository implements BuildingRepository {
   @override
   Future<List<BoardReport>> reports(String buildingId) async {
     final home = _homes.where((h) => h.id == buildingId).firstOrNull;
-    if (home == null || !home.isAdmin) throw StateError('אין הרשאה');
+    if (home == null || !home.isAdmin) throw StateError(tr.commonNoPermission);
     return List.unmodifiable(
       _reports.where(
         (r) =>
@@ -649,7 +652,7 @@ class LocalBuildingRepository implements BuildingRepository {
     final post = _posts.where((p) => p.id == report.postId).firstOrNull;
     final home = _homes.where((h) => h.id == post?.buildingId).firstOrNull;
     if (post == null || home == null || !home.isAdmin) {
-      throw StateError('אין הרשאה');
+      throw StateError(tr.commonNoPermission);
     }
     if (remove && report.replyId == null) {
       _posts.remove(post);
@@ -752,7 +755,7 @@ class LocalBuildingRepository implements BuildingRepository {
       BoardPost(
         id: 'mine',
         buildingId: 'garden',
-        author: 'אני',
+        author: tr.commonMe,
         apartment: '12',
         text: 'תודה לשכנים שעזרו עם החבילה אתמול. איזה כיף לגור פה 💚',
         kind: PostKind.notice,
@@ -827,7 +830,7 @@ class LocalBuildingRepository implements BuildingRepository {
         entrances < 1 ||
         entrances > 9 ||
         householdName.trim().length > 60) {
-      throw ArgumentError('פרטי בניין לא תקינים');
+      throw ArgumentError(tr.errorBuildingDetailsInvalid);
     }
     final id = _id('home');
     final home = BuildingHome(
@@ -851,9 +854,9 @@ class LocalBuildingRepository implements BuildingRepository {
   void setHousehold(BuildingHome home, String name) {
     final index = _homes.indexWhere((h) => h.id == home.id);
     if (index < 0 || !_homes[index].isApartmentAdmin) {
-      throw StateError('אין הרשאה');
+      throw StateError(tr.commonNoPermission);
     }
-    if (name.trim().length > 60) throw StateError('שם הבית ארוך מדי');
+    if (name.trim().length > 60) throw StateError(tr.errorHomeNameTooLong);
     _homes[index] = _homes[index].withHouseholdName(name.trim());
   }
 
@@ -901,12 +904,12 @@ class LocalBuildingRepository implements BuildingRepository {
     String householdName = '',
   }) {
     if (!RegExp(r'^[0-9]+$').hasMatch(apartment.trim())) {
-      throw ArgumentError('מספר הדירה חייב להכיל ספרות בלבד');
+      throw ArgumentError(tr.errorApartmentDigitsOnly);
     }
     apartment = normalizeApartment(apartment);
     if (_homes.any((b) => b.id == home.id) ||
         _applications.any((a) => a.building.id == home.id)) {
-      throw StateError('כבר קיימת חברות או בקשה לבניין הזה');
+      throw StateError(tr.errorAlreadyMemberOrApplied);
     }
     final application = JoinApplication(
       id: _id('application'),
@@ -926,7 +929,7 @@ class LocalBuildingRepository implements BuildingRepository {
   @override
   void approve(String id, {required bool byBuildingAdmin}) {
     final index = _applications.indexWhere((a) => a.id == id);
-    if (index < 0) throw StateError('הבקשה לא נמצאה');
+    if (index < 0) throw StateError(tr.errorRequestNotFound);
     final previous = _applications[index];
     final updated = previous.copyWith(
       buildingApproved: byBuildingAdmin ? true : null,
@@ -975,7 +978,7 @@ class LocalBuildingRepository implements BuildingRepository {
   ) async {
     if (images.length > PostImage.maxPerPost ||
         images.any((i) => !PostImage.mimeTypes.contains(i.mimeType))) {
-      throw ArgumentError('תמונות לא תקינות');
+      throw ArgumentError(tr.errorPhotosInvalid);
     }
     final paths = List.generate(
       images.length,
@@ -990,7 +993,7 @@ class LocalBuildingRepository implements BuildingRepository {
   @override
   Future<Uint8List> postImage(String path) async {
     final bytes = _images[path];
-    if (bytes == null) throw StateError('התמונה לא נמצאה');
+    if (bytes == null) throw StateError(tr.errorPhotoNotFound);
     return bytes;
   }
 
@@ -1003,16 +1006,16 @@ class LocalBuildingRepository implements BuildingRepository {
     List<String> images,
   ) {
     if (!_homes.any((b) => b.id == home.id)) {
-      throw StateError('נדרש אישור הצטרפות');
+      throw StateError(tr.errorJoinApprovalRequired);
     }
     if (text.trim().isEmpty || text.trim().length > 2000) {
-      throw ArgumentError('תוכן לא תקין');
+      throw ArgumentError(tr.errorContentInvalid);
     }
     _posts.add(
       BoardPost(
         id: _id('post'),
         buildingId: home.id,
-        author: 'אני',
+        author: tr.commonMe,
         apartment: home.apartment,
         text: text.trim(),
         kind: kind,
@@ -1035,21 +1038,21 @@ class LocalBuildingRepository implements BuildingRepository {
 
   void _update(String id, BoardPost Function(BoardPost) change) {
     final i = _posts.indexWhere((p) => p.id == id);
-    if (i < 0) throw StateError('הפרסום לא נמצא');
+    if (i < 0) throw StateError(tr.errorPostNotFound);
     _posts[i] = change(_posts[i]);
   }
 
   @override
   void reply(String id, String text) {
     if (text.trim().isEmpty || text.trim().length > 1000) {
-      throw ArgumentError('תגובה לא תקינה');
+      throw ArgumentError(tr.errorReplyInvalid);
     }
     _update(id, (p) {
-      if (p.closed) throw StateError('הפרסום סגור');
+      if (p.closed) throw StateError(tr.errorPostIsClosed);
       return p.copyWith(
         replies: List.unmodifiable([
           ...p.replies,
-          BoardReply('אני', text.trim(), mine: true, id: _id('reply')),
+          BoardReply(tr.commonMe, text.trim(), mine: true, id: _id('reply')),
         ]),
       );
     });
@@ -1071,19 +1074,19 @@ class LocalBuildingRepository implements BuildingRepository {
   @override
   void edit(String id, String text) => _update(id, (p) {
     if (!p.mine || text.trim().isEmpty || text.trim().length > 2000) {
-      throw StateError('לא ניתן לערוך');
+      throw StateError(tr.errorCannotEdit);
     }
     return p.copyWith(text: text.trim());
   });
   @override
   void close(String id) => _update(id, (p) {
-    if (!p.mine) throw StateError('רק הכותב יכול לשנות מצב');
+    if (!p.mine) throw StateError(tr.errorOnlyAuthorCanChangeStatus);
     return p.copyWith(closed: !p.closed);
   });
   @override
   void pin(String id, BuildingHome home) => _update(id, (p) {
     if (!home.isAdmin || home.id != p.buildingId) {
-      throw StateError('נדרשת הרשאת מנהל');
+      throw StateError(tr.errorAdminPermissionRequired);
     }
     return p.copyWith(pinned: !p.pinned);
   });
@@ -1091,7 +1094,7 @@ class LocalBuildingRepository implements BuildingRepository {
   void remove(String id, BuildingHome home) {
     final post = _posts.firstWhere((p) => p.id == id);
     if (post.buildingId != home.id || (!post.mine && !home.isAdmin)) {
-      throw StateError('אין הרשאה');
+      throw StateError(tr.commonNoPermission);
     }
     _posts.remove(post);
   }
@@ -1252,7 +1255,9 @@ class BuildingViewModel extends ChangeNotifier {
   }
 
   Future<void> select(String id) async {
-    if (!homes.any((b) => b.id == id)) throw StateError('אין גישה לבניין');
+    if (!homes.any((b) => b.id == id)) {
+      throw StateError(tr.commonNoBuildingAccess);
+    }
     _activeId = id;
     _notify();
     if (live) await run(() {});

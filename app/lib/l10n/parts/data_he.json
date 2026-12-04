@@ -1,0 +1,222 @@
+{
+  "errorAccessDenied": "אין הרשאה לפעולה הזאת. יש לבדוק שהחשבון וההרשאות מעודכנים.",
+  "errorAlreadyApplied": "כבר קיימת חברות או בקשה לבניין הזה.",
+  "@errorAlreadyApplied": {
+    "description": "The server refused a join request: the person is already a member of this building or already asked to join"
+  },
+  "errorAlreadyMemberOrApplied": "כבר קיימת חברות או בקשה לבניין הזה",
+  "@errorAlreadyMemberOrApplied": {
+    "description": "Same as errorAlreadyApplied, shown in the demo without a server (no final period in Hebrew)"
+  },
+  "errorLegalNotAccepted": "יש לאשר את תנאי השימוש לפני ההמשך.",
+  "errorRateLimited": "בוצעו יותר מדי ניסיונות. אפשר לנסות שוב מאוחר יותר.",
+  "errorTryLater": "הבקשה הקודמת לבניין הזה לא אושרה. אפשר לבקש שוב בעוד 24 שעות.",
+  "@errorTryLater": {
+    "description": "A previous join request to this building was declined; a new one is allowed after 24 hours"
+  },
+  "errorPostClosed": "הפרסום נסגר לתגובות.",
+  "errorPostIsClosed": "הפרסום סגור",
+  "@errorPostIsClosed": {
+    "description": "Replying to a board post that its author closed"
+  },
+  "errorLastBuildingAdmin": "מנהל הבניין האחרון צריך למנות מחליף או לארכב את הבניין לפני היציאה.",
+  "@errorLastBuildingAdmin": {
+    "description": "The only building admin tried to leave the building or give up the admin role"
+  },
+  "errorPhoneInvalid": "יש להזין מספר נייד ישראלי תקין, או להשאיר את השדה ריק.",
+  "errorPhoneTaken": "מספר הטלפון כבר משויך לחשבון אחר.",
+  "errorBuildingNeedsAdmin": "נדרש מנהל בניין מאושר לפני שחזור הבניין.",
+  "@errorBuildingNeedsAdmin": {
+    "description": "An archived building cannot be restored while it has no approved building admin"
+  },
+  "errorMemberIsAdmin": "כדי להסיר מנהל בניין יש להסיר קודם את הרשאת הניהול שלו.",
+  "errorRemoveAdminFirst": "יש להסיר קודם את הרשאת ניהול הבניין.",
+  "@errorRemoveAdminFirst": {
+    "description": "Removing a resident who is still a building admin"
+  },
+  "errorInvalidArgument": "יש לבדוק את הפרטים שהזנת.",
+  "errorInvalidState": "הבקשה כבר השתנתה. נסה לרענן.",
+  "@errorInvalidState": {
+    "description": "The join request was already handled by someone else or cancelled"
+  },
+  "errorBuildingExists": "כבר קיים בניין עם הכתובת והשם האלה.",
+  "errorActionFailed": "לא הצלחנו להשלים את הפעולה. אפשר לנסות שוב.",
+  "errorNoConnection": "לא הצלחנו להתחבר כרגע. בדוק את החיבור ונסה שוב.",
+  "errorNameLength": "יש להזין שם באורך 2–100 תווים",
+  "@errorNameLength": {
+    "description": "The resident's own name in their profile"
+  },
+  "errorLeaveViaExit": "כדי לעזוב משתמשים ביציאה מהבניין.",
+  "@errorLeaveViaExit": {
+    "description": "An admin tried to remove themselves from the residents list; they should use the 'leave building' action instead"
+  },
+  "errorReplyNotFound": "התגובה לא נמצאה",
+  "errorReplyInvalid": "תגובה לא תקינה",
+  "@errorReplyInvalid": {
+    "description": "A reply on the building board that is empty or too long"
+  },
+  "errorReasonTooLong": "הסבר ארוך מדי",
+  "@errorReasonTooLong": {
+    "description": "The explanation attached to a content report is over 300 characters"
+  },
+  "errorReportOwnContent": "אי אפשר לדווח על תוכן שכתבת.",
+  "errorBuildingDetailsInvalid": "פרטי בניין לא תקינים",
+  "errorHomeNameTooLong": "שם הבית ארוך מדי",
+  "@errorHomeNameTooLong": {
+    "description": "The name of a home (household) is over 60 characters"
+  },
+  "errorApartmentDigitsOnly": "מספר הדירה חייב להכיל ספרות בלבד",
+  "errorRequestNotFound": "הבקשה לא נמצאה",
+  "@errorRequestNotFound": {
+    "description": "A join request that no longer exists"
+  },
+  "errorPhotosInvalid": "תמונות לא תקינות",
+  "errorPhotoNotFound": "התמונה לא נמצאה",
+  "errorJoinApprovalRequired": "נדרש אישור הצטרפות",
+  "@errorJoinApprovalRequired": {
+    "description": "Posting on the building board before the join request was approved"
+  },
+  "errorContentInvalid": "תוכן לא תקין",
+  "@errorContentInvalid": {
+    "description": "A board post that is empty or too long"
+  },
+  "errorPostNotFound": "הפרסום לא נמצא",
+  "errorCannotEdit": "לא ניתן לערוך",
+  "@errorCannotEdit": {
+    "description": "Editing a board post that is not yours, or saving it empty or too long"
+  },
+  "errorOnlyAuthorCanChangeStatus": "רק הכותב יכול לשנות מצב",
+  "@errorOnlyAuthorCanChangeStatus": {
+    "description": "Only the author of a board post can close or reopen it"
+  },
+  "errorAdminPermissionRequired": "נדרשת הרשאת מנהל",
+  "@errorAdminPermissionRequired": {
+    "description": "Pinning a board post requires a building admin"
+  },
+  "errorBuildingCodeInvalid": "קוד הבניין אינו תקין",
+  "errorSignInAgain": "יש להתחבר מחדש",
+  "platformTitle": "ניהול המערכת",
+  "@platformTitle": {
+    "description": "Title of the platform admin console (for the app's operators, not building admins)"
+  },
+  "platformSubtitle": "משתמשים, בניינים ובקשות · שינויים נשמרים ביומן",
+  "platformCrashTestTooltip": "שליחת דיווח בדיקה לניטור הקריסות",
+  "platformCrashTestSent": "נשלח דיווח בדיקה. הוא יופיע ב־Sentry תוך דקה.",
+  "platformCrashTestFailed": "הדיווח לא נשלח. כדאי לבדוק את SENTRY_DSN.",
+  "platformSearch": "חיפוש",
+  "platformNoResults": "לא נמצאו תוצאות",
+  "platformPrevious": "הקודם",
+  "@platformPrevious": {
+    "description": "Button: previous page of results"
+  },
+  "platformNext": "הבא",
+  "@platformNext": {
+    "description": "Button: next page of results"
+  },
+  "platformPage": "עמוד {page}",
+  "@platformPage": {
+    "description": "Current page number of the results list",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "platformPreviewOnly": "זוהי תצוגת עיצוב בלבד",
+  "platformSectionUsers": "משתמשים",
+  "platformSectionBuildings": "בניינים",
+  "platformSectionApplications": "בקשות",
+  "@platformSectionApplications": {
+    "description": "Console tab: join requests"
+  },
+  "platformSectionAudit": "יומן פעולות",
+  "platformActionArchive": "ארכוב בניין",
+  "platformActionRestore": "שחזור בניין",
+  "platformActionApproveBuilding": "אישור מטעם הבניין",
+  "@platformActionApproveBuilding": {
+    "description": "Console action: approve a join request on behalf of the building"
+  },
+  "platformArchiveExplain": "הבניין ייסגר לפעילות לכל הדיירים וההיסטוריה תישמר.",
+  "platformRestoreExplain": "הבניין יחזור לפעילות ולהצטרפות עם ההרשאות הקיימות.",
+  "platformApproveBuildingExplain": "האישור הוא מטעם הבניין. בדירה עם מנהל נדרש גם אישור מנהל הדירה.",
+  "platformActionReason": "סיבת הפעולה",
+  "platformActionReasonRequired": "יש לציין סיבה קצרה לפעולה",
+  "platformSaving": "שומר…",
+  "platformConfirmAction": "אישור הפעולה",
+  "platformFieldPhone": "טלפון",
+  "platformFieldActiveBuildings": "בניינים פעילים",
+  "@platformFieldActiveBuildings": {
+    "description": "Field label: how many active buildings the user belongs to"
+  },
+  "platformFieldPermission": "הרשאה",
+  "platformRolePlatformAdmin": "מנהל מערכת",
+  "platformRoleUser": "משתמש",
+  "platformFieldStatus": "מצב",
+  "platformStatusArchived": "בארכיון",
+  "platformStatusActive": "פעיל",
+  "platformStatusInactive": "לא פעיל",
+  "platformFieldResidents": "דיירים",
+  "platformFieldPendingRequests": "בקשות ממתינות",
+  "platformFieldManagement": "ניהול",
+  "@platformFieldManagement": {
+    "description": "Field label shown only when the building has no approved building admin"
+  },
+  "platformNoBuildingAdmin": "אין מנהל בניין מאושר",
+  "platformApplicationSubtitle": "{building} · דירה {apartment}",
+  "@platformApplicationSubtitle": {
+    "description": "Second line of a join request row: building name and apartment number",
+    "placeholders": {
+      "building": {
+        "type": "String",
+        "example": "הבית בגינה"
+      },
+      "apartment": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "platformFieldBuildingApproval": "אישור בניין",
+  "platformFieldApartmentApproval": "אישור דירה",
+  "platformApprovalReceived": "התקבל",
+  "platformApprovalPending": "ממתין",
+  "platformApartmentApprovalNotNeeded": "דירה חדשה — לא נדרש",
+  "@platformApartmentApprovalNotNeeded": {
+    "description": "The apartment has no residents yet, so no apartment admin needs to approve"
+  },
+  "platformApprovalPendingApartmentAdmin": "ממתין למנהל הדירה",
+  "platformFieldBuilding": "בניין",
+  "platformFieldReason": "סיבה",
+  "platformFieldTime": "מועד",
+  "platformFieldTargetId": "מזהה יעד",
+  "@platformFieldTargetId": {
+    "description": "Field label in the audit log: technical id of the record the action was applied to"
+  },
+  "platformAuditJoin": "בקשת הצטרפות",
+  "platformAuditLeave": "יציאה מבניין",
+  "platformAuditApproveBuilding": "אישור הצטרפות מטעם הבניין",
+  "platformAuditApproveApartment": "אישור הצטרפות מטעם הדירה",
+  "platformAuditArchive": "ארכוב בניין",
+  "platformAuditProfileUpdated": "עריכת פרופיל",
+  "platformAuditBuildingAdminGranted": "מינוי מנהל בניין",
+  "platformAuditBuildingAdminRevoked": "הסרת הרשאת מנהל בניין",
+  "platformAuditConsoleArchive": "ארכוב בניין דרך ניהול המערכת",
+  "platformAuditConsoleRestore": "שחזור בניין דרך ניהול המערכת",
+  "platformAuditConsoleApproveBuilding": "אישור הצטרפות דרך ניהול המערכת",
+  "platformAuditPlatformAdminGranted": "הענקת הרשאת מנהל מערכת",
+  "platformAuditApartmentAdminSuccession": "העברת ניהול דירה",
+  "@platformAuditApartmentAdminSuccession": {
+    "description": "Audit log: the apartment admin role passed to another resident of the apartment"
+  },
+  "platformAuditOther": "פעולה: {action}",
+  "@platformAuditOther": {
+    "description": "Audit log entry whose action code has no name yet",
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "community.join"
+      }
+    }
+  }
+}

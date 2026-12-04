@@ -5,6 +5,7 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../../data/building/board_read_store.dart';
 import '../../data/building/building_repository.dart';
+import '../../l10n/l10n.dart';
 import 'glass_widgets.dart';
 
 /// Chronological list with natural top alignment and an independent entry point.
@@ -265,7 +266,7 @@ class BoardTimelineState extends State<BoardTimeline>
                               Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 12),
                                 child: Text(
-                                  'לא נקרא',
+                                  context.l10n.boardUnread,
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: context.glass.muted,

@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../data/building/building_repository.dart';
 import '../../data/building/image_metadata.dart';
+import '../../l10n/l10n.dart';
 import 'glass_widgets.dart';
 
 /// Photos larger than this after scaling are refused (the bucket allows 2 MB).
@@ -86,11 +87,11 @@ class _PostImagePickerState extends State<PostImagePicker> {
       }
       if (!mounted) return;
       if (skipped) {
-        error = 'חלק מהתמונות לא נוספו. אפשר לצרף JPG, PNG או WebP עד 2MB.';
+        error = context.l10n.boardImagesSkipped;
       }
       if (added.isNotEmpty) widget.onChanged([...widget.images, ...added]);
     } catch (_) {
-      if (mounted) error = 'לא הצלחנו לפתוח את התמונות. אפשר לנסות שוב.';
+      if (mounted) error = context.l10n.boardImagesOpenFailed;
     } finally {
       if (mounted) setState(() => picking = false);
     }
@@ -136,13 +137,13 @@ class _PostImagePickerState extends State<PostImagePicker> {
                                 ...widget.images.skip(i + 1),
                               ])
                             : null,
-                        child: const Padding(
-                          padding: EdgeInsets.all(3),
+                        child: Padding(
+                          padding: const EdgeInsets.all(3),
                           child: Icon(
                             Icons.close_rounded,
                             size: 14,
                             color: Colors.white,
-                            semanticLabel: 'הסרת התמונה',
+                            semanticLabel: context.l10n.boardImageRemove,
                           ),
                         ),
                       ),
@@ -161,14 +162,16 @@ class _PostImagePickerState extends State<PostImagePicker> {
                       )
                     : const Icon(Icons.photo_library_outlined, size: 18),
                 label: Text(
-                  widget.images.isEmpty ? 'הוספת תמונות' : 'עוד תמונה',
+                  widget.images.isEmpty
+                      ? context.l10n.boardImagesAdd
+                      : context.l10n.boardImagesAddMore,
                 ),
               ),
               if (!kIsWeb)
                 IconButton(
                   key: const Key('post-image-camera'),
                   onPressed: canAdd ? () => _pick(ImageSource.camera) : null,
-                  tooltip: 'צילום תמונה',
+                  tooltip: context.l10n.boardImageCamera,
                   icon: const Icon(Icons.photo_camera_outlined),
                 ),
             ],
@@ -176,8 +179,7 @@ class _PostImagePickerState extends State<PostImagePicker> {
         ),
         const SizedBox(height: 4),
         Text(
-          error ??
-              'עד ${PostImage.maxPerPost} תמונות. התמונות יוקטנו לפני השליחה.',
+          error ?? context.l10n.boardImagesHint(PostImage.maxPerPost),
           style: TextStyle(
             fontSize: 12,
             color: error == null ? glassMuted : glassError,
@@ -253,7 +255,7 @@ class PostPhotos extends StatelessWidget {
               child: IconButton(
                 key: const Key('post-photo-close'),
                 onPressed: () => Navigator.pop(ctx),
-                tooltip: 'סגירה',
+                tooltip: context.l10n.boardPhotoClose,
                 color: Colors.white,
                 icon: const Icon(Icons.close_rounded),
               ),
@@ -299,7 +301,7 @@ class _PhotoState extends State<_Photo> {
           snapshot.data!,
           fit: widget.fit,
           gaplessPlayback: true,
-          semanticLabel: 'תמונה מהפרסום',
+          semanticLabel: context.l10n.boardPhotoLabel,
           errorBuilder: (_, _, _) => const _PhotoPlaceholder(failed: true),
         );
       } else {
@@ -329,10 +331,10 @@ class _PhotoPlaceholder extends StatelessWidget {
     color: const Color(0x14000000),
     child: Center(
       child: failed
-          ? const Icon(
+          ? Icon(
               Icons.refresh_rounded,
               color: glassMuted,
-              semanticLabel: 'טעינת התמונה נכשלה. הקשה לניסיון חוזר',
+              semanticLabel: context.l10n.boardPhotoFailed,
             )
           : const SizedBox.square(
               dimension: 18,

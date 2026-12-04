@@ -58,5 +58,2039 @@
     "description": "Shown when an action is not available in the demo without a server"
   },
   "commonNoPermission": "אין הרשאה",
-  "commonNoBuildingAccess": "אין גישה לבניין"
+  "commonNoBuildingAccess": "אין גישה לבניין",
+  "shellApartment": "דירה {apartment}",
+  "@shellApartment": {
+    "description": "Apartment label next to a building or an author, e.g. Apartment 12",
+    "placeholders": {
+      "apartment": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "shellDevPreviewTag": "תצוגת פיתוח מקומית",
+  "@shellDevPreviewTag": {
+    "description": "Tag on the welcome screen of the demo that runs without a server"
+  },
+  "shellWelcomeTitle": "בית אחד.\nהרבה שכנים טובים.",
+  "shellWelcomeText": "כל מה שקורה בבניין, במקום אחד פשוט.\nלהתעדכן, לעזור ולנהל את הבית יחד.",
+  "shellFeatureBoardTitle": "לוח אחד לכל הבניין",
+  "shellFeatureBoardText": "עדכונים קטנים, עזרה גדולה",
+  "shellFeatureHomeTitle": "הבית שלך במרכז",
+  "shellFeatureHomeText": "מידע ופניות הנוגעים לדירה שלך",
+  "shellFeatureTogetherTitle": "מנהלים יחד",
+  "shellFeatureTogetherText": "הצטרפות באישור מנהלי הבניין והדירה",
+  "shellEnterDemo": "כניסה לבניין לדוגמה",
+  "shellDemoNote": "נתוני הדגמה בלבד · השינויים נשמרים עד סגירת האפליקציה.\nכניסה עם Google זמינה כרגע בגרסה המחוברת הקיימת.",
+  "shellBoardLoadFailed": "הבניין מעודכן, אבל לא הצלחנו לטעון את הלוח.",
+  "shellParkingTitle": "מקום קטן. עזרה גדולה.",
+  "@shellParkingTitle": {
+    "description": "Headline of the parking tab before the resident joined a building"
+  },
+  "shellParkingWhat": "החניות שהשכנים משתפים",
+  "@shellParkingWhat": {
+    "description": "Inserted as {what} into shellPendingText and shellNotJoinedText, mid-sentence"
+  },
+  "shellCommitteeTitle": "הבית שלנו, בניהול משותף.",
+  "@shellCommitteeTitle": {
+    "description": "Headline of the house committee tab before the resident joined a building"
+  },
+  "shellCommitteeWhat": "דמי הוועד והתשלומים של הבניין",
+  "@shellCommitteeWhat": {
+    "description": "Inserted as {what} into shellPendingText and shellNotJoinedText, mid-sentence"
+  },
+  "shellChooseBuilding": "בחירת בניין",
+  "@shellChooseBuilding": {
+    "description": "Screen-reader label of the building selector in the header"
+  },
+  "shellMyBuildings": "הבניינים שלי",
+  "shellCreateOrJoin": "יצירה או הצטרפות לבניין",
+  "shellUpdatesTooltip": "עדכונים ובקשות",
+  "@shellUpdatesTooltip": {
+    "description": "Tooltip of the bell button: updates and join requests"
+  },
+  "shellPendingTitle": "הבקשה שלך ממתינה לאישור",
+  "shellNotJoinedTitle": "עדיין לא הצטרפת לבניין",
+  "shellPendingText": "כשמנהל הבניין יאשר את הבקשה, יופיעו כאן {what}.",
+  "@shellPendingText": {
+    "description": "{what} is a plural noun phrase such as 'the neighbors' posts'",
+    "placeholders": {
+      "what": {
+        "type": "String",
+        "example": "הפרסומים של השכנים"
+      }
+    }
+  },
+  "shellNotJoinedText": "רק דיירי הבניין רואים את {what}. אפשר להצטרף עם קוד שקיבלת מהשכנים, או ליצור בניין חדש.",
+  "@shellNotJoinedText": {
+    "description": "{what} is a plural noun phrase such as 'the neighbors' posts'",
+    "placeholders": {
+      "what": {
+        "type": "String",
+        "example": "הפרסומים של השכנים"
+      }
+    }
+  },
+  "shellJoinWithCode": "הצטרפות עם קוד",
+  "shellCreateBuilding": "יצירת בניין חדש",
+  "shellStartHere": "מתחילים כאן",
+  "shellJustNow": "עכשיו",
+  "@shellJustNow": {
+    "description": "Relative time: less than a minute ago"
+  },
+  "shellAgoMinutes": "{n, plural, =1{לפני דקה} =2{לפני שתי דקות} other{לפני {n} דקות}}",
+  "@shellAgoMinutes": {
+    "description": "Relative time of a post, 1 to 59 minutes",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "shellAgoHours": "{n, plural, =1{לפני שעה} =2{לפני שעתיים} other{לפני {n} שעות}}",
+  "@shellAgoHours": {
+    "description": "Relative time of a post, 1 to 23 hours",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "shellAgoDays": "{n, plural, =1{לפני יום} =2{לפני יומיים} other{לפני {n} ימים}}",
+  "@shellAgoDays": {
+    "description": "Relative time of a post, 1 to 6 days",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "shellReplyCount": "{count, plural, =1{תגובה אחת} other{{count} תגובות}}",
+  "@shellReplyCount": {
+    "description": "Number of replies to a post; also shown for zero",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shellFieldRequired": "יש למלא את השדה",
+  "shellApartmentNumberLabel": "מספר הדירה",
+  "shellApartmentNumberHint": "למשל: 12",
+  "shellApartmentDigitsOnly": "יש להזין מספר דירה בספרות בלבד",
+  "boardEyebrow": "השיחה של הבניין",
+  "@boardEyebrow": {
+    "description": "Small line above the building board title"
+  },
+  "boardSearchTooltip": "חיפוש ופרסומים קודמים",
+  "boardNewPost": "פרסום חדש",
+  "boardNotResidentWhat": "הפרסומים של השכנים",
+  "@boardNotResidentWhat": {
+    "description": "Inserted as {what} into shellPendingText and shellNotJoinedText, mid-sentence"
+  },
+  "boardEmptyTitle": "עוד אין כאן פרסומים",
+  "boardEmptyText": "יש משהו לשתף עם השכנים?",
+  "boardLoadOlder": "טעינת פרסומים קודמים",
+  "boardLoadOlderFailed": "הטעינה נכשלה. אפשר לנסות שוב.",
+  "boardPinnedCount": "{count, plural, =1{נעוץ} other{{count} נעוצים}}",
+  "@boardPinnedCount": {
+    "description": "Label of the pinned posts strip above the board",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardAuthorInitialFallback": "ש",
+  "@boardAuthorInitialFallback": {
+    "description": "Single letter in the avatar when the author has no name (first letter of 'neighbor')"
+  },
+  "boardKindNotice": "מודעה",
+  "@boardKindNotice": {
+    "description": "Kind of post: a notice to the neighbors"
+  },
+  "boardKindRequest": "בקשת עזרה",
+  "@boardKindRequest": {
+    "description": "Kind of post: a request for help from the neighbors"
+  },
+  "boardClosedSolved": "נפתר",
+  "@boardClosedSolved": {
+    "description": "Status of a closed request"
+  },
+  "boardClosedNotRelevant": "לא רלוונטי",
+  "@boardClosedNotRelevant": {
+    "description": "Status of a closed notice"
+  },
+  "boardReactionRemove": "ביטול התגובה {emoji}",
+  "@boardReactionRemove": {
+    "description": "Tooltip of an emoji reaction the resident already gave",
+    "placeholders": {
+      "emoji": {
+        "type": "String",
+        "example": "💚"
+      }
+    }
+  },
+  "boardReactionAdd": "הוספת תגובה {emoji}",
+  "@boardReactionAdd": {
+    "description": "Tooltip of an emoji reaction the resident can add",
+    "placeholders": {
+      "emoji": {
+        "type": "String",
+        "example": "💚"
+      }
+    }
+  },
+  "boardReactionPick": "הוספת תגובה באימוג׳י",
+  "boardPostOptions": "אפשרויות פרסום",
+  "boardEditPost": "עריכת פרסום",
+  "boardReopen": "פתיחה מחדש",
+  "boardMarkSolved": "סימון כנפתר",
+  "boardMarkNotRelevant": "לא רלוונטי יותר",
+  "boardUnpin": "ביטול נעיצה",
+  "boardPin": "נעיצה בלוח",
+  "boardDeletePost": "מחיקת פרסום",
+  "boardReportAndHide": "דיווח והסתרה",
+  "boardDeleteConfirmTitle": "למחוק את הפרסום?",
+  "boardDeleteConfirmText": "גם התגובות לפרסום יימחקו.",
+  "boardDeleteKeep": "להשאיר",
+  "boardDeleteConfirm": "למחוק",
+  "boardReportTitle": "לדווח למנהלי הבניין?",
+  "boardReportExplain": "התוכן יוסתר אצלך, ומנהלי הבניין יחליטו אם להסיר אותו. הכותב לא יראה מי דיווח.",
+  "boardReportReasonLabel": "מה הבעיה? (לא חובה)",
+  "boardReportSent": "הדיווח נשלח למנהלי הבניין.",
+  "boardFormEyebrow": "רק לשכנים בבניין שלך",
+  "boardFormTitleNew": "מה תרצה לשתף?",
+  "boardFormTitleEdit": "עריכת הפרסום",
+  "boardFormHintRequest": "איזו עזרה תשמח לקבל?",
+  "boardFormHintNotice": "עדכון קטן, שאלה או משהו טוב שקרה…",
+  "boardFormEmpty": "יש לכתוב משהו לפני הפרסום",
+  "boardPublish": "פרסום בלוח",
+  "boardSaveChange": "שמירת השינוי",
+  "boardReplyOptions": "אפשרויות תגובה",
+  "boardEditReply": "עריכת תגובה",
+  "boardDeleteReply": "מחיקת תגובה",
+  "boardSave": "שמירה",
+  "boardPostUnavailable": "הפרסום אינו זמין בבניין הנוכחי.",
+  "boardConversationTitle": "השיחה על הפרסום",
+  "boardCloseConversation": "סגירת שיחה",
+  "boardNoReplies": "עוד אין תגובות. אפשר להתחיל את השיחה.",
+  "boardEdited": "נערך",
+  "@boardEdited": {
+    "description": "Small mark on a reply that was edited"
+  },
+  "boardClosedForReplies": "הפרסום סגור לתגובות. הכותב יכול לפתוח אותו מחדש.",
+  "boardReplyHint": "כותבים לשכנים…",
+  "boardSendReply": "שליחת תגובה",
+  "boardSearchTitle": "חיפוש בלוח",
+  "boardSearchHint": "מילה מפרסום או מתגובה",
+  "boardSearchNoPosts": "עוד אין פרסומים בלוח.",
+  "boardSearchNoMatches": "לא נמצאו פרסומים מתאימים.",
+  "boardSearchMore": "פרסומים קודמים",
+  "@boardSearchMore": {
+    "description": "Button that loads the next page of older posts in the search sheet"
+  },
+  "boardReportsTitle": "דיווחים על תוכן",
+  "boardReportsExplain": "שכנים ביקשו לבדוק את התוכן הזה. הכותב אינו רואה מי דיווח.",
+  "boardReportPostBy": "פרסום של {author}",
+  "@boardReportPostBy": {
+    "description": "Heading of a reported post, for building admins",
+    "placeholders": {
+      "author": {
+        "type": "String",
+        "example": "דנה"
+      }
+    }
+  },
+  "boardReportReplyBy": "תגובה של {author}",
+  "@boardReportReplyBy": {
+    "description": "Heading of a reported reply, for building admins",
+    "placeholders": {
+      "author": {
+        "type": "String",
+        "example": "דנה"
+      }
+    }
+  },
+  "boardReportCount": "{count, plural, =1{דיווח אחד} other{{count} דיווחים}}",
+  "@boardReportCount": {
+    "description": "How many neighbors reported the content",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardReportReason": "סיבה: {reason}",
+  "@boardReportReason": {
+    "description": "A reason a neighbor wrote when reporting content",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "boardReportRemove": "הסרת התוכן",
+  "boardReportKeep": "התוכן בסדר",
+  "boardImagesSkipped": "חלק מהתמונות לא נוספו. אפשר לצרף JPG, PNG או WebP עד 2MB.",
+  "boardImagesOpenFailed": "לא הצלחנו לפתוח את התמונות. אפשר לנסות שוב.",
+  "boardImageRemove": "הסרת התמונה",
+  "boardImagesAdd": "הוספת תמונות",
+  "boardImagesAddMore": "עוד תמונה",
+  "boardImageCamera": "צילום תמונה",
+  "boardImagesHint": "עד {max} תמונות. התמונות יוקטנו לפני השליחה.",
+  "@boardImagesHint": {
+    "description": "Hint under the photo picker of a new post",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "boardPhotoClose": "סגירה",
+  "@boardPhotoClose": {
+    "description": "Tooltip of the button that closes the full-screen photo viewer"
+  },
+  "boardPhotoLabel": "תמונה מהפרסום",
+  "@boardPhotoLabel": {
+    "description": "Screen-reader label of a photo attached to a post"
+  },
+  "boardPhotoFailed": "טעינת התמונה נכשלה. הקשה לניסיון חוזר",
+  "boardUnread": "לא נקרא",
+  "@boardUnread": {
+    "description": "Divider above the first post the resident has not read yet"
+  },
+  "committeeMonth1": "ינואר",
+  "committeeMonth2": "פברואר",
+  "committeeMonth3": "מרץ",
+  "committeeMonth4": "אפריל",
+  "committeeMonth5": "מאי",
+  "committeeMonth6": "יוני",
+  "committeeMonth7": "יולי",
+  "committeeMonth8": "אוגוסט",
+  "committeeMonth9": "ספטמבר",
+  "committeeMonth10": "אוקטובר",
+  "committeeMonth11": "נובמבר",
+  "committeeMonth12": "דצמבר",
+  "committeeWeekdayMon": "יום ב׳",
+  "@committeeWeekdayMon": {
+    "description": "Short weekday name used in due dates, as in 'Tue 12/15'"
+  },
+  "committeeWeekdayTue": "יום ג׳",
+  "committeeWeekdayWed": "יום ד׳",
+  "committeeWeekdayThu": "יום ה׳",
+  "committeeWeekdayFri": "יום ו׳",
+  "committeeWeekdaySat": "שבת",
+  "committeeWeekdaySun": "יום א׳",
+  "committeeDate": "{weekday} {day}.{month}",
+  "@committeeDate": {
+    "description": "A due date: short weekday, then day and month as numbers",
+    "placeholders": {
+      "weekday": {
+        "type": "String",
+        "example": "יום ג׳"
+      },
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "committeeTitleWithMonth": "{title} · {month}",
+  "@committeeTitleWithMonth": {
+    "description": "Name of a monthly fee charge with the month it belongs to",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "דמי ועד"
+      },
+      "month": {
+        "type": "String",
+        "example": "דצמבר"
+      }
+    }
+  },
+  "committeeMethodCash": "מזומן",
+  "@committeeMethodCash": {
+    "description": "Payment method, as a choice in a list (next to bit and PayBox)"
+  },
+  "committeeMethodCashInline": "מזומן",
+  "@committeeMethodCashInline": {
+    "description": "Payment method inside a sentence, as in 'Paid with cash'"
+  },
+  "committeeLinkFailed": "לא הצלחנו לפתוח את קישור התשלום.",
+  "committeeHowPaidTitle": "איך שילמת?",
+  "committeeHowPaidBody": "הוועד יקבל עדכון ויאשר את התשלום של {charge}.",
+  "@committeeHowPaidBody": {
+    "placeholders": {
+      "charge": {
+        "type": "String",
+        "example": "דמי ועד · דצמבר"
+      }
+    }
+  },
+  "committeeReportThanks": "תודה! הוועד יאשר את התשלום.",
+  "committeeNotSaved": "לא נשמר",
+  "committeeCancelTitle": "לבטל את {charge}?",
+  "@committeeCancelTitle": {
+    "description": "Dialog title: cancel a charge the committee opened",
+    "placeholders": {
+      "charge": {
+        "type": "String",
+        "example": "תיקון דלת הכניסה"
+      }
+    }
+  },
+  "committeeCancelBody": "החיוב ייעלם מהדף של כל הדיירים. תשלומים שכבר סומנו נשמרים ברישום.",
+  "committeeCancelCharge": "ביטול החיוב",
+  "committeeChargeCancelled": "החיוב בוטל",
+  "committeeNotCancelled": "לא בוטל",
+  "committeeEyebrow": "הבית שלנו, בניהול משותף",
+  "committeeHeading": "ועד הבית",
+  "committeeIntro": "כל התשלומים של הבניין, במקום אחד.",
+  "committeeMembersLine": "הוועד: {names}",
+  "@committeeMembersLine": {
+    "description": "Names of the committee members, comma separated",
+    "placeholders": {
+      "names": {
+        "type": "String",
+        "example": "דנה לוי, יואב כהן"
+      }
+    }
+  },
+  "committeeNewCharge": "חיוב חדש",
+  "@committeeNewCharge": {
+    "description": "Button and form title: the committee opens a one-off charge"
+  },
+  "committeeFeeAndPayment": "דמי ועד ותשלום",
+  "@committeeFeeAndPayment": {
+    "description": "Button and form title: monthly fee and payment settings"
+  },
+  "committeeLoading": "טוענים את דף הוועד…",
+  "committeeEmptyTitleCommittee": "מתחילים בדמי הוועד",
+  "committeeEmptyTitleResident": "אין כרגע תשלומים לוועד",
+  "committeeEmptyTextCommittee": "קובעים סכום חודשי ומדביקים קישור bit או PayBox. כל חודש ייפתח חיוב חדש לבד, וכל דייר יוכל לשלם בלחיצה.",
+  "committeeEmptyTextResident": "כשהוועד יפתח חיוב, למשל דמי ועד או תיקון, הוא יופיע כאן עם כפתור תשלום.",
+  "committeeSectionToPay": "לתשלום",
+  "committeeSectionPaid": "שולם",
+  "committeeDueBy": "לתשלום עד {date}",
+  "@committeeDueBy": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "יום ג׳ 15.12"
+      }
+    }
+  },
+  "committeeAwaitingConfirm": "ממתין לאישור הוועד",
+  "@committeeAwaitingConfirm": {
+    "description": "Tag on a charge the resident reported as paid"
+  },
+  "committeeOverdue": "עבר מועד התשלום",
+  "committeePaidCount": "{paid} מתוך {total} דירות שילמו",
+  "@committeePaidCount": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "committeePayWith": "תשלום ב־{method}",
+  "@committeePayWith": {
+    "description": "Button that opens a payment link; method is bit or PayBox",
+    "placeholders": {
+      "method": {
+        "type": "String",
+        "example": "bit"
+      }
+    }
+  },
+  "committeeIPaid": "שילמתי",
+  "committeeCashAllowed": "אפשר לשלם לוועד במזומן.",
+  "committeeCashNote": "מזומן: {note}",
+  "@committeeCashNote": {
+    "description": "The committee's own note about who takes cash",
+    "placeholders": {
+      "note": {
+        "type": "String",
+        "example": "לרונית מדירה 4"
+      }
+    }
+  },
+  "committeeWhoPaid": "מי שילם",
+  "committeeWhoPaidWaiting": "מי שילם · {n} ממתינים לאישור",
+  "@committeeWhoPaidWaiting": {
+    "description": "Button to the list of who paid, with how many reports wait for confirmation",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "committeeChargePublished": "החיוב פורסם לדיירים",
+  "committeeChargeIntro": "למשל תיקון דלת הכניסה. כל דירה תראה את החיוב עם כפתור תשלום.",
+  "committeeChargeTitleLabel": "על מה משלמים?",
+  "committeeChargeTitleHint": "למשל תיקון דלת הכניסה",
+  "committeeChargeTitleRequired": "יש לכתוב על מה החיוב",
+  "committeeChargeAmountLabel": "סכום לכל דירה",
+  "committeeChargeAmountInvalid": "יש להזין סכום בשקלים",
+  "committeeChargeNotesLabel": "פרטים לדיירים (לא חובה)",
+  "committeeChargeNotesHint": "למשל: הצעת מחיר של המנעולן, אפשר לשלם גם במזומן",
+  "committeeChargeSummary": "כל דירה תשלם {amount} עד {date}.",
+  "@committeeChargeSummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "120 ₪"
+      },
+      "date": {
+        "type": "String",
+        "example": "יום ג׳ 15.12"
+      }
+    }
+  },
+  "committeeChargePublish": "פרסום החיוב",
+  "committeeLinkInvalid": "יש להדביק את קישור {name} המלא, שמתחיל ב־https://",
+  "@committeeLinkInvalid": {
+    "description": "Validation of a payment link; name is bit or PayBox",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "PayBox"
+      }
+    }
+  },
+  "committeeSettingsSaved": "ההגדרות נשמרו",
+  "committeeMonthlyFee": "דמי ועד חודשיים",
+  "committeeMonthlyAmountLabel": "סכום לדירה",
+  "committeeMonthlyAmountHint": "ריק = בלי",
+  "@committeeMonthlyAmountHint": {
+    "description": "Hint: leaving the amount empty means there is no monthly fee"
+  },
+  "committeeAmountTooHigh": "סכום גבוה מדי",
+  "committeeDueDayLabel": "עד יום בחודש",
+  "@committeeDueDayLabel": {
+    "description": "Label of a 1-28 picker: the day of the month the fee is due by"
+  },
+  "committeeMonthlyExplain": "בכל חודש ייפתח לבד חיוב של דמי ועד לכל דירה.",
+  "committeeHowToPay": "איך משלמים לוועד",
+  "committeeBitLinkLabel": "קישור לתשלום ב־bit (לא חובה)",
+  "committeePayboxLinkLabel": "קישור לקבוצת PayBox (לא חובה)",
+  "committeeCashLabel": "מזומן: למי מוסרים? (לא חובה)",
+  "committeeCashHint": "למשל: לרונית מדירה 4",
+  "committeeSave": "שמירה",
+  "committeeMembersTitle": "חברי הוועד",
+  "committeeMembersExplain": "מנהלי הבניין תמיד בוועד. אפשר לצרף עוד שכנים.",
+  "committeeApartment": "דירה {apartment}",
+  "@committeeApartment": {
+    "placeholders": {
+      "apartment": {
+        "type": "String",
+        "example": "4"
+      }
+    }
+  },
+  "committeeApartmentAdmin": "דירה {apartment} · מנהל/ת הבניין",
+  "@committeeApartmentAdmin": {
+    "description": "A member's apartment, with a note that they are a building admin",
+    "placeholders": {
+      "apartment": {
+        "type": "String",
+        "example": "4"
+      }
+    }
+  },
+  "committeeStatusPaid": "שולם",
+  "committeeStatusPaidWith": "שולם ב־{method}",
+  "@committeeStatusPaidWith": {
+    "description": "method is bit, PayBox or the inline word for cash",
+    "placeholders": {
+      "method": {
+        "type": "String",
+        "example": "bit"
+      }
+    }
+  },
+  "committeeStatusReported": "הדייר סימן ששילם. מאשרים?",
+  "committeeStatusReportedWith": "הדייר סימן ששילם ב־{method}. מאשרים?",
+  "@committeeStatusReportedWith": {
+    "description": "method is bit, PayBox or the inline word for cash",
+    "placeholders": {
+      "method": {
+        "type": "String",
+        "example": "bit"
+      }
+    }
+  },
+  "committeeStatusUnpaid": "עוד לא שולם",
+  "committeePaymentsSummary": "{amount} לדירה · {paid} מתוך {total} שילמו",
+  "@committeePaymentsSummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "120 ₪"
+      },
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "committeePaymentsPrivacy": "רק הוועד רואה את הרשימה הזאת. הדיירים רואים רק את המספר הכולל.",
+  "committeeSectionWaiting": "ממתינים לאישור",
+  "committeeSectionAll": "כל הדירות",
+  "committeeErrorAdmin": "מנהלי הבניין תמיד חברים בוועד.",
+  "committeeErrorChargeClosed": "החיוב הזה בוטל בינתיים. הרשימה מתעדכנת.",
+  "committeeErrorInvalid": "יש לבדוק את הפרטים שהזנת.",
+  "inquiryTimeToday": "היום {clock}",
+  "@inquiryTimeToday": {
+    "placeholders": {
+      "clock": {
+        "type": "String",
+        "example": "14:05"
+      }
+    }
+  },
+  "inquiryTimeYesterday": "אתמול {clock}",
+  "@inquiryTimeYesterday": {
+    "placeholders": {
+      "clock": {
+        "type": "String",
+        "example": "09:30"
+      }
+    }
+  },
+  "inquiryNoneOpen": "אין פניות שמחכות לטיפול.",
+  "inquiryOpenCount": "{n, plural, =1{1 פנייה פתוחה} other{{n} פניות פתוחות}}",
+  "@inquiryOpenCount": {
+    "description": "How many inquiries wait for the committee",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "inquiryEntryResident": "שאלה, בקשה או תלונה? רק הוועד יראה אותה.",
+  "inquiryEntryLabel": "פניות לוועד. {subtitle}",
+  "@inquiryEntryLabel": {
+    "description": "Screen-reader label of the inquiries card; subtitle is the card's second line",
+    "placeholders": {
+      "subtitle": {
+        "type": "String"
+      }
+    }
+  },
+  "inquiryEntryLabelUnread": "פניות לוועד. {subtitle} {n} חדשות.",
+  "@inquiryEntryLabelUnread": {
+    "description": "Screen-reader label of the inquiries card when n have new messages",
+    "placeholders": {
+      "subtitle": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "inquiryFromResidents": "פניות מהדיירים",
+  "inquiryPrivateTitle": "פנייה פרטית לוועד",
+  "inquiryListTitle": "פניות לוועד",
+  "inquirySent": "הפנייה נשלחה לוועד",
+  "inquiryNew": "פנייה חדשה",
+  "inquiryIntroCommittee": "פניות פרטיות שהדיירים שלחו לוועד. רק חברי הוועד רואים אותן, והתשובה נשלחת בשם ״הוועד״.",
+  "inquiryIntroResident": "הפנייה נשלחת רק לוועד, ולא מופיעה בלוח. אפשר להמשיך לכתוב באותה פנייה עד שהעניין נסגר.",
+  "inquiryListLoading": "טוענים את הפניות…",
+  "inquiryEmptyTitleCommittee": "אין עדיין פניות",
+  "inquiryEmptyTitleResident": "עוד לא פנית לוועד",
+  "inquiryEmptyTextCommittee": "כשדייר ישלח פנייה פרטית, היא תופיע כאן.",
+  "inquiryEmptyTextResident": "למשל תקלה בבניין, בקשה, או משהו שלא נעים לכתוב בלוח.",
+  "inquirySectionWaiting": "מחכות לטיפול",
+  "inquirySectionOpen": "פתוחות",
+  "inquirySectionHandled": "טופלו",
+  "inquiryYours": "הפנייה שלך",
+  "inquiryAuthorLine": "{author} · דירה {apartment}",
+  "@inquiryAuthorLine": {
+    "description": "Who sent an inquiry, as the committee sees it",
+    "placeholders": {
+      "author": {
+        "type": "String",
+        "example": "דנה לוי"
+      },
+      "apartment": {
+        "type": "String",
+        "example": "2"
+      }
+    }
+  },
+  "inquiryNewMessage": "הודעה חדשה",
+  "inquiryHandled": "טופל",
+  "@inquiryHandled": {
+    "description": "Tag on an inquiry the committee finished dealing with"
+  },
+  "inquiryComposerExplain": "רק חברי הוועד יראו את הפנייה. השכנים לא רואים אותה.",
+  "inquirySubjectLabel": "נושא",
+  "inquirySubjectHint": "למשל: נזילה בחדר המדרגות",
+  "inquirySubjectRequired": "יש לכתוב נושא",
+  "inquiryBodyLabel": "ההודעה",
+  "inquiryBodyRequired": "יש לכתוב הודעה",
+  "inquirySending": "שולחים…",
+  "inquirySendToCommittee": "שליחה לוועד",
+  "inquiryMessageSent": "ההודעה נשלחה",
+  "inquiryThreadTitle": "פנייה לוועד",
+  "inquiryThreadLoading": "טוענים את הפנייה…",
+  "inquiryOpen": "פתוחה",
+  "@inquiryOpen": {
+    "description": "Tag on an inquiry that is not handled yet"
+  },
+  "inquiryThreadPrivacy": "רק הוועד רואה את השיחה הזו.",
+  "inquiryReopened": "הפנייה נפתחה מחדש",
+  "inquiryMarkedHandled": "הפנייה סומנה כטופלה",
+  "inquiryReopen": "פתיחה מחדש",
+  "inquiryMarkHandled": "סימון ״טופל״",
+  "inquiryReplyHintCommittee": "תשובה בשם הוועד…",
+  "inquiryReplyHintHandled": "כתיבה תפתח את הפנייה מחדש…",
+  "inquiryReplyHint": "הוספת הודעה…",
+  "inquirySend": "שליחה",
+  "inquiryErrorInvalid": "יש לכתוב נושא והודעה.",
+  "inquiryErrorTryLater": "נשלחו הרבה פניות היום. אפשר להמשיך באחת הפניות הקיימות או לנסות שוב מחר.",
+  "errorAccessDenied": "אין הרשאה לפעולה הזאת. יש לבדוק שהחשבון וההרשאות מעודכנים.",
+  "errorAlreadyApplied": "כבר קיימת חברות או בקשה לבניין הזה.",
+  "@errorAlreadyApplied": {
+    "description": "The server refused a join request: the person is already a member of this building or already asked to join"
+  },
+  "errorAlreadyMemberOrApplied": "כבר קיימת חברות או בקשה לבניין הזה",
+  "@errorAlreadyMemberOrApplied": {
+    "description": "Same as errorAlreadyApplied, shown in the demo without a server (no final period in Hebrew)"
+  },
+  "errorLegalNotAccepted": "יש לאשר את תנאי השימוש לפני ההמשך.",
+  "errorRateLimited": "בוצעו יותר מדי ניסיונות. אפשר לנסות שוב מאוחר יותר.",
+  "errorTryLater": "הבקשה הקודמת לבניין הזה לא אושרה. אפשר לבקש שוב בעוד 24 שעות.",
+  "@errorTryLater": {
+    "description": "A previous join request to this building was declined; a new one is allowed after 24 hours"
+  },
+  "errorPostClosed": "הפרסום נסגר לתגובות.",
+  "errorPostIsClosed": "הפרסום סגור",
+  "@errorPostIsClosed": {
+    "description": "Replying to a board post that its author closed"
+  },
+  "errorLastBuildingAdmin": "מנהל הבניין האחרון צריך למנות מחליף או לארכב את הבניין לפני היציאה.",
+  "@errorLastBuildingAdmin": {
+    "description": "The only building admin tried to leave the building or give up the admin role"
+  },
+  "errorPhoneInvalid": "יש להזין מספר נייד ישראלי תקין, או להשאיר את השדה ריק.",
+  "errorPhoneTaken": "מספר הטלפון כבר משויך לחשבון אחר.",
+  "errorBuildingNeedsAdmin": "נדרש מנהל בניין מאושר לפני שחזור הבניין.",
+  "@errorBuildingNeedsAdmin": {
+    "description": "An archived building cannot be restored while it has no approved building admin"
+  },
+  "errorMemberIsAdmin": "כדי להסיר מנהל בניין יש להסיר קודם את הרשאת הניהול שלו.",
+  "errorRemoveAdminFirst": "יש להסיר קודם את הרשאת ניהול הבניין.",
+  "@errorRemoveAdminFirst": {
+    "description": "Removing a resident who is still a building admin"
+  },
+  "errorInvalidArgument": "יש לבדוק את הפרטים שהזנת.",
+  "errorInvalidState": "הבקשה כבר השתנתה. נסה לרענן.",
+  "@errorInvalidState": {
+    "description": "The join request was already handled by someone else or cancelled"
+  },
+  "errorBuildingExists": "כבר קיים בניין עם הכתובת והשם האלה.",
+  "errorActionFailed": "לא הצלחנו להשלים את הפעולה. אפשר לנסות שוב.",
+  "errorNoConnection": "לא הצלחנו להתחבר כרגע. בדוק את החיבור ונסה שוב.",
+  "errorNameLength": "יש להזין שם באורך 2–100 תווים",
+  "@errorNameLength": {
+    "description": "The resident's own name in their profile"
+  },
+  "errorLeaveViaExit": "כדי לעזוב משתמשים ביציאה מהבניין.",
+  "@errorLeaveViaExit": {
+    "description": "An admin tried to remove themselves from the residents list; they should use the 'leave building' action instead"
+  },
+  "errorReplyNotFound": "התגובה לא נמצאה",
+  "errorReplyInvalid": "תגובה לא תקינה",
+  "@errorReplyInvalid": {
+    "description": "A reply on the building board that is empty or too long"
+  },
+  "errorReasonTooLong": "הסבר ארוך מדי",
+  "@errorReasonTooLong": {
+    "description": "The explanation attached to a content report is over 300 characters"
+  },
+  "errorReportOwnContent": "אי אפשר לדווח על תוכן שכתבת.",
+  "errorBuildingDetailsInvalid": "פרטי בניין לא תקינים",
+  "errorHomeNameTooLong": "שם הבית ארוך מדי",
+  "@errorHomeNameTooLong": {
+    "description": "The name of a home (household) is over 60 characters"
+  },
+  "errorApartmentDigitsOnly": "מספר הדירה חייב להכיל ספרות בלבד",
+  "errorRequestNotFound": "הבקשה לא נמצאה",
+  "@errorRequestNotFound": {
+    "description": "A join request that no longer exists"
+  },
+  "errorPhotosInvalid": "תמונות לא תקינות",
+  "errorPhotoNotFound": "התמונה לא נמצאה",
+  "errorJoinApprovalRequired": "נדרש אישור הצטרפות",
+  "@errorJoinApprovalRequired": {
+    "description": "Posting on the building board before the join request was approved"
+  },
+  "errorContentInvalid": "תוכן לא תקין",
+  "@errorContentInvalid": {
+    "description": "A board post that is empty or too long"
+  },
+  "errorPostNotFound": "הפרסום לא נמצא",
+  "errorCannotEdit": "לא ניתן לערוך",
+  "@errorCannotEdit": {
+    "description": "Editing a board post that is not yours, or saving it empty or too long"
+  },
+  "errorOnlyAuthorCanChangeStatus": "רק הכותב יכול לשנות מצב",
+  "@errorOnlyAuthorCanChangeStatus": {
+    "description": "Only the author of a board post can close or reopen it"
+  },
+  "errorAdminPermissionRequired": "נדרשת הרשאת מנהל",
+  "@errorAdminPermissionRequired": {
+    "description": "Pinning a board post requires a building admin"
+  },
+  "errorBuildingCodeInvalid": "קוד הבניין אינו תקין",
+  "errorSignInAgain": "יש להתחבר מחדש",
+  "platformTitle": "ניהול המערכת",
+  "@platformTitle": {
+    "description": "Title of the platform admin console (for the app's operators, not building admins)"
+  },
+  "platformSubtitle": "משתמשים, בניינים ובקשות · שינויים נשמרים ביומן",
+  "platformCrashTestTooltip": "שליחת דיווח בדיקה לניטור הקריסות",
+  "platformCrashTestSent": "נשלח דיווח בדיקה. הוא יופיע ב־Sentry תוך דקה.",
+  "platformCrashTestFailed": "הדיווח לא נשלח. כדאי לבדוק את SENTRY_DSN.",
+  "platformSearch": "חיפוש",
+  "platformNoResults": "לא נמצאו תוצאות",
+  "platformPrevious": "הקודם",
+  "@platformPrevious": {
+    "description": "Button: previous page of results"
+  },
+  "platformNext": "הבא",
+  "@platformNext": {
+    "description": "Button: next page of results"
+  },
+  "platformPage": "עמוד {page}",
+  "@platformPage": {
+    "description": "Current page number of the results list",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "platformPreviewOnly": "זוהי תצוגת עיצוב בלבד",
+  "platformSectionUsers": "משתמשים",
+  "platformSectionBuildings": "בניינים",
+  "platformSectionApplications": "בקשות",
+  "@platformSectionApplications": {
+    "description": "Console tab: join requests"
+  },
+  "platformSectionAudit": "יומן פעולות",
+  "platformActionArchive": "ארכוב בניין",
+  "platformActionRestore": "שחזור בניין",
+  "platformActionApproveBuilding": "אישור מטעם הבניין",
+  "@platformActionApproveBuilding": {
+    "description": "Console action: approve a join request on behalf of the building"
+  },
+  "platformArchiveExplain": "הבניין ייסגר לפעילות לכל הדיירים וההיסטוריה תישמר.",
+  "platformRestoreExplain": "הבניין יחזור לפעילות ולהצטרפות עם ההרשאות הקיימות.",
+  "platformApproveBuildingExplain": "האישור הוא מטעם הבניין. בדירה עם מנהל נדרש גם אישור מנהל הדירה.",
+  "platformActionReason": "סיבת הפעולה",
+  "platformActionReasonRequired": "יש לציין סיבה קצרה לפעולה",
+  "platformSaving": "שומר…",
+  "platformConfirmAction": "אישור הפעולה",
+  "platformFieldPhone": "טלפון",
+  "platformFieldActiveBuildings": "בניינים פעילים",
+  "@platformFieldActiveBuildings": {
+    "description": "Field label: how many active buildings the user belongs to"
+  },
+  "platformFieldPermission": "הרשאה",
+  "platformRolePlatformAdmin": "מנהל מערכת",
+  "platformRoleUser": "משתמש",
+  "platformFieldStatus": "מצב",
+  "platformStatusArchived": "בארכיון",
+  "platformStatusActive": "פעיל",
+  "platformStatusInactive": "לא פעיל",
+  "platformFieldResidents": "דיירים",
+  "platformFieldPendingRequests": "בקשות ממתינות",
+  "platformFieldManagement": "ניהול",
+  "@platformFieldManagement": {
+    "description": "Field label shown only when the building has no approved building admin"
+  },
+  "platformNoBuildingAdmin": "אין מנהל בניין מאושר",
+  "platformApplicationSubtitle": "{building} · דירה {apartment}",
+  "@platformApplicationSubtitle": {
+    "description": "Second line of a join request row: building name and apartment number",
+    "placeholders": {
+      "building": {
+        "type": "String",
+        "example": "הבית בגינה"
+      },
+      "apartment": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "platformFieldBuildingApproval": "אישור בניין",
+  "platformFieldApartmentApproval": "אישור דירה",
+  "platformApprovalReceived": "התקבל",
+  "platformApprovalPending": "ממתין",
+  "platformApartmentApprovalNotNeeded": "דירה חדשה — לא נדרש",
+  "@platformApartmentApprovalNotNeeded": {
+    "description": "The apartment has no residents yet, so no apartment admin needs to approve"
+  },
+  "platformApprovalPendingApartmentAdmin": "ממתין למנהל הדירה",
+  "platformFieldBuilding": "בניין",
+  "platformFieldReason": "סיבה",
+  "platformFieldTime": "מועד",
+  "platformFieldTargetId": "מזהה יעד",
+  "@platformFieldTargetId": {
+    "description": "Field label in the audit log: technical id of the record the action was applied to"
+  },
+  "platformAuditJoin": "בקשת הצטרפות",
+  "platformAuditLeave": "יציאה מבניין",
+  "platformAuditApproveBuilding": "אישור הצטרפות מטעם הבניין",
+  "platformAuditApproveApartment": "אישור הצטרפות מטעם הדירה",
+  "platformAuditArchive": "ארכוב בניין",
+  "platformAuditProfileUpdated": "עריכת פרופיל",
+  "platformAuditBuildingAdminGranted": "מינוי מנהל בניין",
+  "platformAuditBuildingAdminRevoked": "הסרת הרשאת מנהל בניין",
+  "platformAuditConsoleArchive": "ארכוב בניין דרך ניהול המערכת",
+  "platformAuditConsoleRestore": "שחזור בניין דרך ניהול המערכת",
+  "platformAuditConsoleApproveBuilding": "אישור הצטרפות דרך ניהול המערכת",
+  "platformAuditPlatformAdminGranted": "הענקת הרשאת מנהל מערכת",
+  "platformAuditApartmentAdminSuccession": "העברת ניהול דירה",
+  "@platformAuditApartmentAdminSuccession": {
+    "description": "Audit log: the apartment admin role passed to another resident of the apartment"
+  },
+  "platformAuditOther": "פעולה: {action}",
+  "@platformAuditOther": {
+    "description": "Audit log entry whose action code has no name yet",
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "community.join"
+      }
+    }
+  },
+  "menuMyBuildings": "הבניינים שלי",
+  "@menuMyBuildings": {
+    "description": "Title of the sheet where the resident switches between buildings"
+  },
+  "menuMyBuildingsExplain": "בוחרים בית, ומקבלים רק את מה ששייך אליו.",
+  "menuCreateBuilding": "יצירת בניין חדש",
+  "menuJoinWithCode": "הצטרפות עם קוד בניין",
+  "menuInviteTitle": "מזמינים את השכנים",
+  "menuJoinCodeLabel": "קוד ההצטרפות לבניין",
+  "menuCodeSemantics": "קוד הבניין {code}",
+  "@menuCodeSemantics": {
+    "description": "Screen-reader label of the building code",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "GEFEN18"
+      }
+    }
+  },
+  "menuCodeCopied": "קוד הבניין הועתק",
+  "menuCopyCode": "העתקת קוד",
+  "menuInviteMessage": "הצטרפו ל״{building}״ ב{app}:\n{link}\nקוד הבניין: {code}",
+  "@menuInviteMessage": {
+    "description": "Invitation text copied to the clipboard, to be pasted into a chat with neighbors",
+    "placeholders": {
+      "building": {
+        "type": "String",
+        "example": "הגפן 18"
+      },
+      "app": {
+        "type": "String",
+        "example": "נייבור"
+      },
+      "link": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "menuInviteCopied": "ההזמנה הועתקה. אפשר להדביק ולשלוח.",
+  "menuCopyInvite": "העתקת הזמנה עם קישור",
+  "menuLobbyQr": "קוד QR ללובי",
+  "menuRotateCode": "החלפת הקוד",
+  "@menuRotateCode": {
+    "description": "Button: replace the building code with a new one"
+  },
+  "menuCodeExplainLive": "הקוד מאפשר בקשת הצטרפות; הגישה נפתחת לאחר אישור.",
+  "menuCodeExplainDemo": "בתצוגה המקומית הקוד עובד באותה הפעלה בלבד.",
+  "@menuCodeExplainDemo": {
+    "description": "Shown in the demo without a server"
+  },
+  "menuArchiveConfirmTitle": "לארכב את הבניין?",
+  "menuLeaveConfirmTitle": "לצאת מהבניין?",
+  "menuArchiveConfirmBody": "הפעילות ב־{building} תיסגר לכל הדיירים, והצטרפות חדשה תיחסם. המידע וההיסטוריה יישמרו.",
+  "@menuArchiveConfirmBody": {
+    "placeholders": {
+      "building": {
+        "type": "String"
+      }
+    }
+  },
+  "menuLeaveConfirmBody": "הגישה שלך ל־{building} תיסגר. כדי לחזור תידרש בקשת הצטרפות חדשה ואישור.",
+  "@menuLeaveConfirmBody": {
+    "placeholders": {
+      "building": {
+        "type": "String"
+      }
+    }
+  },
+  "menuArchiveBuilding": "ארכוב הבניין",
+  "@menuArchiveBuilding": {
+    "description": "Button: close the building for activity and keep its history"
+  },
+  "menuLeaveBuilding": "יציאה מהבניין",
+  "menuActionFailed": "לא ניתן להשלים את הפעולה",
+  "menuGotIt": "הבנתי",
+  "@menuGotIt": {
+    "description": "Button that closes an error dialog"
+  },
+  "menuArchived": "הבניין הועבר לארכיון",
+  "menuLeft": "יצאת מהבניין",
+  "menuRotateConfirmTitle": "להחליף את קוד ההצטרפות?",
+  "menuRotateConfirmBody": "הקוד הנוכחי וההזמנות שנשלחו איתו יפסיקו לעבוד. דיירים שכבר הצטרפו לא יושפעו.",
+  "menuCodeRotated": "קוד הבניין הוחלף",
+  "menuDeleteAccountTitle": "למחוק את החשבון?",
+  "menuDeleteAccountBody": "השם, הטלפון, החברות בבניינים, הפרסומים והתגובות שלך יימחקו. אי אפשר לשחזר את החשבון לאחר המחיקה.",
+  "menuDeleteAccount": "מחיקת החשבון",
+  "menuDeleteAccountFailed": "לא ניתן למחוק את החשבון כעת",
+  "menuHouseholdTitle": "שם הבית שלכם",
+  "@menuHouseholdTitle": {
+    "description": "Title of the form for naming the household (the people of one apartment)"
+  },
+  "menuHouseholdExplain": "שם משותף לבני הבית, למשל משפחת כהן. אפשר להשאיר ריק.",
+  "menuHouseholdLabel": "שם הבית",
+  "menuHouseholdSave": "שמירת שם הבית",
+  "menuCreateEyebrow": "בית חדש ב{app}",
+  "@menuCreateEyebrow": {
+    "description": "Small heading above the form for creating a building",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "נייבור"
+      }
+    }
+  },
+  "menuCreateTitle": "נעים להכיר, שכנים.",
+  "menuCreateExplain": "כמה פרטים והבניין מוכן. אין צורך להזין מראש את כל הדירות.",
+  "menuBuildingNameLabel": "שם הבניין · לא חובה",
+  "menuBuildingNameHint": "אם משאירים ריק, תוצג הכתובת",
+  "menuHouseholdNameLabel": "שם הבית שלך · לא חובה",
+  "menuHouseholdNameHint": "למשל: משפחת כהן",
+  "menuFirstAdminTitle": "אתה המנהל הראשון",
+  "menuFirstAdminBody": "תקבל הרשאות מנהל בניין, ועד ומנהל הדירה שלך. בהמשך תוכל לצרף מנהלים נוספים.",
+  "menuCreating": "יוצרים…",
+  "menuCreateSubmit": "יוצרים את הבניין",
+  "homeEyebrow": "טוב להיות בבית",
+  "@homeEyebrow": {
+    "description": "Small welcoming heading at the top of the home tab"
+  },
+  "homeGreeting": "שלום, {name} 👋",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "דנה"
+      }
+    }
+  },
+  "homeGreetingNeighbor": "שכן",
+  "@homeGreetingNeighbor": {
+    "description": "Used in the greeting in place of a first name when the resident has none"
+  },
+  "homeTagline": "הדברים הקטנים שמחברים את הבניין.",
+  "homeStartTitle": "מתחילים עם הבניין שלך",
+  "homeStartExplain": "אפשר ליצור בניין או להצטרף עם קוד.",
+  "homeYourHome": "הבית שלך",
+  "homeDemoData": "נתוני הדגמה",
+  "@homeDemoData": {
+    "description": "Tag shown when the app runs with sample data and no server"
+  },
+  "homeNameHousehold": "לתת שם לבית",
+  "homeEditHousehold": "עריכת שם הבית",
+  "homeTodayTitle": "מה עושים היום?",
+  "homeActionCreate": "יצירת בניין",
+  "homeActionCreateSub": "מתחילים בית חדש",
+  "homeActionPost": "לפרסם בלוח",
+  "homeActionPostSub": "עדכון או בקשת עזרה",
+  "homeActionJoin": "הצטרפות לבניין",
+  "homeActionJoinSub": "עם הקוד שקיבלת",
+  "homeActionBoardSub": "מה חדש אצל השכנים",
+  "homeNewsTitle": "מה חדש בבניין",
+  "homeAllPosts": "לכל הפרסומים",
+  "homeEmptyTitle": "הלוח שלכם מתחיל כאן",
+  "homeEmptyText": "עדכון ראשון הוא דרך טובה להגיד שלום.",
+  "homePinned": "נעוץ",
+  "@homePinned": {
+    "description": "Tag on a post the building admin pinned to the top of the board"
+  },
+  "homeOpenConversation": "{replies} · לפתיחת השיחה",
+  "@homeOpenConversation": {
+    "description": "Line under a post on the home tab. replies is an already translated count, such as '3 replies'",
+    "placeholders": {
+      "replies": {
+        "type": "String",
+        "example": "3 תגובות"
+      }
+    }
+  },
+  "homeMeetTitle": "נעים להכיר",
+  "homeNeighborsTitle": "השכנים, קרוב מתמיד",
+  "homeNeighborsBody": "פניות פרטיות לדירה יתווספו בהמשך.\nהתוכן שלהן יהיה גלוי רק למשתתפים.",
+  "myHomeNoDebt": "אין חוב לוועד",
+  "@myHomeNoDebt": {
+    "description": "Short label of a small tile; one line"
+  },
+  "myHomeStatDue": "לתשלום לוועד",
+  "@myHomeStatDue": {
+    "description": "Short label of a small tile showing the amount owed to the house committee; one line"
+  },
+  "myHomeStatParking": "חניות פעילות",
+  "@myHomeStatParking": {
+    "description": "Short label of a small tile: parking the resident shared or booked; one line"
+  },
+  "myHomeStatRequests": "בקשות פתוחות",
+  "@myHomeStatRequests": {
+    "description": "Short label of a small tile: the resident's own open requests on the board; one line"
+  },
+  "myHomeDueTitle": "לתשלום לוועד",
+  "myHomeToCommittee": "לוועד הבית",
+  "@myHomeToCommittee": {
+    "description": "Link that opens the house committee tab"
+  },
+  "myHomeChargesFailed": "לא הצלחנו לטעון את התשלומים.",
+  "myHomeChargesNone": "אין תשלומים פתוחים. הכול מסודר.",
+  "myHomeMore": "ועוד {count}",
+  "@myHomeMore": {
+    "description": "Shown under a short list when more rows exist",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myHomeParkingTitle": "החניות שלי",
+  "myHomeToParking": "לחניה",
+  "@myHomeToParking": {
+    "description": "Link that opens the parking tab"
+  },
+  "myHomeParkingFailed": "לא הצלחנו לטעון את החניות.",
+  "myHomeParkingNone": "אין כרגע חניה ששיתפת או הזמנת.",
+  "myHomePostsTitle": "הפרסומים שלי",
+  "myHomeNewPost": "פרסום חדש",
+  "myHomePostsNone": "עוד לא פרסמת בלוח. בקשה או עדכון יופיעו כאן.",
+  "myHomeChargeReported": "סימנת ששילמת · ממתין לאישור הוועד",
+  "myHomeChargeLate": "עבר המועד · {date}",
+  "@myHomeChargeLate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "myHomeChargeDue": "עד {date}",
+  "@myHomeChargeDue": {
+    "description": "Payment deadline",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "myHomeParkingSharedBooked": "שיתפת · הוזמנה",
+  "@myHomeParkingSharedBooked": {
+    "description": "The resident shared their parking space and someone booked it"
+  },
+  "myHomeParkingSharedBookedBy": "שיתפת · הוזמנה על ידי {name}",
+  "@myHomeParkingSharedBookedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "myHomeParkingSharedFree": "שיתפת · עדיין פנויה",
+  "myHomeParkingBooked": "הזמנת · של דירה {apartment}",
+  "@myHomeParkingBooked": {
+    "description": "The resident booked a parking space that belongs to this apartment",
+    "placeholders": {
+      "apartment": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "myHomeParkingSpace": "חניה {space}",
+  "@myHomeParkingSpace": {
+    "description": "Title of a parking row. space is the space's label, possibly followed by its level",
+    "placeholders": {
+      "space": {
+        "type": "String",
+        "example": "14 · קומה -1"
+      }
+    }
+  },
+  "myHomeParkingRange": "{from} עד {to}",
+  "@myHomeParkingRange": {
+    "description": "Time range of a parking share",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "myHomeNow": "עכשיו",
+  "@myHomeNow": {
+    "description": "Marks a parking share that is under way"
+  },
+  "myHomePostRequestDone": "בקשה · טופלה",
+  "myHomePostRequestOpen": "בקשה · פתוחה",
+  "myHomePostUpdate": "עדכון",
+  "@myHomePostUpdate": {
+    "description": "Kind of board post: a notice, as opposed to a request"
+  },
+  "myHomePostReplies": "{count, plural, =0{אין תגובות עדיין} =1{תגובה אחת} other{{count} תגובות}}",
+  "@myHomePostReplies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "residentsUnavailable": "הבניין אינו זמין כעת.",
+  "residentsManageTitle": "מידע וניהול הבניין",
+  "residentsApartment": "דירה {apartment}",
+  "@residentsApartment": {
+    "placeholders": {
+      "apartment": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "residentsRoleBuildingAdmin": "מנהל בניין",
+  "residentsRoleResident": "דייר בבניין",
+  "residentsRoleApartmentAdmin": "מנהל הדירה",
+  "residentsArchiveExplain": "ארכוב סוגר את הבניין לפעילות ולהצטרפות ושומר את ההיסטוריה.",
+  "residentsDemoteExplain": "אפשר להסיר את הרשאת ניהול הבניין. החברות בבניין נשמרת.",
+  "residentsPromoteExplain": "מנהל בניין יכול לאשר הצטרפות, למנות מנהלים ולארכב את הבניין.",
+  "residentsDemote": "הסרת הרשאת מנהל בניין",
+  "residentsPromote": "מינוי למנהל בניין",
+  "residentsRemove": "הסרה מהבניין",
+  "residentsRemoveConfirmTitle": "להסיר את {name} מהבניין?",
+  "@residentsRemoveConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "residentsPromoteConfirmTitle": "למנות את {name} למנהל בניין?",
+  "@residentsPromoteConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "residentsDemoteConfirmTitle": "להסיר את הרשאת הניהול של {name}?",
+  "@residentsDemoteConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "residentsRemoveConfirmBody": "הגישה ללוח, לדיירים ולחניון תיסגר, והזמנות חניה עתידיות יבוטלו. כדי לחזור תידרש בקשת הצטרפות חדשה.",
+  "residentsRoleConfirmBody": "השינוי נוגע לניהול הבניין. תפקיד מנהל הדירה נשמר.",
+  "residentsConfirmChange": "אישור השינוי",
+  "residentsTitle": "השכנים בבניין",
+  "residentsSortedExplain": "מסודרים לפי דירה · מנהל הבית מופיע ראשון",
+  "residentsAvatarFallback": "ש",
+  "@residentsAvatarFallback": {
+    "description": "Single letter shown in the round avatar of a resident who has no name (first letter of 'neighbor')"
+  },
+  "residentsNameMine": "{name} (אני)",
+  "@residentsNameMine": {
+    "description": "The signed-in resident's own row in the residents list",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "residentsEmpty": "אין כרגע דיירים להצגה.",
+  "glassLoading": "טוענים…",
+  "crashTestMessage": "בדיקת ניטור קריסות מתוך ניהול המערכת (אפשר להתעלם)",
+  "@crashTestMessage": {
+    "description": "Text of a test error report an admin sends to check that crash reporting works; read by developers"
+  },
+  "authBadReturnAddress": "כתובת החזרה מהכניסה אינה תקינה.",
+  "@authBadReturnAddress": {
+    "description": "Error when sign-in returned to the app through an unexpected address"
+  },
+  "joinRequestSent": "הבקשה נשלחה. נעדכן אותך כשההצטרפות תאושר.",
+  "joinUpdatesTitle": "עדכונים ובקשות",
+  "@joinUpdatesTitle": {
+    "description": "Title of the sheet listing updates and join requests"
+  },
+  "joinUpdatesIntro": "הגישה לתוכן הבניין נפתחת רק אחרי האישורים הנדרשים.",
+  "joinUpToDateTitle": "הכול מעודכן",
+  "joinUpToDateBody": "אין כרגע עדכונים חדשים או בקשות.",
+  "joinAcceptedTitle": "התקבלת לבניין",
+  "joinAcceptedBody": "ההצטרפות ל{building} אושרה. ברוכים הבאים!",
+  "@joinAcceptedBody": {
+    "placeholders": {
+      "building": {
+        "type": "String",
+        "example": "הגפן 18"
+      }
+    }
+  },
+  "joinOpenBuilding": "לפתוח את הבניין",
+  "joinToInquiries": "לפניות לוועד",
+  "@joinToInquiries": {
+    "description": "Button: opens the messages sent to the house committee"
+  },
+  "joinMyRequests": "בקשות ההצטרפות שלי",
+  "joinDemoAdminsTag": "כלי בדיקה · הדמיית מנהלים",
+  "@joinDemoAdminsTag": {
+    "description": "Tag shown only in the demo without a server, above buttons that simulate the admins' approvals"
+  },
+  "joinApproveBuilding": "אישור הצטרפות לבניין",
+  "joinDemoApproveBuilding": "הדמיית אישור מנהל הבניין",
+  "@joinDemoApproveBuilding": {
+    "description": "Demo only: simulates the building admin approving the request"
+  },
+  "joinApproveApartment": "אישור הצטרפות לדירה",
+  "joinDemoApproveApartment": "הדמיית אישור מנהל הדירה",
+  "@joinDemoApproveApartment": {
+    "description": "Demo only: simulates the apartment admin approving the request"
+  },
+  "joinWithdraw": "ביטול הבקשה",
+  "@joinWithdraw": {
+    "description": "Button: the applicant withdraws their own join request"
+  },
+  "joinReject": "דחיית הבקשה",
+  "@joinReject": {
+    "description": "Button: an admin rejects someone's join request"
+  },
+  "joinApartmentLabel": "דירה {apartment}",
+  "@joinApartmentLabel": {
+    "placeholders": {
+      "apartment": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "joinBuildingAdmin": "מנהל הבניין",
+  "@joinBuildingAdmin": {
+    "description": "Row label: whose approval this is"
+  },
+  "joinApartmentAdmin": "מנהל הדירה",
+  "@joinApartmentAdmin": {
+    "description": "Row label: whose approval this is"
+  },
+  "joinNewApartmentMine": "דירה חדשה: לאחר אישור הבניין תהיה מנהל הדירה הראשון.",
+  "joinNewApartmentOther": "דירה חדשה: המצטרף הראשון יהפוך למנהל הדירה.",
+  "joinApproved": "אושר",
+  "joinWaiting": "ממתין לאישור",
+  "joinApprovedSwitch": "ההצטרפות אושרה. אפשר לעבור לבניין החדש למעלה.",
+  "joinRejectTitle": "לדחות את הבקשה של {name}?",
+  "@joinRejectTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "דנה לוי"
+      }
+    }
+  },
+  "joinRejectBody": "המבקש יקבל עדכון שהבקשה לא אושרה, ויוכל לשלוח בקשה חדשה.",
+  "joinUpdateQuote": "״{text}״",
+  "@joinUpdateQuote": {
+    "description": "Quotation marks around a quoted message inside an update",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "joinUpdateRejectedTitle": "הבקשה לא אושרה",
+  "joinUpdateRejectedBody": "בקשת ההצטרפות ל{building} לא אושרה. אפשר לבדוק את הפרטים ולשלוח בקשה חדשה.",
+  "@joinUpdateRejectedBody": {
+    "placeholders": {
+      "building": {
+        "type": "String",
+        "example": "הגפן 18"
+      }
+    }
+  },
+  "joinUpdateRemovedTitle": "החברות בבניין הסתיימה",
+  "joinUpdateRemovedBody": "מנהל הבניין הסיר את החברות שלך ב{building}.",
+  "@joinUpdateRemovedBody": {
+    "placeholders": {
+      "building": {
+        "type": "String",
+        "example": "הגפן 18"
+      }
+    }
+  },
+  "joinUpdateBoardReplyTitle": "תגובה חדשה לפרסום שלך",
+  "joinUpdateBoardReportTitle": "דיווח על תוכן בלוח",
+  "joinUpdateBoardReportHint": "אפשר לטפל בדיווח ממסך מידע וניהול הבניין.",
+  "joinUpdateParkingBookedTitle": "החניה שלכם הוזמנה",
+  "joinUpdateParkingBookedBody": "חניה {space}{when} · {building}",
+  "@joinUpdateParkingBookedBody": {
+    "description": "A neighbor booked the home's shared parking space",
+    "placeholders": {
+      "space": {
+        "type": "String",
+        "example": "14"
+      },
+      "when": {
+        "type": "String",
+        "description": "Empty, or ' · ' followed by the time",
+        "example": " · היום 18:00"
+      },
+      "building": {
+        "type": "String",
+        "example": "הגפן 18"
+      }
+    }
+  },
+  "joinUpdateParkingBookingCancelledTitle": "הזמנת חניה בוטלה",
+  "joinUpdateParkingBookingCancelledBody": "חניה {space}{when} חזרה להיות פנויה לשכנים.",
+  "@joinUpdateParkingBookingCancelledBody": {
+    "placeholders": {
+      "space": {
+        "type": "String",
+        "example": "14"
+      },
+      "when": {
+        "type": "String",
+        "description": "Empty, or ' · ' followed by the time",
+        "example": " · היום 18:00"
+      }
+    }
+  },
+  "joinUpdateParkingOfferCancelledTitle": "שיתוף החניה בוטל",
+  "joinUpdateParkingOfferCancelledBody": "חניה {space}{when} כבר אינה שמורה לך.",
+  "@joinUpdateParkingOfferCancelledBody": {
+    "description": "The owner stopped sharing a parking space the resident had booked",
+    "placeholders": {
+      "space": {
+        "type": "String",
+        "example": "14"
+      },
+      "when": {
+        "type": "String",
+        "description": "Empty, or ' · ' followed by the time",
+        "example": " · היום 18:00"
+      }
+    }
+  },
+  "joinUpdateInquiryTitle": "פנייה חדשה לוועד",
+  "joinUpdateInquiryReplyTitle": "הוועד ענה לפנייה שלך",
+  "joinUpdateGenericTitle": "עדכון חדש",
+  "joinCodeRequired": "יש להזין את קוד הבניין",
+  "joinCodeNotFound": "לא נמצא בניין עם הקוד הזה",
+  "joinFormEyebrow": "מצטרפים לשכנים",
+  "joinFormTitle": "יש לך מקום כאן.",
+  "joinFormIntro": "מזינים את הקוד שקיבלת ממנהל הבניין.",
+  "joinCodeLabel": "קוד בניין",
+  "joinDemoCodeHint": "קוד לבדיקה: NEIGHBOR. בדירות 1, 2 ו־12 יש מנהל דירה.",
+  "@joinDemoCodeHint": {
+    "description": "Shown only in the demo without a server"
+  },
+  "joinCheckCode": "בדיקת הקוד",
+  "joinCheckingApartment": "בודקים את הדירה…",
+  "joinCheckApartmentAgain": "בדיקת הדירה מחדש",
+  "joinExistingHomeTitle": "מצטרפים לבית קיים",
+  "@joinExistingHomeTitle": {
+    "description": "A home is the household living in an apartment"
+  },
+  "joinNewHomeTitle": "בית חדש בבניין",
+  "joinNeedsBothApprovals": "הבקשה תועבר לאישור מנהל הבניין ומנהל הבית. נדרשים שני האישורים לפני פתיחת הגישה.",
+  "joinExistingHomeNote": "הבקשה תועבר לאישור מנהל הבניין. שם הבית הקיים נשמר.",
+  "joinNewHomeNote": "לאחר אישור מנהל הבניין תהיו מנהלי הבית הראשונים.",
+  "joinHouseholdLabel": "שם הבית · לא חובה",
+  "joinHouseholdHint": "למשל: משפחת כהן",
+  "joinFloorLabel": "קומה · לא חובה",
+  "joinSubmit": "שליחת בקשת הצטרפות",
+  "addressStreetCity": "רחוב ועיר",
+  "addressRequired": "יש להזין כתובת",
+  "addressTooLong": "הכתובת ארוכה מדי",
+  "addressNumberLabel": "מספר בית / זיהוי הבניין",
+  "addressNumberHint": "למשל: 216 או 216 כניסה א׳",
+  "addressNumberHelper": "טקסט חופשי — אפשר לציין גם כניסה לבניין.",
+  "addressNumberRequired": "יש להזין מספר בית",
+  "addressPickHint": "בחרו רחוב ועיר מהרשימה, או הקלידו אותם ידנית.",
+  "addressSource": "מקור הרחובות: רשות האוכלוסין וההגירה · data.gov.il",
+  "@addressSource": {
+    "description": "Credit for the street list: Israel's Population and Immigration Authority"
+  },
+  "consentAlmostHome": "עוד רגע בבית",
+  "@consentAlmostHome": {
+    "description": "Small tag on the welcome screen shown before accepting the terms"
+  },
+  "consentTitle": "נעים להכיר,\nנעים להיות שכנים.",
+  "consentIntro": "לפני שנכנסים, מכירים את תנאי השימוש\nואת הדרך שבה מטפלים במידע שלך.",
+  "consentListAnd": "{list} ו{last}",
+  "@consentListAnd": {
+    "description": "Joins document names: the earlier ones (comma separated) and the last one",
+    "placeholders": {
+      "list": {
+        "type": "String",
+        "example": "תנאי השימוש"
+      },
+      "last": {
+        "type": "String",
+        "example": "מדיניות הפרטיות"
+      }
+    }
+  },
+  "consentAccept": "קראתי ואני מאשר את {documents}.",
+  "@consentAccept": {
+    "description": "Checkbox label; documents is the list of document names",
+    "placeholders": {
+      "documents": {
+        "type": "String",
+        "example": "תנאי השימוש ומדיניות הפרטיות"
+      }
+    }
+  },
+  "consentSaving": "רגע, שומרים…",
+  "consentContinue": "מסכימים וממשיכים",
+  "consentVersion": "גרסה {version}",
+  "@consentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "2026-01"
+      }
+    }
+  },
+  "consentCloseDocument": "סגירת המסמך",
+  "consentBackToApp": "חזרה ל{app}",
+  "@consentBackToApp": {
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "נייבור"
+      }
+    }
+  },
+  "consentTermsTitle": "תנאי השימוש",
+  "consentPrivacyTitle": "מדיניות הפרטיות",
+  "consentPrivacySubtitle": "איך מטפלים במידע שלך",
+  "consentTermsSubtitle": "הכללים לשימוש ב{app}",
+  "@consentTermsSubtitle": {
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "נייבור"
+      }
+    }
+  },
+  "startupLoading": "טוענים את הבניין…",
+  "startupErrorTitle": "משהו השתבש",
+  "startupTagline": "בית אחד.\nהרבה שכנים טובים.",
+  "@startupTagline": {
+    "description": "Headline of the sign-in screen"
+  },
+  "startupIntro": "כל מה שקורה בבניין, במקום אחד פשוט.\nלהתעדכן, לעזור ולנהל את הבית יחד.",
+  "startupSigningIn": "מתחברים…",
+  "startupSignInGoogle": "כניסה עם Google",
+  "startupJoinOrCreate": "מצטרפים עם קוד בניין, או יוצרים בית חדש ב{app}.",
+  "@startupJoinOrCreate": {
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "נייבור"
+      }
+    }
+  },
+  "accountSignOut": "יציאה מהחשבון",
+  "accountMenuTooltip": "החשבון שלי",
+  "@accountMenuTooltip": {
+    "description": "Tooltip of the account menu, and its heading when the resident has no name yet"
+  },
+  "accountProfile": "הפרופיל שלי",
+  "accountAppearanceItem": "מראה: בהיר או כהה",
+  "@accountAppearanceItem": {
+    "description": "Menu item: choose a light or dark look"
+  },
+  "accountPlatform": "ניהול המערכת",
+  "@accountPlatform": {
+    "description": "Menu item for the app's own operators"
+  },
+  "accountProfileIntro": "ככה השכנים יכירו אותך.",
+  "accountNameLabel": "שם מלא",
+  "accountNameTooShort": "יש להזין שם באורך שני תווים לפחות",
+  "accountPhoneLabel": "טלפון נייד (לא חובה)",
+  "accountPhoneInvalid": "יש להזין מספר נייד ישראלי תקין",
+  "accountSaving": "שומר…",
+  "accountSaveProfile": "שמירת פרופיל",
+  "accountDelete": "מחיקת החשבון",
+  "accountDeleteNote": "מוחק את הפרטים, החברות בבניינים והתוכן שכתבת.",
+  "accountAppearanceTitle": "מראה",
+  "@accountAppearanceTitle": {
+    "description": "Title of the light/dark picker"
+  },
+  "accountAppearanceSaved": "הבחירה נשמרת במכשיר הזה.",
+  "accountAppearanceSystem": "כמו בטלפון",
+  "@accountAppearanceSystem": {
+    "description": "Appearance option: follow the phone's light/dark setting"
+  },
+  "accountAppearanceLight": "בהיר",
+  "accountAppearanceDark": "כהה",
+  "parkingDayLetterSunday": "א׳",
+  "@parkingDayLetterSunday": {
+    "description": "Very short weekday label on a narrow toggle button; also joined with spaces to list chosen days. Same for the other parkingDayLetter keys"
+  },
+  "parkingDayLetterMonday": "ב׳",
+  "parkingDayLetterTuesday": "ג׳",
+  "parkingDayLetterWednesday": "ד׳",
+  "parkingDayLetterThursday": "ה׳",
+  "parkingDayLetterFriday": "ו׳",
+  "parkingDayLetterSaturday": "ש׳",
+  "parkingDayNameSunday": "ראשון",
+  "@parkingDayNameSunday": {
+    "description": "Full weekday name, placed inside parkingDayAndTime and parkingDaySemantics. Same for the other parkingDayName keys"
+  },
+  "parkingDayNameMonday": "שני",
+  "parkingDayNameTuesday": "שלישי",
+  "parkingDayNameWednesday": "רביעי",
+  "parkingDayNameThursday": "חמישי",
+  "parkingDayNameFriday": "שישי",
+  "parkingDayNameSaturday": "שבת",
+  "parkingDayMonth": "{day}.{month}",
+  "@parkingDayMonth": {
+    "description": "Short date without a year",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "24"
+      },
+      "month": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "parkingDayAndTime": "יום {day} {date} בשעה {time}",
+  "@parkingDayAndTime": {
+    "description": "A moment in time, placed inside parkingFromMoment, parkingUntil and parkingSummaryContinuous",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "חמישי"
+      },
+      "date": {
+        "type": "String",
+        "example": "24.12"
+      },
+      "time": {
+        "type": "String",
+        "example": "07:00"
+      }
+    }
+  },
+  "parkingDaySemantics": "יום {name}",
+  "@parkingDaySemantics": {
+    "description": "Screen-reader label of a weekday toggle",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "ראשון"
+      }
+    }
+  },
+  "parkingEveryDay": "כל יום",
+  "@parkingEveryDay": {
+    "description": "Button that selects all seven weekdays; also the label of a schedule that covers every day"
+  },
+  "parkingWorkweek": "א׳–ה׳",
+  "@parkingWorkweek": {
+    "description": "Button that selects the Israeli work week, Sunday to Thursday; also the label of such a schedule"
+  },
+  "parkingErrorLabelTaken": "סימון החניה כבר רשום בבניין. כדאי לבדוק שהסימון נכון.",
+  "parkingErrorOverlap": "כבר פורסמה זמינות לחניה הזאת בשעות שנבחרו.",
+  "parkingErrorInvalidRange": "יש לבחור טווח עתידי תקין של עד 90 יום.",
+  "parkingErrorUnavailable": "החניה כבר אינה פנויה. הרשימה תתעדכן ואפשר לבחור חניה אחרת.",
+  "parkingErrorExpired": "טווח החניה הזה כבר הסתיים.",
+  "parkingErrorOwnSpace": "זו חניה של הדירה שלך; אין צורך להזמין אותה.",
+  "parkingErrorHasBooking": "יש לחניה הזמנה עתידית. מבטלים קודם את השיתוף שהוזמן, ואז אפשר להסיר.",
+  "parkingErrorCheckSpaceDetails": "יש לבדוק את פרטי החניה",
+  "parkingErrorCheckInput": "יש לבדוק את הפרטים שהזנת.",
+  "parkingErrorPickDay": "יש לבחור לפחות יום אחד.",
+  "parkingErrorNoFutureWindow": "אין מועד עתידי בטווח שבחרת.",
+  "parkingRemoveTitle": "להסיר את חניה {label}?",
+  "@parkingRemoveTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "parkingRemoveBody": "זמנים פנויים שפורסמו לחניה יבוטלו. ההיסטוריה נשמרת, ואפשר להוסיף את החניה שוב בהמשך.",
+  "parkingRemoveConfirm": "הסרת החניה",
+  "parkingRemoved": "החניה הוסרה",
+  "parkingActionFailed": "הפעולה נכשלה",
+  "parkingActionIncomplete": "הפעולה לא הושלמה",
+  "parkingDetailsUpdated": "פרטי החניה עודכנו",
+  "parkingPublished": "החניה פורסמה לשכנים",
+  "parkingCancelShareTitle": "לבטל את שיתוף החניה?",
+  "parkingCancelBookingTitle": "לבטל את ההזמנה?",
+  "parkingBookTitle": "להזמין את חניה {label}?",
+  "@parkingBookTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "parkingRangeTwoLines": "מ־{from}\nעד {to}",
+  "@parkingRangeTwoLines": {
+    "description": "Start and end of an availability window, on two lines",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "24.12 · 07:00"
+      },
+      "to": {
+        "type": "String",
+        "example": "24.12 · 14:00"
+      }
+    }
+  },
+  "parkingRangeOneLine": "מ־{from} עד {to}",
+  "@parkingRangeOneLine": {
+    "description": "Start and end of an availability window, on one line",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "24.12 · 07:00"
+      },
+      "to": {
+        "type": "String",
+        "example": "24.12 · 14:00"
+      }
+    }
+  },
+  "parkingCancelShareBody": "הפרסום ייסגר. אם החניה כבר הוזמנה, גם ההזמנה תבוטל והמזמין יראה את הביטול.",
+  "parkingCancelBookingBody": "החניה תחזור להיות פנויה לשכנים לכל הטווח.",
+  "parkingBookBody": "השיתוף בחינם. כל הטווח יישמר לך מיד, ללא אישור נוסף.",
+  "parkingCancelConfirm": "אישור ביטול",
+  "parkingBookConfirm": "הזמנה בחינם",
+  "parkingCancelSaved": "הביטול נשמר",
+  "parkingBooked": "החניה הוזמנה עבורך",
+  "parkingEyebrow": "מפנים מקום לשכנים",
+  "@parkingEyebrow": {
+    "description": "Small line above the parking screen's title"
+  },
+  "parkingTitle": "החניון שלנו",
+  "parkingIntro": "חניה פנויה אצלך? לשכן זה יכול לעשות את היום.",
+  "parkingShareMine": "שיתוף החניה שלי",
+  "@parkingShareMine": {
+    "description": "Main button of the parking screen and title of the sharing form. parkingEmptyOursBody quotes it"
+  },
+  "parkingSectionAvailable": "פנויות",
+  "@parkingSectionAvailable": {
+    "description": "Filter chip: parking spaces free to book"
+  },
+  "parkingSectionOurs": "החניות שלנו",
+  "@parkingSectionOurs": {
+    "description": "Filter chip: the parking spaces of the resident's apartment"
+  },
+  "parkingSectionMyBookings": "ההזמנות שלי",
+  "parkingSectionHistory": "היסטוריה",
+  "parkingOfApartment": "של דירה {apartment}",
+  "@parkingOfApartment": {
+    "description": "Line under a parking space's name: whose space it is",
+    "placeholders": {
+      "apartment": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "parkingApartment": "דירה {apartment}",
+  "@parkingApartment": {
+    "placeholders": {
+      "apartment": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "parkingOurSpace": "החניה שלנו",
+  "parkingShareFreeTime": "שיתוף זמן פנוי",
+  "parkingEditDetails": "עריכת פרטים",
+  "parkingRemove": "הסרה",
+  "parkingSharedTimesTitle": "הזמנים ששיתפנו",
+  "parkingEmptyAvailableTitle": "עדיין אין חניות פנויות",
+  "parkingEmptyAvailableBody": "כששכן ישתף חניה, אפשר יהיה להזמין אותה כאן.",
+  "parkingEmptyOursTitle": "החניות של הבית, במקום אחד",
+  "parkingEmptyOursBody": "לוחצים ״שיתוף החניה שלי״, בוחרים מתי היא פנויה, וזהו. החניה נשמרת לכל בני הבית.",
+  "parkingEmptyBookingsTitle": "עוד אין לך הזמנות",
+  "parkingEmptyBookingsBody": "חניה שהזמנת תופיע כאן עם השעות והמיקום.",
+  "parkingEmptyHistoryTitle": "עוד אין היסטוריה",
+  "parkingEmptyHistoryBody": "שיתופים והזמנות שהסתיימו או בוטלו יופיעו כאן.",
+  "parkingStatusBooked": "הוזמנה",
+  "@parkingStatusBooked": {
+    "description": "Status of a shared parking space: someone booked it"
+  },
+  "parkingStatusBookedBy": "הוזמנה · {name}",
+  "@parkingStatusBookedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "דנה"
+      }
+    }
+  },
+  "parkingStatusBookingCancelled": "ההזמנה בוטלה",
+  "parkingStatusBookingCancelledBy": "ההזמנה בוטלה · {name}",
+  "@parkingStatusBookingCancelledBy": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "דנה"
+      }
+    }
+  },
+  "parkingStatusShareCancelled": "השיתוף בוטל",
+  "parkingStatusNotBooked": "לא הוזמנה",
+  "parkingStatusBookedForYou": "מוזמנת עבורך",
+  "parkingStatusCancelledAvailable": "ההזמנה בוטלה · החניה פנויה",
+  "parkingStatusFreeShare": "שיתוף בחינם",
+  "@parkingStatusFreeShare": {
+    "description": "Tag on an available parking space: sharing costs nothing"
+  },
+  "parkingSpaceName": "חניה {label}",
+  "@parkingSpaceName": {
+    "description": "A parking space with its number or marking",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "parkingSubtitleWithLevel": "{subtitle} · מפלס {level}",
+  "@parkingSubtitleWithLevel": {
+    "description": "Line under a parking space's name, with the garage level",
+    "placeholders": {
+      "subtitle": {
+        "type": "String",
+        "example": "דירה 12"
+      },
+      "level": {
+        "type": "String",
+        "example": "-1"
+      }
+    }
+  },
+  "parkingBookWholeRange": "הזמנה לכל הטווח",
+  "parkingCancelShare": "ביטול השיתוף",
+  "parkingCancelBooking": "ביטול ההזמנה",
+  "parkingDetailsTitle": "פרטי חניה {label}",
+  "@parkingDetailsTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "parkingDetailsIntro": "החניה שייכת לדירה {apartment}. כל בני הבית יכולים לשתף אותה.",
+  "@parkingDetailsIntro": {
+    "placeholders": {
+      "apartment": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "parkingShareIntro": "שלושה צעדים קצרים, ושכן יוכל להזמין בלחיצה.",
+  "parkingLabelOrMarkingField": "מספר או סימון החניה",
+  "parkingLabelHint": "למשל 42 או א׳־12",
+  "parkingLabelOrMarkingRequired": "יש להזין סימון חניה",
+  "parkingLevelOptionalField": "מפלס (לא חובה)",
+  "parkingLevelHint": "למשל ‎-1",
+  "parkingFindItOptionalField": "איך מוצאים אותה? (לא חובה)",
+  "parkingFindItHint": "למשל ליד המעלית",
+  "parkingStepWhich": "איזו חניה?",
+  "parkingOtherSpace": "חניה אחרת",
+  "parkingNumberField": "מספר החניה",
+  "parkingNumberRequired": "יש להזין את מספר החניה",
+  "parkingSavedForApartment": "נשמור אותה לדירה {apartment}, ובפעם הבאה רק בוחרים מתי.",
+  "@parkingSavedForApartment": {
+    "placeholders": {
+      "apartment": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "parkingStepWhen": "מתי היא פנויה?",
+  "parkingModeContinuous": "ברצף",
+  "@parkingModeContinuous": {
+    "description": "Choice: the space is free for one continuous stretch, possibly several days"
+  },
+  "parkingModeContinuousTooltip": "למשל: נוסע, פנויה מחמישי עד שלישי",
+  "parkingModeRegular": "בימים קבועים",
+  "@parkingModeRegular": {
+    "description": "Choice: the space is free at the same hours on chosen weekdays"
+  },
+  "parkingModeRegularTooltip": "למשל: בעבודה א׳–ה׳ 7:00–14:00",
+  "parkingFromMoment": "מ{when}",
+  "@parkingFromMoment": {
+    "description": "Button showing when the availability starts",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "יום חמישי 24.12 בשעה 07:00"
+      }
+    }
+  },
+  "parkingUntil": "עד {when}",
+  "@parkingUntil": {
+    "description": "Button showing when the availability ends: a day and time, or only a time",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "14:00"
+      }
+    }
+  },
+  "parkingFromClock": "מ־{time}",
+  "@parkingFromClock": {
+    "description": "Button showing the daily start time",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "07:00"
+      }
+    }
+  },
+  "parkingWhichDays": "באילו ימים?",
+  "parkingWhichHours": "באילו שעות?",
+  "parkingHowLong": "לכמה זמן?",
+  "parkingWeeksOne": "השבוע",
+  "@parkingWeeksOne": {
+    "description": "Choice of how long a regular schedule runs: one week"
+  },
+  "parkingWeeksTwo": "שבועיים",
+  "parkingWeeksFour": "חודש",
+  "parkingStepWhere": "איפה היא? (לא חובה)",
+  "parkingLevelField": "מפלס",
+  "@parkingLevelField": {
+    "description": "Field label: the level (floor) of the garage"
+  },
+  "parkingNotesField": "הערות לשכנים",
+  "parkingNotesHint": "למשל: שורה ג׳, ליד המעלית",
+  "parkingSummaryContinuous": "פנויה מ{from} עד {to}.",
+  "@parkingSummaryContinuous": {
+    "description": "Summary of a continuous availability; from and to come from parkingDayAndTime",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "יום חמישי 24.12 בשעה 07:00"
+      },
+      "to": {
+        "type": "String",
+        "example": "יום שלישי 29.12 בשעה 14:00"
+      }
+    }
+  },
+  "parkingSummaryRegular": "פנויה ב{days}, בין {from} ל־{to}, {period} ({count, plural, =1{פעם אחת} other{{count} פעמים}}).",
+  "@parkingSummaryRegular": {
+    "description": "Summary of a regular schedule. days is parkingSummaryEveryDay or parkingSummaryDays, period is one of parkingSummaryPeriod*, count is the number of resulting time windows",
+    "placeholders": {
+      "days": {
+        "type": "String",
+        "example": "ימים א׳–ה׳"
+      },
+      "from": {
+        "type": "String",
+        "example": "07:00"
+      },
+      "to": {
+        "type": "String",
+        "example": "14:00"
+      },
+      "period": {
+        "type": "String",
+        "example": "במשך שבועיים"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parkingSummaryEveryDay": "כל יום",
+  "@parkingSummaryEveryDay": {
+    "description": "Inside parkingSummaryRegular: all seven days"
+  },
+  "parkingSummaryDays": "ימים {days}",
+  "@parkingSummaryDays": {
+    "description": "Inside parkingSummaryRegular: the chosen weekdays",
+    "placeholders": {
+      "days": {
+        "type": "String",
+        "example": "א׳–ה׳"
+      }
+    }
+  },
+  "parkingSummaryPeriodOne": "השבוע",
+  "@parkingSummaryPeriodOne": {
+    "description": "Inside parkingSummaryRegular: the schedule runs this week only"
+  },
+  "parkingSummaryPeriodTwo": "במשך שבועיים",
+  "parkingSummaryPeriodFour": "במשך חודש",
+  "parkingSummaryTheSpace": "החניה",
+  "@parkingSummaryTheSpace": {
+    "description": "Start of the summary before the space has a number"
+  },
+  "parkingSummaryLine": "{space}: {summary}\nבחינם, וכל שכן יכול להזמין בלחיצה.",
+  "@parkingSummaryLine": {
+    "description": "Summary panel before publishing. space is parkingSummaryTheSpace or parkingSpaceName, summary is parkingSummaryContinuous or parkingSummaryRegular",
+    "placeholders": {
+      "space": {
+        "type": "String",
+        "example": "חניה 42"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingSaveDetails": "שמירת הפרטים",
+  "parkingPublish": "פרסום לשכנים"
 }

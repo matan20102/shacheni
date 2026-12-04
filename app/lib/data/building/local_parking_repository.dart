@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'parking_repository.dart';
 
 /// In-memory counterpart for previews/tests; never connected to the hosted database.
@@ -20,14 +21,15 @@ class LocalParkingRepository implements ParkingRepository {
   LocalParkingRepository({
     required this.apartmentFor,
     this.userId = 'self',
-    this.name = 'אני',
+    String? name,
     ParkingMemoryStore? store,
-  }) : store = store ?? ParkingMemoryStore();
+  }) : name = name ?? tr.commonMe,
+       store = store ?? ParkingMemoryStore();
   final String? Function(String buildingId) apartmentFor;
   final String userId, name;
   final ParkingMemoryStore store;
   String _apartment(String b) =>
-      apartmentFor(b) ?? (throw StateError('אין גישה לבניין'));
+      apartmentFor(b) ?? (throw StateError(tr.commonNoBuildingAccess));
   @override
   Future<ParkingSnapshot> load(String buildingId) async {
     final a = _apartment(buildingId);
@@ -81,7 +83,7 @@ class LocalParkingRepository implements ParkingRepository {
         label.trim().length > 20 ||
         level.length > 20 ||
         notes.length > 200) {
-      throw StateError('יש לבדוק את פרטי החניה');
+      throw StateError(tr.parkingErrorCheckSpaceDetails);
     }
     if (_labelTaken(buildingId, label)) throw StateError('PARKING_LABEL_TAKEN');
     final id = 'space-${++store.next}';
@@ -114,7 +116,7 @@ class LocalParkingRepository implements ParkingRepository {
     if (s == null ||
         store._removed.contains(spaceId) ||
         _apartment(s.building) != s.apartment) {
-      throw StateError('אין הרשאה');
+      throw StateError(tr.commonNoPermission);
     }
     return s;
   }
@@ -131,7 +133,7 @@ class LocalParkingRepository implements ParkingRepository {
         label.trim().length > 20 ||
         level.length > 20 ||
         notes.length > 200) {
-      throw StateError('יש לבדוק את פרטי החניה');
+      throw StateError(tr.parkingErrorCheckSpaceDetails);
     }
     if (_labelTaken(s.building, label, except: spaceId)) {
       throw StateError('PARKING_LABEL_TAKEN');
@@ -170,7 +172,7 @@ class LocalParkingRepository implements ParkingRepository {
     List<ParkingWindow> windows,
   ) async {
     if (windows.isEmpty || windows.length > 31) {
-      throw StateError('יש לבדוק את הפרטים שהזנת.');
+      throw StateError(tr.parkingErrorCheckInput);
     }
     final before = Map.of(store._offers);
     try {
@@ -257,7 +259,7 @@ class LocalParkingRepository implements ParkingRepository {
     final s = store._spaces[o.spaceId]!;
     final own = _apartment(s.building) == s.apartment;
     if (!own && (o.booker != userId || o.bookingStatus != 'confirmed')) {
-      throw StateError('אין הרשאה');
+      throw StateError(tr.commonNoPermission);
     }
     if (!o.end.isAfter(DateTime.now())) throw StateError('PARKING_EXPIRED');
     o.status = own ? 'cancelled' : 'available';

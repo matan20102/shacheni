@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
 import '../../data/building/address_catalog.dart';
+import '../../l10n/l10n.dart';
 import 'glass_widgets.dart';
 
 @Preview(name: 'נייבור · בחירת כתובת', size: Size(390, 844))
@@ -101,15 +102,15 @@ class _AddressPickerState extends State<AddressPicker> {
               focusNode: fieldFocus,
               maxLength: 100,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'רחוב ועיר',
-                hintText: 'רחוב ועיר',
+              decoration: InputDecoration(
+                labelText: context.l10n.addressStreetCity,
+                hintText: context.l10n.addressStreetCity,
                 counterText: '',
               ),
               validator: (_) => value.isEmpty
-                  ? 'יש להזין כתובת'
+                  ? context.l10n.addressRequired
                   : value.length > 100
-                  ? 'הכתובת ארוכה מדי'
+                  ? context.l10n.addressTooLong
                   : null,
             ),
         optionsViewBuilder: (context, onSelected, options) => Align(
@@ -155,20 +156,21 @@ class _AddressPickerState extends State<AddressPicker> {
         focusNode: numberFocus,
         maxLength: 40,
         textInputAction: TextInputAction.next,
-        decoration: const InputDecoration(
-          labelText: 'מספר בית / זיהוי הבניין',
-          hintText: 'למשל: 216 או 216 כניסה א׳',
-          helperText: 'טקסט חופשי — אפשר לציין גם כניסה לבניין.',
+        decoration: InputDecoration(
+          labelText: context.l10n.addressNumberLabel,
+          hintText: context.l10n.addressNumberHint,
+          helperText: context.l10n.addressNumberHelper,
           counterText: '',
         ),
-        validator: (text) =>
-            text == null || text.trim().isEmpty ? 'יש להזין מספר בית' : null,
+        validator: (text) => text == null || text.trim().isEmpty
+            ? context.l10n.addressNumberRequired
+            : null,
       ),
       const SizedBox(height: Space.s),
       Text(
         selected == null
-            ? 'בחרו רחוב ועיר מהרשימה, או הקלידו אותם ידנית.'
-            : 'מקור הרחובות: רשות האוכלוסין וההגירה · data.gov.il',
+            ? context.l10n.addressPickHint
+            : context.l10n.addressSource,
         style: TextStyle(fontSize: 11, color: context.glass.muted),
       ),
     ],

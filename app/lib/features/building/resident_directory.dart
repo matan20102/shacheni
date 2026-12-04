@@ -4,6 +4,7 @@ import '../../data/building/building_repository.dart';
 import '../../data/building/resident_directory_model.dart';
 import '../../data/building/supabase_building_repository.dart';
 import 'board_reports.dart';
+import '../../l10n/l10n.dart';
 import 'glass_widgets.dart';
 import 'invite_qr.dart';
 
@@ -24,9 +25,9 @@ class BuildingManagementSheet extends StatelessWidget {
     builder: (context, _) {
       final home = vm.homes.where((h) => h.id == buildingId).firstOrNull;
       if (home == null) {
-        return const Padding(
-          padding: EdgeInsets.all(24),
-          child: Text('הבניין אינו זמין כעת.'),
+        return Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(context.l10n.residentsUnavailable),
         );
       }
       return SingleChildScrollView(
@@ -35,7 +36,7 @@ class BuildingManagementSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'מידע וניהול הבניין',
+              context.l10n.residentsManageTitle,
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: Space.xl),
@@ -50,11 +51,13 @@ class BuildingManagementSheet extends StatelessWidget {
                   if (home.address != home.name) Text(home.address),
                   const SizedBox(height: Space.s),
                   Text(
-                    'דירה ${home.apartment}${home.householdName.isEmpty ? '' : ' · ${home.householdName}'}',
+                    '${context.l10n.residentsApartment(home.apartment)}${home.householdName.isEmpty ? '' : ' · ${home.householdName}'}',
                   ),
                   const SizedBox(height: Space.s),
                   SoftTag(
-                    home.isAdmin ? 'מנהל בניין' : 'דייר בבניין',
+                    home.isAdmin
+                        ? context.l10n.residentsRoleBuildingAdmin
+                        : context.l10n.residentsRoleResident,
                     icon: Icons.verified_user_outlined,
                   ),
                 ],
@@ -85,7 +88,7 @@ class BuildingManagementSheet extends StatelessWidget {
               key: const Key('building-leave'),
               onPressed: vm.busy ? null : () => onLeave(context, home),
               icon: const Icon(Icons.exit_to_app_rounded),
-              label: const Text('יציאה מהבניין'),
+              label: Text(context.l10n.menuLeaveBuilding),
             ),
             if (home.isAdmin) ...[
               const SizedBox(height: Space.m),
@@ -93,11 +96,11 @@ class BuildingManagementSheet extends StatelessWidget {
                 key: const Key('building-archive'),
                 onPressed: vm.busy ? null : () => onArchive(context, home),
                 icon: const Icon(Icons.inventory_2_outlined),
-                label: const Text('ארכוב הבניין'),
+                label: Text(context.l10n.menuArchiveBuilding),
               ),
               const SizedBox(height: Space.s),
               Text(
-                'ארכוב סוגר את הבניין לפעילות ולהצטרפות ושומר את ההיסטוריה.',
+                context.l10n.residentsArchiveExplain,
                 style: TextStyle(color: context.glass.muted),
               ),
             ],
@@ -147,16 +150,19 @@ class _ResidentDirectoryState extends State<ResidentDirectory> {
               Text(member.name, style: Theme.of(ctx).textTheme.headlineMedium),
               const SizedBox(height: Space.s),
               Text(
-                'דירה ${member.apartment}${member.household.isEmpty ? '' : ' · ${member.household}'}',
+                '${ctx.l10n.residentsApartment(member.apartment)}${member.household.isEmpty ? '' : ' · ${member.household}'}',
               ),
               const SizedBox(height: Space.l),
               if (member.isApartmentAdmin)
-                const SoftTag('מנהל הדירה', icon: Icons.home_outlined),
+                SoftTag(
+                  ctx.l10n.residentsRoleApartmentAdmin,
+                  icon: Icons.home_outlined,
+                ),
               if (member.isAdmin)
-                const Padding(
-                  padding: EdgeInsets.only(top: 8),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
                   child: SoftTag(
-                    'מנהל בניין',
+                    ctx.l10n.residentsRoleBuildingAdmin,
                     icon: Icons.verified_user_outlined,
                   ),
                 ),
@@ -164,8 +170,8 @@ class _ResidentDirectoryState extends State<ResidentDirectory> {
                 const SizedBox(height: Space.xxl),
                 Text(
                   member.isAdmin
-                      ? 'אפשר להסיר את הרשאת ניהול הבניין. החברות בבניין נשמרת.'
-                      : 'מנהל בניין יכול לאשר הצטרפות, למנות מנהלים ולארכב את הבניין.',
+                      ? ctx.l10n.residentsDemoteExplain
+                      : ctx.l10n.residentsPromoteExplain,
                 ),
                 const SizedBox(height: Space.l),
                 FilledButton(
@@ -174,8 +180,8 @@ class _ResidentDirectoryState extends State<ResidentDirectory> {
                       Navigator.pop(ctx, member.isAdmin ? 'demote' : 'promote'),
                   child: Text(
                     member.isAdmin
-                        ? 'הסרת הרשאת מנהל בניין'
-                        : 'מינוי למנהל בניין',
+                        ? ctx.l10n.residentsDemote
+                        : ctx.l10n.residentsPromote,
                   ),
                 ),
                 if (!member.mine && !member.isAdmin) ...[
@@ -187,7 +193,7 @@ class _ResidentDirectoryState extends State<ResidentDirectory> {
                       foregroundColor: context.glass.error,
                     ),
                     icon: const Icon(Icons.person_remove_outlined),
-                    label: const Text('הסרה מהבניין'),
+                    label: Text(ctx.l10n.residentsRemove),
                   ),
                 ],
               ],
@@ -204,25 +210,29 @@ class _ResidentDirectoryState extends State<ResidentDirectory> {
       builder: (ctx) => AlertDialog(
         title: Text(
           remove
-              ? 'להסיר את ${member.name} מהבניין?'
+              ? ctx.l10n.residentsRemoveConfirmTitle(member.name)
               : promote
-              ? 'למנות את ${member.name} למנהל בניין?'
-              : 'להסיר את הרשאת הניהול של ${member.name}?',
+              ? ctx.l10n.residentsPromoteConfirmTitle(member.name)
+              : ctx.l10n.residentsDemoteConfirmTitle(member.name),
         ),
         content: Text(
           remove
-              ? 'הגישה ללוח, לדיירים ולחניון תיסגר, והזמנות חניה עתידיות יבוטלו. כדי לחזור תידרש בקשת הצטרפות חדשה.'
-              : 'השינוי נוגע לניהול הבניין. תפקיד מנהל הדירה נשמר.',
+              ? ctx.l10n.residentsRemoveConfirmBody
+              : ctx.l10n.residentsRoleConfirmBody,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('ביטול'),
+            child: Text(ctx.l10n.commonCancel),
           ),
           FilledButton(
             key: const Key('resident-confirm-role'),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(remove ? 'הסרה מהבניין' : 'אישור השינוי'),
+            child: Text(
+              remove
+                  ? ctx.l10n.residentsRemove
+                  : ctx.l10n.residentsConfirmChange,
+            ),
           ),
         ],
       ),
@@ -246,10 +256,13 @@ class _ResidentDirectoryState extends State<ResidentDirectory> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('השכנים בבניין', style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            context.l10n.residentsTitle,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const SizedBox(height: Space.xs),
           Text(
-            'מסודרים לפי דירה · מנהל הבית מופיע ראשון',
+            context.l10n.residentsSortedExplain,
             style: TextStyle(color: context.glass.muted, fontSize: 12),
           ),
           const SizedBox(height: Space.l),
@@ -268,7 +281,7 @@ class _ResidentDirectoryState extends State<ResidentDirectory> {
                   ),
                   TextButton(
                     onPressed: model.saving ? null : model.load,
-                    child: const Text('ניסיון נוסף'),
+                    child: Text(context.l10n.commonRetry),
                   ),
                 ],
               ),
@@ -282,7 +295,7 @@ class _ResidentDirectoryState extends State<ResidentDirectory> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'דירה ${entry.key}',
+                      context.l10n.residentsApartment(entry.key),
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         color: context.glass.accent,
@@ -296,18 +309,22 @@ class _ResidentDirectoryState extends State<ResidentDirectory> {
                           backgroundColor: context.glass.chip,
                           child: Text(
                             member.name.isEmpty
-                                ? 'ש'
+                                ? context.l10n.residentsAvatarFallback
                                 : member.name.characters.first,
                           ),
                         ),
                         title: Text(
-                          '${member.name}${member.mine ? ' (אני)' : ''}',
+                          member.mine
+                              ? context.l10n.residentsNameMine(member.name)
+                              : member.name,
                         ),
                         subtitle: member.isApartmentAdmin || member.isAdmin
                             ? Text(
                                 [
-                                  if (member.isApartmentAdmin) 'מנהל הדירה',
-                                  if (member.isAdmin) 'מנהל בניין',
+                                  if (member.isApartmentAdmin)
+                                    context.l10n.residentsRoleApartmentAdmin,
+                                  if (member.isAdmin)
+                                    context.l10n.residentsRoleBuildingAdmin,
                                 ].join(' · '),
                               )
                             : null,
@@ -322,7 +339,7 @@ class _ResidentDirectoryState extends State<ResidentDirectory> {
               ),
             ),
           if (!model.loading && model.error == null && model.members.isEmpty)
-            const Text('אין כרגע דיירים להצגה.'),
+            Text(context.l10n.residentsEmpty),
         ],
       );
     },

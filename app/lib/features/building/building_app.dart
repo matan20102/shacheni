@@ -32,7 +32,7 @@ part 'building_board_tab.dart';
 part 'building_menus.dart';
 part 'building_join.dart';
 
-String _apartmentLabel(BuildingHome home) => 'דירה ${home.apartment}';
+String _apartmentLabel(BuildingHome home) => tr.shellApartment(home.apartment);
 
 class BuildingPreviewApp extends StatelessWidget {
   const BuildingPreviewApp({super.key});
@@ -173,23 +173,26 @@ class _BuildingExperienceState extends State<BuildingExperience>
             shrinkWrap: true,
             padding: const EdgeInsets.all(28),
             children: [
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Eyebrow(appNameHebrew),
-                  SoftTag('תצוגת פיתוח מקומית', icon: Icons.science_outlined),
+                  const Eyebrow(appNameHebrew),
+                  SoftTag(
+                    context.l10n.shellDevPreviewTag,
+                    icon: Icons.science_outlined,
+                  ),
                 ],
               ),
               const SizedBox(height: 64),
               const Center(child: BuildingMark(size: 130)),
               const SizedBox(height: Space.xxxl),
               Text(
-                'בית אחד.\nהרבה שכנים טובים.',
+                context.l10n.shellWelcomeTitle,
                 style: Theme.of(context).textTheme.headlineLarge,
               ),
               const SizedBox(height: Space.l),
               Text(
-                'כל מה שקורה בבניין, במקום אחד פשוט.\nלהתעדכן, לעזור ולנהל את הבית יחד.',
+                context.l10n.shellWelcomeText,
                 style: TextStyle(
                   fontSize: 17,
                   height: 1.7,
@@ -197,25 +200,25 @@ class _BuildingExperienceState extends State<BuildingExperience>
                 ),
               ),
               const SizedBox(height: Space.xxxl),
-              const GlassPanel(
+              GlassPanel(
                 child: Column(
                   children: [
                     _FeatureLine(
                       Icons.forum_outlined,
-                      'לוח אחד לכל הבניין',
-                      'עדכונים קטנים, עזרה גדולה',
+                      context.l10n.shellFeatureBoardTitle,
+                      context.l10n.shellFeatureBoardText,
                     ),
-                    SizedBox(height: Space.xl),
+                    const SizedBox(height: Space.xl),
                     _FeatureLine(
                       Icons.home_outlined,
-                      'הבית שלך במרכז',
-                      'מידע ופניות הנוגעים לדירה שלך',
+                      context.l10n.shellFeatureHomeTitle,
+                      context.l10n.shellFeatureHomeText,
                     ),
-                    SizedBox(height: Space.xl),
+                    const SizedBox(height: Space.xl),
                     _FeatureLine(
                       Icons.people_outline,
-                      'מנהלים יחד',
-                      'הצטרפות באישור מנהלי הבניין והדירה',
+                      context.l10n.shellFeatureTogetherTitle,
+                      context.l10n.shellFeatureTogetherText,
                     ),
                   ],
                 ),
@@ -224,11 +227,11 @@ class _BuildingExperienceState extends State<BuildingExperience>
               FilledButton.icon(
                 onPressed: vm.enter,
                 icon: const Icon(Icons.arrow_forward_rounded),
-                label: const Text('כניסה לבניין לדוגמה'),
+                label: Text(context.l10n.shellEnterDemo),
               ),
               const SizedBox(height: Space.m),
               Text(
-                'נתוני הדגמה בלבד · השינויים נשמרים עד סגירת האפליקציה.\nכניסה עם Google זמינה כרגע בגרסה המחוברת הקיימת.',
+                context.l10n.shellDemoNote,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
@@ -252,15 +255,13 @@ class _BuildingExperienceState extends State<BuildingExperience>
           if (vm.busy) const LinearProgressIndicator(minHeight: 2),
           if (vm.repository.boardError != null)
             MaterialBanner(
-              content: const Text(
-                'הבניין מעודכן, אבל לא הצלחנו לטעון את הלוח.',
-              ),
+              content: Text(context.l10n.shellBoardLoadFailed),
               actions: [
                 TextButton(
                   onPressed: vm.busy
                       ? null
                       : () => _perform(() {}, refresh: true),
-                  child: const Text('ניסיון נוסף'),
+                  child: Text(context.l10n.commonRetry),
                 ),
               ],
             ),
@@ -279,10 +280,10 @@ class _BuildingExperienceState extends State<BuildingExperience>
                         2 =>
                           vm.active == null
                               ? _noBuilding(
-                                  'חניה',
-                                  'מקום קטן. עזרה גדולה.',
+                                  context.l10n.tabParking,
+                                  context.l10n.shellParkingTitle,
                                   Icons.local_parking_rounded,
-                                  'החניות שהשכנים משתפים',
+                                  context.l10n.shellParkingWhat,
                                 )
                               : ParkingScreen(
                                   key: ValueKey('parking-${vm.active!.id}'),
@@ -293,10 +294,10 @@ class _BuildingExperienceState extends State<BuildingExperience>
                         _ =>
                           vm.active == null
                               ? _noBuilding(
-                                  'ועד בית',
-                                  'הבית שלנו, בניהול משותף.',
+                                  context.l10n.tabCommittee,
+                                  context.l10n.shellCommitteeTitle,
                                   Icons.account_balance_wallet_outlined,
-                                  'דמי הוועד והתשלומים של הבניין',
+                                  context.l10n.shellCommitteeWhat,
                                 )
                               : CommitteeScreen(
                                   key: ValueKey('committee-${vm.active!.id}'),
@@ -380,7 +381,7 @@ class _BuildingExperienceState extends State<BuildingExperience>
               child: Semantics(
                 key: const Key('building-selector'),
                 button: true,
-                label: 'בחירת בניין',
+                label: context.l10n.shellChooseBuilding,
                 child: InkWell(
                   onTap: _chooseBuilding,
                   borderRadius: BorderRadius.circular(22),
@@ -402,7 +403,8 @@ class _BuildingExperienceState extends State<BuildingExperience>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                vm.active?.name ?? 'הבניינים שלי',
+                                vm.active?.name ??
+                                    context.l10n.shellMyBuildings,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -412,7 +414,7 @@ class _BuildingExperienceState extends State<BuildingExperience>
                               ),
                               Text(
                                 vm.active == null
-                                    ? 'יצירה או הצטרפות לבניין'
+                                    ? context.l10n.shellCreateOrJoin
                                     : [
                                         if (vm.active!.name !=
                                             vm.active!.address)
@@ -445,7 +447,7 @@ class _BuildingExperienceState extends State<BuildingExperience>
             const SizedBox(width: Space.m),
             IconButton.filledTonal(
               key: const Key('building-updates'),
-              tooltip: 'עדכונים ובקשות',
+              tooltip: context.l10n.shellUpdatesTooltip,
               onPressed: _applications,
               style: IconButton.styleFrom(
                 backgroundColor: context.glass.glassStrong,
@@ -501,10 +503,12 @@ class _BuildingExperienceState extends State<BuildingExperience>
     return StateMessage(
       key: const Key('not-resident'),
       icon: waiting ? Icons.hourglass_top_rounded : icon,
-      title: waiting ? 'הבקשה שלך ממתינה לאישור' : 'עדיין לא הצטרפת לבניין',
+      title: waiting
+          ? context.l10n.shellPendingTitle
+          : context.l10n.shellNotJoinedTitle,
       text: waiting
-          ? 'כשמנהל הבניין יאשר את הבקשה, יופיעו כאן $what.'
-          : 'רק דיירי הבניין רואים את $what. אפשר להצטרף עם קוד שקיבלת מהשכנים, או ליצור בניין חדש.',
+          ? context.l10n.shellPendingText(what)
+          : context.l10n.shellNotJoinedText(what),
       action: waiting
           ? null
           : Wrap(
@@ -516,13 +520,13 @@ class _BuildingExperienceState extends State<BuildingExperience>
                   key: const Key('not-resident-join'),
                   onPressed: () => _join(),
                   icon: const Icon(Icons.vpn_key_outlined),
-                  label: const Text('הצטרפות עם קוד'),
+                  label: Text(context.l10n.shellJoinWithCode),
                 ),
                 OutlinedButton.icon(
                   key: const Key('not-resident-create'),
                   onPressed: _create,
                   icon: const Icon(Icons.add_home_outlined),
-                  label: const Text('יצירת בניין חדש'),
+                  label: Text(context.l10n.shellCreateBuilding),
                 ),
               ],
             ),
@@ -533,7 +537,10 @@ class _BuildingExperienceState extends State<BuildingExperience>
     icon: Icons.forum_outlined,
     title: title,
     text: text,
-    action: FilledButton(onPressed: action, child: const Text('מתחילים כאן')),
+    action: FilledButton(
+      onPressed: action,
+      child: Text(context.l10n.shellStartHere),
+    ),
   );
 
   Future<void> _sheet(Widget Function(BuildContext) builder) =>
@@ -578,24 +585,18 @@ List<(String, IconData)> _navItems(AppLocalizations l10n) => [
 ];
 String _relative(DateTime time) {
   final elapsed = DateTime.now().difference(time);
-  if (elapsed.inMinutes < 1) return 'עכשיו';
+  if (elapsed.inMinutes < 1) return tr.shellJustNow;
   if (elapsed.inMinutes < 60) {
-    return _ago(elapsed.inMinutes, 'דקה', 'שתי דקות', 'דקות');
+    return tr.shellAgoMinutes(elapsed.inMinutes);
   }
   if (elapsed.inHours < 24) {
-    return _ago(elapsed.inHours, 'שעה', 'שעתיים', 'שעות');
+    return tr.shellAgoHours(elapsed.inHours);
   }
-  if (elapsed.inDays < 7) return _ago(elapsed.inDays, 'יום', 'יומיים', 'ימים');
+  if (elapsed.inDays < 7) return tr.shellAgoDays(elapsed.inDays);
   return '\u2066${time.day}.${time.month}.${time.year % 100}\u2069';
 }
 
-String _ago(int n, String one, String two, String many) => switch (n) {
-  1 => 'לפני $one',
-  2 => 'לפני $two',
-  _ => 'לפני $n $many',
-};
-
-String _replyCount(int count) => count == 1 ? 'תגובה אחת' : '$count תגובות';
+String _replyCount(int count) => tr.shellReplyCount(count);
 
 Widget _field(
   TextEditingController controller,
@@ -614,7 +615,7 @@ Widget _field(
     counterText: '',
   ),
   validator: (v) =>
-      required && (v?.trim().isEmpty ?? true) ? 'יש למלא את השדה' : null,
+      required && (v?.trim().isEmpty ?? true) ? tr.shellFieldRequired : null,
 );
 
 Widget _apartmentField(
@@ -628,14 +629,14 @@ Widget _apartmentField(
   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
   maxLength: 20,
   onChanged: onChanged,
-  decoration: const InputDecoration(
-    labelText: 'מספר הדירה',
-    hintText: 'למשל: 12',
+  decoration: InputDecoration(
+    labelText: tr.shellApartmentNumberLabel,
+    hintText: tr.shellApartmentNumberHint,
     counterText: '',
   ),
   validator: (value) =>
       value == null || !RegExp(r'^[0-9]+$').hasMatch(value.trim())
-      ? 'יש להזין מספר דירה בספרות בלבד'
+      ? tr.shellApartmentDigitsOnly
       : null,
 );
 

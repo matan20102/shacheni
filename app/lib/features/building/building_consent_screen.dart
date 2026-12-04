@@ -3,6 +3,7 @@ import 'package:flutter/widget_previews.dart';
 
 import '../../data/auth.dart';
 import '../../data/building/supabase_building_repository.dart';
+import '../../l10n/l10n.dart';
 import 'glass_widgets.dart';
 import '../../app/brand.dart';
 
@@ -49,15 +50,15 @@ class _BuildingConsentScreenState extends State<BuildingConsentScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Row(
+                  Row(
                     children: [
-                      Eyebrow(appNameEnglish),
-                      SizedBox(width: Space.l),
+                      const Eyebrow(appNameEnglish),
+                      const SizedBox(width: Space.l),
                       Expanded(
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: SoftTag(
-                            'עוד רגע בבית',
+                            context.l10n.consentAlmostHome,
                             icon: Icons.home_outlined,
                           ),
                         ),
@@ -68,13 +69,13 @@ class _BuildingConsentScreenState extends State<BuildingConsentScreen> {
                   const Center(child: BuildingMark(size: 72)),
                   const SizedBox(height: Space.l),
                   Text(
-                    'נעים להכיר,\nנעים להיות שכנים.',
+                    context.l10n.consentTitle,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
                   const SizedBox(height: Space.m),
                   Text(
-                    'לפני שנכנסים, מכירים את תנאי השימוש\nואת הדרך שבה מטפלים במידע שלך.',
+                    context.l10n.consentIntro,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 15,
@@ -154,13 +155,17 @@ class _BuildingConsentScreenState extends State<BuildingConsentScreen> {
                             ),
                           )
                         : const Icon(Icons.arrow_forward_rounded, size: 20),
-                    label: Text(busy ? 'רגע, שומרים…' : 'מסכימים וממשיכים'),
+                    label: Text(
+                      busy
+                          ? context.l10n.consentSaving
+                          : context.l10n.consentContinue,
+                    ),
                   ),
                   const SizedBox(height: Space.m),
                   TextButton(
                     onPressed: busy ? null : widget.onSignOut,
                     child: Text(
-                      'יציאה מהחשבון',
+                      context.l10n.accountSignOut,
                       style: TextStyle(
                         color: context.glass.muted,
                         fontSize: 12,
@@ -177,11 +182,15 @@ class _BuildingConsentScreenState extends State<BuildingConsentScreen> {
   );
 
   String _acceptanceLabel() {
-    final names = widget.documents.map((d) => _documentTitle(d)).toList();
+    final l10n = context.l10n;
+    final names = widget.documents.map((d) => _documentTitle(l10n, d)).toList();
     final labels = names.length < 2
         ? names.join()
-        : '${names.take(names.length - 1).join(', ')} ו${names.last}';
-    return 'קראתי ואני מאשר את $labels.';
+        : l10n.consentListAnd(
+            names.take(names.length - 1).join(', '),
+            names.last,
+          );
+    return l10n.consentAccept(labels);
   }
 
   Future<void> _continue() async {
@@ -218,11 +227,11 @@ class _BuildingConsentScreenState extends State<BuildingConsentScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _documentTitle(document),
+                        _documentTitle(ctx.l10n, document),
                         style: Theme.of(ctx).textTheme.titleLarge,
                       ),
                       Text(
-                        'גרסה ${document.version}',
+                        ctx.l10n.consentVersion(document.version),
                         style: TextStyle(
                           fontSize: 11,
                           color: context.glass.muted,
@@ -232,7 +241,7 @@ class _BuildingConsentScreenState extends State<BuildingConsentScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'סגירת המסמך',
+                  tooltip: ctx.l10n.consentCloseDocument,
                   onPressed: () => Navigator.pop(ctx),
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -257,7 +266,7 @@ class _BuildingConsentScreenState extends State<BuildingConsentScreen> {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('חזרה ל$appNameHebrew'),
+                  child: Text(ctx.l10n.consentBackToApp(appNameHebrew)),
                 ),
               ),
             ),
@@ -268,11 +277,12 @@ class _BuildingConsentScreenState extends State<BuildingConsentScreen> {
   );
 }
 
-String _documentTitle(LegalDoc document) => switch (document.type) {
-  'terms' => 'תנאי השימוש',
-  'privacy' => 'מדיניות הפרטיות',
-  _ => document.title,
-};
+String _documentTitle(AppLocalizations l10n, LegalDoc document) =>
+    switch (document.type) {
+      'terms' => l10n.consentTermsTitle,
+      'privacy' => l10n.consentPrivacyTitle,
+      _ => document.title,
+    };
 
 class _DocumentLink extends StatelessWidget {
   const _DocumentLink({required this.document, required this.onTap});
@@ -306,7 +316,7 @@ class _DocumentLink extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _documentTitle(document),
+                  _documentTitle(context.l10n, document),
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -315,8 +325,8 @@ class _DocumentLink extends StatelessWidget {
                 const SizedBox(height: Space.xs),
                 Text(
                   document.type == 'privacy'
-                      ? 'איך מטפלים במידע שלך'
-                      : 'הכללים לשימוש ב$appNameHebrew',
+                      ? context.l10n.consentPrivacySubtitle
+                      : context.l10n.consentTermsSubtitle(appNameHebrew),
                   style: TextStyle(fontSize: 12, color: context.glass.muted),
                 ),
               ],

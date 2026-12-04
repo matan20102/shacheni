@@ -1,23 +1,32 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-enum ConsoleSection {
-  users('משתמשים'),
-  buildings('בניינים'),
-  applications('בקשות'),
-  audit('יומן פעולות');
+import '../../l10n/l10n.dart';
 
-  const ConsoleSection(this.label);
-  final String label;
+enum ConsoleSection {
+  users,
+  buildings,
+  applications,
+  audit;
+
+  String get label => switch (this) {
+    users => tr.platformSectionUsers,
+    buildings => tr.platformSectionBuildings,
+    applications => tr.platformSectionApplications,
+    audit => tr.platformSectionAudit,
+  };
 }
 
 enum ConsoleAction {
-  archive('ארכוב בניין'),
-  restore('שחזור בניין'),
-  approveBuilding('אישור מטעם הבניין');
+  archive,
+  restore,
+  approveBuilding;
 
-  const ConsoleAction(this.label);
-  final String label;
+  String get label => switch (this) {
+    archive => tr.platformActionArchive,
+    restore => tr.platformActionRestore,
+    approveBuilding => tr.platformActionApproveBuilding,
+  };
   String get wire => this == approveBuilding ? 'approve_building' : name;
 }
 
@@ -42,9 +51,11 @@ class ConsoleItem {
         value('name'),
         value('email'),
         {
-          'טלפון': value('phone'),
-          'בניינים פעילים': value('homes'),
-          'הרשאה': j['is_admin'] == true ? 'מנהל מערכת' : 'משתמש',
+          tr.platformFieldPhone: value('phone'),
+          tr.platformFieldActiveBuildings: value('homes'),
+          tr.platformFieldPermission: j['is_admin'] == true
+              ? tr.platformRolePlatformAdmin
+              : tr.platformRoleUser,
         },
         const [],
       ),
@@ -53,14 +64,15 @@ class ConsoleItem {
         value('name'),
         value('address'),
         {
-          'מצב': j['archived'] == true
-              ? 'בארכיון'
+          tr.platformFieldStatus: j['archived'] == true
+              ? tr.platformStatusArchived
               : j['status'] == 'active'
-              ? 'פעיל'
-              : 'לא פעיל',
-          'דיירים': value('residents'),
-          'בקשות ממתינות': value('pending'),
-          if (j['has_admin'] != true) 'ניהול': 'אין מנהל בניין מאושר',
+              ? tr.platformStatusActive
+              : tr.platformStatusInactive,
+          tr.platformFieldResidents: value('residents'),
+          tr.platformFieldPendingRequests: value('pending'),
+          if (j['has_admin'] != true)
+            tr.platformFieldManagement: tr.platformNoBuildingAdmin,
         },
         [
           if (j['status'] == 'active') ConsoleAction.archive,
@@ -71,14 +83,16 @@ class ConsoleItem {
       ConsoleSection.applications => ConsoleItem(
         value('id'),
         value('name'),
-        '${value('building')} · דירה ${value('apartment')}',
+        tr.platformApplicationSubtitle(value('building'), value('apartment')),
         {
-          'אישור בניין': j['building_approved'] == true ? 'התקבל' : 'ממתין',
-          'אישור דירה': j['needs_apartment'] != true
-              ? 'דירה חדשה — לא נדרש'
+          tr.platformFieldBuildingApproval: j['building_approved'] == true
+              ? tr.platformApprovalReceived
+              : tr.platformApprovalPending,
+          tr.platformFieldApartmentApproval: j['needs_apartment'] != true
+              ? tr.platformApartmentApprovalNotNeeded
               : j['apartment_approved'] == true
-              ? 'התקבל'
-              : 'ממתין למנהל הדירה',
+              ? tr.platformApprovalReceived
+              : tr.platformApprovalPendingApartmentAdmin,
         },
         [if (j['building_approved'] != true) ConsoleAction.approveBuilding],
       ),
@@ -87,10 +101,10 @@ class ConsoleItem {
         auditLabel(value('action')),
         value('actor'),
         {
-          'בניין': value('building'),
-          'סיבה': value('note'),
-          'מועד': value('created_at'),
-          'מזהה יעד': value('target_id'),
+          tr.platformFieldBuilding: value('building'),
+          tr.platformFieldReason: value('note'),
+          tr.platformFieldTime: value('created_at'),
+          tr.platformFieldTargetId: value('target_id'),
         },
         const [],
       ),
@@ -98,23 +112,24 @@ class ConsoleItem {
   }
 }
 
-String auditLabel(String action) =>
-    const {
-      'community.join': 'בקשת הצטרפות',
-      'community.leave': 'יציאה מבניין',
-      'community.approve_building': 'אישור הצטרפות מטעם הבניין',
-      'community.approve_apartment': 'אישור הצטרפות מטעם הדירה',
-      'community.archive': 'ארכוב בניין',
-      'community.profile_updated': 'עריכת פרופיל',
-      'community.building_admin_granted': 'מינוי מנהל בניין',
-      'community.building_admin_revoked': 'הסרת הרשאת מנהל בניין',
-      'community.console_archive': 'ארכוב בניין דרך ניהול המערכת',
-      'community.console_restore': 'שחזור בניין דרך ניהול המערכת',
-      'community.console_approve_building': 'אישור הצטרפות דרך ניהול המערכת',
-      'community.platform_admin_granted': 'הענקת הרשאת מנהל מערכת',
-      'community.apartment_admin_succession': 'העברת ניהול דירה',
-    }[action] ??
-    'פעולה: $action';
+String auditLabel(String action) => switch (action) {
+  'community.join' => tr.platformAuditJoin,
+  'community.leave' => tr.platformAuditLeave,
+  'community.approve_building' => tr.platformAuditApproveBuilding,
+  'community.approve_apartment' => tr.platformAuditApproveApartment,
+  'community.archive' => tr.platformAuditArchive,
+  'community.profile_updated' => tr.platformAuditProfileUpdated,
+  'community.building_admin_granted' => tr.platformAuditBuildingAdminGranted,
+  'community.building_admin_revoked' => tr.platformAuditBuildingAdminRevoked,
+  'community.console_archive' => tr.platformAuditConsoleArchive,
+  'community.console_restore' => tr.platformAuditConsoleRestore,
+  'community.console_approve_building' =>
+    tr.platformAuditConsoleApproveBuilding,
+  'community.platform_admin_granted' => tr.platformAuditPlatformAdminGranted,
+  'community.apartment_admin_succession' =>
+    tr.platformAuditApartmentAdminSuccession,
+  _ => tr.platformAuditOther(action),
+};
 
 class ConsolePage {
   const ConsolePage(this.items, {this.hasMore = false});

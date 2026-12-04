@@ -7,15 +7,19 @@ extension _HomeTab on _BuildingExperienceState {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
       children: [
-        const Eyebrow('טוב להיות בבית'),
+        Eyebrow(context.l10n.homeEyebrow),
         const SizedBox(height: Space.s),
         Text(
-          'שלום, ${vm.repository.profile.firstName.isEmpty ? 'שכן' : vm.repository.profile.firstName} 👋',
+          context.l10n.homeGreeting(
+            vm.repository.profile.firstName.isEmpty
+                ? context.l10n.homeGreetingNeighbor
+                : vm.repository.profile.firstName,
+          ),
           style: Theme.of(context).textTheme.headlineLarge,
         ),
         const SizedBox(height: Space.s),
         Text(
-          'הדברים הקטנים שמחברים את הבניין.',
+          context.l10n.homeTagline,
           style: TextStyle(color: context.glass.muted, fontSize: 15),
         ),
         const SizedBox(height: Space.xxl),
@@ -27,11 +31,11 @@ extension _HomeTab on _BuildingExperienceState {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Eyebrow('הבית שלי'),
+                    Eyebrow(context.l10n.tabHome),
                     const SizedBox(height: Space.s),
                     Text(
                       vm.active == null
-                          ? 'מתחילים עם הבניין שלך'
+                          ? context.l10n.homeStartTitle
                           : vm.active!.householdName.isNotEmpty
                           ? vm.active!.householdName
                           : _apartmentLabel(vm.active!),
@@ -42,7 +46,7 @@ extension _HomeTab on _BuildingExperienceState {
                     const SizedBox(height: Space.s),
                     Text(
                       vm.active == null
-                          ? 'אפשר ליצור בניין או להצטרף עם קוד.'
+                          ? context.l10n.homeStartExplain
                           : vm.active!.householdName.isEmpty
                           ? vm.active!.name
                           : '${vm.active!.name} · ${_apartmentLabel(vm.active!)}',
@@ -50,7 +54,9 @@ extension _HomeTab on _BuildingExperienceState {
                     ),
                     const SizedBox(height: Space.m),
                     SoftTag(
-                      vm.live ? 'הבית שלך' : 'נתוני הדגמה',
+                      vm.live
+                          ? context.l10n.homeYourHome
+                          : context.l10n.homeDemoData,
                       icon: vm.live
                           ? Icons.check_circle_outline
                           : Icons.science_outlined,
@@ -62,8 +68,8 @@ extension _HomeTab on _BuildingExperienceState {
                         icon: const Icon(Icons.edit_outlined, size: 15),
                         label: Text(
                           vm.active!.householdName.isEmpty
-                              ? 'לתת שם לבית'
-                              : 'עריכת שם הבית',
+                              ? context.l10n.homeNameHousehold
+                              : context.l10n.homeEditHousehold,
                         ),
                       ),
                   ],
@@ -88,7 +94,7 @@ extension _HomeTab on _BuildingExperienceState {
               _compose();
             },
           ),
-        const SectionTitle('מה עושים היום?'),
+        SectionTitle(context.l10n.homeTodayTitle),
         LayoutBuilder(
           builder: (context, c) => Wrap(
             spacing: 12,
@@ -98,8 +104,12 @@ extension _HomeTab on _BuildingExperienceState {
                 width: (c.maxWidth - 12) / 2,
                 child: _ActionCard(
                   Icons.edit_note_rounded,
-                  vm.active == null ? 'יצירת בניין' : 'לפרסם בלוח',
-                  vm.active == null ? 'מתחילים בית חדש' : 'עדכון או בקשת עזרה',
+                  vm.active == null
+                      ? context.l10n.homeActionCreate
+                      : context.l10n.homeActionPost,
+                  vm.active == null
+                      ? context.l10n.homeActionCreateSub
+                      : context.l10n.homeActionPostSub,
                   () {
                     if (vm.active == null) {
                       _create();
@@ -116,8 +126,12 @@ extension _HomeTab on _BuildingExperienceState {
                   vm.active == null
                       ? Icons.add_home_outlined
                       : Icons.forum_outlined,
-                  vm.active == null ? 'הצטרפות לבניין' : 'לוח הבניין',
-                  vm.active == null ? 'עם הקוד שקיבלת' : 'מה חדש אצל השכנים',
+                  vm.active == null
+                      ? context.l10n.homeActionJoin
+                      : context.l10n.tabBoard,
+                  vm.active == null
+                      ? context.l10n.homeActionJoinSub
+                      : context.l10n.homeActionBoardSub,
                   vm.active == null ? () => _join() : () => _navigate(1),
                 ),
               ),
@@ -125,16 +139,16 @@ extension _HomeTab on _BuildingExperienceState {
           ),
         ),
         SectionTitle(
-          'מה חדש בבניין',
+          context.l10n.homeNewsTitle,
           action: TextButton(
             onPressed: () => _navigate(1),
-            child: const Text('לכל הפרסומים'),
+            child: Text(context.l10n.homeAllPosts),
           ),
         ),
         if (posts.isEmpty)
           _empty(
-            'הלוח שלכם מתחיל כאן',
-            'עדכון ראשון הוא דרך טובה להגיד שלום.',
+            context.l10n.homeEmptyTitle,
+            context.l10n.homeEmptyText,
             _compose,
           )
         else
@@ -163,8 +177,8 @@ extension _HomeTab on _BuildingExperienceState {
                             ),
                           ),
                           if (post.pinned)
-                            const SoftTag(
-                              'נעוץ',
+                            SoftTag(
+                              context.l10n.homePinned,
                               icon: Icons.push_pin_outlined,
                             ),
                         ],
@@ -178,7 +192,9 @@ extension _HomeTab on _BuildingExperienceState {
                       ),
                       const SizedBox(height: Space.xs),
                       Text(
-                        '${_replyCount(post.replies.length)} · לפתיחת השיחה',
+                        context.l10n.homeOpenConversation(
+                          _replyCount(post.replies.length),
+                        ),
                         style: TextStyle(
                           color: context.glass.accent,
                           fontSize: 12,
@@ -189,12 +205,12 @@ extension _HomeTab on _BuildingExperienceState {
                 ),
               ),
             ),
-        const SectionTitle('נעים להכיר'),
-        const GlassPanel(
+        SectionTitle(context.l10n.homeMeetTitle),
+        GlassPanel(
           child: _FeatureLine(
             Icons.waving_hand_outlined,
-            'השכנים, קרוב מתמיד',
-            'פניות פרטיות לדירה יתווספו בהמשך.\nהתוכן שלהן יהיה גלוי רק למשתתפים.',
+            context.l10n.homeNeighborsTitle,
+            context.l10n.homeNeighborsBody,
           ),
         ),
       ],

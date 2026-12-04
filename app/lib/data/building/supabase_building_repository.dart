@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../l10n/l10n.dart';
 import 'building_repository.dart';
 import 'platform_repository.dart';
 import 'committee_repository.dart';
@@ -110,7 +111,7 @@ class SupabaseBuildingRepository implements BuildingRepository {
   static BoardPost postFromJson(Map<String, dynamic> j) => BoardPost(
     id: j['id'] as String,
     buildingId: j['building_id'] as String,
-    author: j['mine'] == true ? 'אני' : j['author'] as String,
+    author: j['mine'] == true ? tr.commonMe : j['author'] as String,
     apartment: j['apartment'] as String,
     text: j['text'] as String,
     kind: j['kind'] == 'request' ? PostKind.request : PostKind.notice,
@@ -290,7 +291,7 @@ class SupabaseBuildingRepository implements BuildingRepository {
         'p_entrance': entrance,
       },
     ) as Map<String, dynamic>?;
-    if (result == null) throw StateError('קוד הבניין אינו תקין');
+    if (result == null) throw StateError(tr.errorBuildingCodeInvalid);
     return ApartmentStatus(
       exists: result['exists'] == true,
       hasAdmin: result['has_admin'] == true,
@@ -315,7 +316,7 @@ class SupabaseBuildingRepository implements BuildingRepository {
         'p_household_name': householdName.trim(),
       },
     );
-    if (id == null) throw StateError('קוד הבניין אינו תקין');
+    if (id == null) throw StateError(tr.errorBuildingCodeInvalid);
     await refresh();
     return applications.firstWhere((a) => a.id == id);
   }
@@ -358,7 +359,7 @@ class SupabaseBuildingRepository implements BuildingRepository {
   ) async {
     if (images.isEmpty) return publish(home, text, kind);
     final user = client.auth.currentUser?.id;
-    if (user == null) throw StateError('יש להתחבר מחדש');
+    if (user == null) throw StateError(tr.errorSignInAgain);
     final bucket = client.storage.from(imageBucket);
     final paths = <String>[];
     try {

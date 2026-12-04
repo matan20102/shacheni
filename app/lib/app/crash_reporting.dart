@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+import '../l10n/l10n.dart';
 import 'config.dart';
 
 /// Crash reporting (Sentry). Off unless the build is given a SENTRY_DSN, so local runs,
@@ -60,7 +61,7 @@ Breadcrumb? scrubBreadcrumb(Breadcrumb? crumb, Hint hint) {
 Future<bool> sendCrashReportingTest() async {
   if (!crashReportingEnabled) return false;
   final id = await Sentry.captureException(
-    StateError('בדיקת ניטור קריסות מתוך ניהול המערכת (אפשר להתעלם)'),
+    StateError(tr.crashTestMessage),
     stackTrace: StackTrace.current,
   );
   return id != SentryId.empty();

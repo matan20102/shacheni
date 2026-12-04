@@ -4,6 +4,7 @@ import '../../data/building/building_repository.dart';
 import '../../data/building/committee_repository.dart';
 import '../../data/building/parking_repository.dart';
 import 'committee_screen.dart' show committeeDate, committeeTitle, shekels;
+import '../../l10n/l10n.dart';
 import 'glass_widgets.dart';
 import 'parking_screen.dart' show parkingTime;
 
@@ -129,7 +130,9 @@ class _MyHomeSummaryState extends State<MyHomeSummary> {
                     : owed == 0
                     ? '✓'
                     : shekels(owed),
-                label: owed == 0 ? 'אין חוב לוועד' : 'לתשלום לוועד',
+                label: owed == 0
+                    ? context.l10n.myHomeNoDebt
+                    : context.l10n.myHomeStatDue,
                 onTap: widget.onCommittee,
               ),
             ),
@@ -139,7 +142,7 @@ class _MyHomeSummaryState extends State<MyHomeSummary> {
                 key: const Key('my-home-stat-parking'),
                 icon: Icons.local_parking_rounded,
                 value: parking == null ? '…' : '${parking!.length}',
-                label: 'חניות פעילות',
+                label: context.l10n.myHomeStatParking,
                 onTap: widget.onParking,
               ),
             ),
@@ -149,7 +152,7 @@ class _MyHomeSummaryState extends State<MyHomeSummary> {
                 key: const Key('my-home-stat-requests'),
                 icon: Icons.volunteer_activism_outlined,
                 value: '$openRequests',
-                label: 'בקשות פתוחות',
+                label: context.l10n.myHomeStatRequests,
                 onTap: mine.isEmpty
                     ? widget.onCompose
                     : () => widget.onPost(
@@ -163,20 +166,20 @@ class _MyHomeSummaryState extends State<MyHomeSummary> {
           ],
         ),
         SectionTitle(
-          'לתשלום לוועד',
+          context.l10n.myHomeDueTitle,
           action: TextButton(
             onPressed: widget.onCommittee,
-            child: const Text('לוועד הבית'),
+            child: Text(context.l10n.myHomeToCommittee),
           ),
         ),
         if (committeeFailed)
-          _Retry('לא הצלחנו לטעון את התשלומים.', _load)
+          _Retry(context.l10n.myHomeChargesFailed, _load)
         else if (open == null)
           const _Placeholder()
         else if (open.isEmpty)
-          const _Quiet(
+          _Quiet(
             Icons.check_circle_outline_rounded,
-            'אין תשלומים פתוחים. הכול מסודר.',
+            context.l10n.myHomeChargesNone,
           )
         else
           _Card(
@@ -184,53 +187,53 @@ class _MyHomeSummaryState extends State<MyHomeSummary> {
               for (final c in open.take(MyHomeSummary.rows))
                 _chargeRow(context, c),
               if (open.length > MyHomeSummary.rows)
-                _more('ועוד ${open.length - MyHomeSummary.rows}'),
+                _more(
+                  context.l10n.myHomeMore(open.length - MyHomeSummary.rows),
+                ),
             ],
           ),
         SectionTitle(
-          'החניות שלי',
+          context.l10n.myHomeParkingTitle,
           action: TextButton(
             onPressed: widget.onParking,
-            child: const Text('לחניה'),
+            child: Text(context.l10n.myHomeToParking),
           ),
         ),
         if (parkingFailed)
-          _Retry('לא הצלחנו לטעון את החניות.', _load)
+          _Retry(context.l10n.myHomeParkingFailed, _load)
         else if (parking == null)
           const _Placeholder()
         else if (parking!.isEmpty)
-          const _Quiet(
-            Icons.local_parking_rounded,
-            'אין כרגע חניה ששיתפת או הזמנת.',
-          )
+          _Quiet(Icons.local_parking_rounded, context.l10n.myHomeParkingNone)
         else
           _Card(
             children: [
               for (final o in parking!.take(MyHomeSummary.rows))
                 _parkingRow(context, o),
               if (parking!.length > MyHomeSummary.rows)
-                _more('ועוד ${parking!.length - MyHomeSummary.rows}'),
+                _more(
+                  context.l10n.myHomeMore(parking!.length - MyHomeSummary.rows),
+                ),
             ],
           ),
         SectionTitle(
-          'הפרסומים שלי',
+          context.l10n.myHomePostsTitle,
           action: TextButton(
             onPressed: widget.onCompose,
-            child: const Text('פרסום חדש'),
+            child: Text(context.l10n.myHomeNewPost),
           ),
         ),
         if (mine.isEmpty)
-          const _Quiet(
-            Icons.edit_note_rounded,
-            'עוד לא פרסמת בלוח. בקשה או עדכון יופיעו כאן.',
-          )
+          _Quiet(Icons.edit_note_rounded, context.l10n.myHomePostsNone)
         else
           _Card(
             children: [
               for (final p in mine.take(MyHomeSummary.rows))
                 _postRow(context, p),
               if (mine.length > MyHomeSummary.rows)
-                _more('ועוד ${mine.length - MyHomeSummary.rows}'),
+                _more(
+                  context.l10n.myHomeMore(mine.length - MyHomeSummary.rows),
+                ),
             ],
           ),
       ],
@@ -247,10 +250,10 @@ class _MyHomeSummaryState extends State<MyHomeSummary> {
       icon: Icons.receipt_long_outlined,
       title: committeeTitle(c),
       subtitle: c.myStatus == 'reported'
-          ? 'סימנת ששילמת · ממתין לאישור הוועד'
+          ? context.l10n.myHomeChargeReported
           : late
-          ? 'עבר המועד · ${committeeDate(c.dueOn)}'
-          : 'עד ${committeeDate(c.dueOn)}',
+          ? context.l10n.myHomeChargeLate(committeeDate(c.dueOn))
+          : context.l10n.myHomeChargeDue(committeeDate(c.dueOn)),
       subtitleColor: late ? t.error : null,
       trailing: shekels(c.amount),
       onTap: widget.onCommittee,
@@ -265,10 +268,12 @@ class _MyHomeSummaryState extends State<MyHomeSummary> {
     final String state;
     if (o.ownSpace) {
       state = o.status == 'booked'
-          ? 'שיתפת · הוזמנה${o.bookerName.isEmpty ? '' : ' על ידי ${o.bookerName}'}'
-          : 'שיתפת · עדיין פנויה';
+          ? (o.bookerName.isEmpty
+                ? context.l10n.myHomeParkingSharedBooked
+                : context.l10n.myHomeParkingSharedBookedBy(o.bookerName))
+          : context.l10n.myHomeParkingSharedFree;
     } else {
-      state = 'הזמנת · של דירה ${o.apartment}';
+      state = context.l10n.myHomeParkingBooked(o.apartment);
     }
     final now = DateTime.now();
     return _Row(
@@ -276,10 +281,12 @@ class _MyHomeSummaryState extends State<MyHomeSummary> {
       icon: o.ownSpace
           ? Icons.favorite_border_rounded
           : Icons.directions_car_outlined,
-      title: o.space.label.startsWith('חניה') ? space : 'חניה $space',
+      title: o.space.label.startsWith('חניה')
+          ? space
+          : context.l10n.myHomeParkingSpace(space),
       subtitle:
-          '$state\n${parkingTime(o.startsAt)} עד ${parkingTime(o.endsAt)}',
-      trailing: o.startsAt.isBefore(now) ? 'עכשיו' : null,
+          '$state\n${context.l10n.myHomeParkingRange(parkingTime(o.startsAt), parkingTime(o.endsAt))}',
+      trailing: o.startsAt.isBefore(now) ? context.l10n.myHomeNow : null,
       onTap: widget.onParking,
     );
   }
@@ -287,8 +294,10 @@ class _MyHomeSummaryState extends State<MyHomeSummary> {
   Widget _postRow(BuildContext context, BoardPost p) {
     final replies = p.replies.length;
     final kind = p.kind == PostKind.request
-        ? (p.closed ? 'בקשה · טופלה' : 'בקשה · פתוחה')
-        : 'עדכון';
+        ? (p.closed
+              ? context.l10n.myHomePostRequestDone
+              : context.l10n.myHomePostRequestOpen)
+        : context.l10n.myHomePostUpdate;
     return _Row(
       key: ValueKey('my-home-post-${p.id}'),
       icon: p.kind == PostKind.request
@@ -297,12 +306,7 @@ class _MyHomeSummaryState extends State<MyHomeSummary> {
                 : Icons.volunteer_activism_outlined)
           : Icons.campaign_outlined,
       title: p.text.replaceAll('\n', ' '),
-      subtitle:
-          '$kind · ${replies == 0
-              ? 'אין תגובות עדיין'
-              : replies == 1
-              ? 'תגובה אחת'
-              : '$replies תגובות'}',
+      subtitle: '$kind · ${context.l10n.myHomePostReplies(replies)}',
       onTap: () => widget.onPost(p.id),
     );
   }
@@ -512,7 +516,7 @@ class _Retry extends StatelessWidget {
         Icon(Icons.cloud_off_rounded, color: context.glass.error, size: 20),
         const SizedBox(width: Space.m),
         Expanded(child: Text(text)),
-        TextButton(onPressed: onRetry, child: const Text('ניסיון נוסף')),
+        TextButton(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
       ],
     ),
   );

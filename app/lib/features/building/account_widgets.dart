@@ -4,6 +4,7 @@ import 'package:flutter/widget_previews.dart';
 import '../../data/building/building_repository.dart';
 import '../../data/building/supabase_building_repository.dart';
 import '../../app/appearance.dart';
+import '../../l10n/l10n.dart';
 import 'glass_widgets.dart';
 
 @Preview(name: 'נייבור · עריכת פרופיל', size: Size(390, 700))
@@ -43,7 +44,7 @@ class AccountMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PopupMenuButton<String>(
     key: const Key('account-menu'),
-    tooltip: 'החשבון שלי',
+    tooltip: context.l10n.accountMenuTooltip,
     position: PopupMenuPosition.under,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
     onSelected: (value) {
@@ -62,7 +63,7 @@ class AccountMenu extends StatelessWidget {
       PopupMenuItem<String>(
         enabled: false,
         child: Text(
-          profile.name.isEmpty ? 'החשבון שלי' : profile.name,
+          profile.name.isEmpty ? context.l10n.accountMenuTooltip : profile.name,
           style: TextStyle(
             color: context.glass.ink,
             fontWeight: FontWeight.w700,
@@ -70,38 +71,38 @@ class AccountMenu extends StatelessWidget {
         ),
       ),
       const PopupMenuDivider(),
-      const PopupMenuItem(
+      PopupMenuItem(
         value: 'profile',
         child: ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: Icon(Icons.person_outline),
-          title: Text('הפרופיל שלי'),
+          leading: const Icon(Icons.person_outline),
+          title: Text(context.l10n.accountProfile),
         ),
       ),
-      const PopupMenuItem(
+      PopupMenuItem(
         value: 'appearance',
         child: ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: Icon(Icons.contrast_rounded),
-          title: Text('מראה: בהיר או כהה'),
+          leading: const Icon(Icons.contrast_rounded),
+          title: Text(context.l10n.accountAppearanceItem),
         ),
       ),
       if (onPlatform != null)
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'platform',
           child: ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.admin_panel_settings_outlined),
-            title: Text('ניהול המערכת'),
+            leading: const Icon(Icons.admin_panel_settings_outlined),
+            title: Text(context.l10n.accountPlatform),
           ),
         ),
       if (onSignOut != null)
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'sign-out',
           child: ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.logout_rounded),
-            title: Text('יציאה מהחשבון'),
+            leading: const Icon(Icons.logout_rounded),
+            title: Text(context.l10n.accountSignOut),
           ),
         ),
     ],
@@ -172,12 +173,12 @@ class _ProfileEditorState extends State<ProfileEditor> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'הפרופיל שלי',
+            context.l10n.accountProfile,
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           const SizedBox(height: Space.s),
           Text(
-            'ככה השכנים יכירו אותך.',
+            context.l10n.accountProfileIntro,
             style: TextStyle(color: context.glass.muted),
           ),
           const SizedBox(height: Space.xxl),
@@ -205,9 +206,11 @@ class _ProfileEditorState extends State<ProfileEditor> {
             enabled: !saving,
             maxLength: 100,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(labelText: 'שם מלא'),
+            decoration: InputDecoration(
+              labelText: context.l10n.accountNameLabel,
+            ),
             validator: (v) => (v?.trim().length ?? 0) < 2
-                ? 'יש להזין שם באורך שני תווים לפחות'
+                ? context.l10n.accountNameTooShort
                 : null,
           ),
           const SizedBox(height: Space.s),
@@ -218,8 +221,8 @@ class _ProfileEditorState extends State<ProfileEditor> {
             maxLength: 24,
             textDirection: TextDirection.ltr,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(
-              labelText: 'טלפון נייד (לא חובה)',
+            decoration: InputDecoration(
+              labelText: context.l10n.accountPhoneLabel,
               hintText: '050-1234567',
             ),
             validator: (v) {
@@ -228,7 +231,7 @@ class _ProfileEditorState extends State<ProfileEditor> {
               return RegExp(r'^(?:9725[0-9]{8}|05[0-9]{8}|5[0-9]{8})$')
                       .hasMatch(digits)
                   ? null
-                  : 'יש להזין מספר נייד ישראלי תקין';
+                  : context.l10n.accountPhoneInvalid;
             },
           ),
           if (error != null)
@@ -245,7 +248,11 @@ class _ProfileEditorState extends State<ProfileEditor> {
             child: FilledButton(
               key: const Key('profile-save'),
               onPressed: saving ? null : save,
-              child: Text(saving ? 'שומר…' : 'שמירת פרופיל'),
+              child: Text(
+                saving
+                    ? context.l10n.accountSaving
+                    : context.l10n.accountSaveProfile,
+              ),
             ),
           ),
           if (widget.onDelete != null) ...[
@@ -256,10 +263,10 @@ class _ProfileEditorState extends State<ProfileEditor> {
               onPressed: saving ? null : widget.onDelete,
               style: TextButton.styleFrom(foregroundColor: context.glass.error),
               icon: const Icon(Icons.delete_outline_rounded),
-              label: const Text('מחיקת החשבון'),
+              label: Text(context.l10n.accountDelete),
             ),
             Text(
-              'מוחק את הפרטים, החברות בבניינים והתוכן שכתבת.',
+              context.l10n.accountDeleteNote,
               style: TextStyle(color: context.glass.muted, fontSize: 12),
             ),
           ],
@@ -287,10 +294,13 @@ class AppearancePicker extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('מראה', style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            context.l10n.accountAppearanceTitle,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const SizedBox(height: Space.xs),
           Text(
-            'הבחירה נשמרת במכשיר הזה.',
+            context.l10n.accountAppearanceSaved,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: Space.l),
@@ -301,21 +311,21 @@ class AppearancePicker extends StatelessWidget {
               child: SegmentedButton<ThemeMode>(
                 key: const Key('appearance-picker'),
                 showSelectedIcon: false,
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: ThemeMode.system,
-                    icon: Icon(Icons.smartphone_rounded),
-                    label: Text('כמו בטלפון'),
+                    icon: const Icon(Icons.smartphone_rounded),
+                    label: Text(context.l10n.accountAppearanceSystem),
                   ),
                   ButtonSegment(
                     value: ThemeMode.light,
-                    icon: Icon(Icons.light_mode_outlined),
-                    label: Text('בהיר'),
+                    icon: const Icon(Icons.light_mode_outlined),
+                    label: Text(context.l10n.accountAppearanceLight),
                   ),
                   ButtonSegment(
                     value: ThemeMode.dark,
-                    icon: Icon(Icons.dark_mode_outlined),
-                    label: Text('כהה'),
+                    icon: const Icon(Icons.dark_mode_outlined),
+                    label: Text(context.l10n.accountAppearanceDark),
                   ),
                 ],
                 selected: {mode},

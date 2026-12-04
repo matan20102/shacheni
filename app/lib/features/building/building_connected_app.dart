@@ -156,8 +156,13 @@ class _BuildingConnectedAppState extends State<BuildingConnectedApp> {
       supportedLocales: appLocales,
       localizationsDelegates: appLocalizationsDelegates,
       home: loading
-          ? const GlassBackground(
-              child: Scaffold(body: SkeletonPage(label: 'טוענים את הבניין…')),
+          ? GlassBackground(
+              child: Scaffold(
+                body: Builder(
+                  builder: (context) =>
+                      SkeletonPage(label: context.l10n.startupLoading),
+                ),
+              ),
             )
           : error != null
           ? GlassBackground(
@@ -167,23 +172,25 @@ class _BuildingConnectedAppState extends State<BuildingConnectedApp> {
                     padding: const EdgeInsets.all(Space.xxl),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 460),
-                      child: StateMessage(
-                        icon: Icons.cloud_off_outlined,
-                        title: 'משהו השתבש',
-                        text: error!,
-                        error: true,
-                        action: Column(
-                          children: [
-                            FilledButton(
-                              onPressed: refresh,
-                              child: const Text('ניסיון נוסף'),
-                            ),
-                            if (signedIn)
-                              TextButton(
-                                onPressed: auth.signOut,
-                                child: const Text('יציאה מהחשבון'),
+                      child: Builder(
+                        builder: (context) => StateMessage(
+                          icon: Icons.cloud_off_outlined,
+                          title: context.l10n.startupErrorTitle,
+                          text: error!,
+                          error: true,
+                          action: Column(
+                            children: [
+                              FilledButton(
+                                onPressed: refresh,
+                                child: Text(context.l10n.commonRetry),
                               ),
-                          ],
+                              if (signedIn)
+                                TextButton(
+                                  onPressed: auth.signOut,
+                                  child: Text(context.l10n.accountSignOut),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -239,12 +246,12 @@ class _GoogleWelcomeState extends State<_GoogleWelcome> {
                 const Center(child: BuildingMark(size: 130)),
                 const SizedBox(height: Space.xxxl),
                 Text(
-                  'בית אחד.\nהרבה שכנים טובים.',
+                  context.l10n.startupTagline,
                   style: Theme.of(context).textTheme.headlineLarge,
                 ),
                 const SizedBox(height: Space.l),
                 Text(
-                  'כל מה שקורה בבניין, במקום אחד פשוט.\nלהתעדכן, לעזור ולנהל את הבית יחד.',
+                  context.l10n.startupIntro,
                   style: TextStyle(
                     fontSize: 17,
                     height: 1.7,
@@ -273,7 +280,11 @@ class _GoogleWelcomeState extends State<_GoogleWelcome> {
                           }
                         },
                   icon: const Icon(Icons.login_rounded),
-                  label: Text(busy ? 'מתחברים…' : 'כניסה עם Google'),
+                  label: Text(
+                    busy
+                        ? context.l10n.startupSigningIn
+                        : context.l10n.startupSignInGoogle,
+                  ),
                 ),
                 if (error != null)
                   Padding(
@@ -286,7 +297,7 @@ class _GoogleWelcomeState extends State<_GoogleWelcome> {
                   ),
                 const SizedBox(height: Space.l),
                 Text(
-                  'מצטרפים עם קוד בניין, או יוצרים בית חדש ב$appNameHebrew.',
+                  context.l10n.startupJoinOrCreate(appNameHebrew),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: context.glass.muted, fontSize: 13),
                 ),

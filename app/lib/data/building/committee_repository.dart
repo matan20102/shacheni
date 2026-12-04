@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../l10n/l10n.dart';
 import 'building_error.dart';
 import 'inquiry_repository.dart';
 
@@ -292,7 +293,7 @@ class LocalCommitteeRepository implements CommitteeRepository {
   );
 
   String _apartment(String b) =>
-      apartmentFor(b) ?? (throw StateError('אין גישה לבניין'));
+      apartmentFor(b) ?? (throw StateError(tr.commonNoBuildingAccess));
   bool _boss(String b) =>
       isAdminFor(b) || (_extraCommittee[b]?.contains('self') ?? false);
   List<({String id, String name, String apartment})> _people(String b) => [
@@ -529,10 +530,10 @@ String committeeError(Object error) {
   final message = error is PostgrestException
       ? error.message
       : error.toString();
-  for (final entry in const {
-    'COMMITTEE_ADMIN': 'מנהלי הבניין תמיד חברים בוועד.',
-    'COMMITTEE_CHARGE_CLOSED': 'החיוב הזה בוטל בינתיים. הרשימה מתעדכנת.',
-    'INVALID_ARGUMENT': 'יש לבדוק את הפרטים שהזנת.',
+  for (final entry in {
+    'COMMITTEE_ADMIN': tr.committeeErrorAdmin,
+    'COMMITTEE_CHARGE_CLOSED': tr.committeeErrorChargeClosed,
+    'INVALID_ARGUMENT': tr.committeeErrorInvalid,
   }.entries) {
     if (message.contains(entry.key)) return entry.value;
   }
