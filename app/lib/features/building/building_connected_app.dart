@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+
+import '../../l10n/l10n.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -151,8 +153,8 @@ class _BuildingConnectedAppState extends State<BuildingConnectedApp> {
       darkTheme: buildingTheme(Brightness.dark),
       themeMode: mode,
       locale: const Locale('he'),
-      supportedLocales: const [Locale('he')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: appLocales,
+      localizationsDelegates: appLocalizationsDelegates,
       home: loading
           ? const GlassBackground(
               child: Scaffold(body: SkeletonPage(label: 'טוענים את הבניין…')),

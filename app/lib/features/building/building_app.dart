@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+
+import '../../l10n/l10n.dart';
+
 import 'package:flutter/widget_previews.dart';
 
 import '../../data/building/building_repository.dart';
@@ -44,8 +46,8 @@ class BuildingPreviewApp extends StatelessWidget {
       darkTheme: buildingTheme(Brightness.dark),
       themeMode: mode,
       locale: const Locale('he'),
-      supportedLocales: const [Locale('he')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: appLocales,
+      localizationsDelegates: appLocalizationsDelegates,
       home: const BuildingExperience(),
     ),
   );
@@ -336,7 +338,7 @@ class _BuildingExperienceState extends State<BuildingExperience>
                         child: BuildingMark(size: 56),
                       ),
                       destinations: [
-                        for (final item in _navItems)
+                        for (final item in _navItems(context.l10n))
                           NavigationRailDestination(
                             icon: Icon(item.$2),
                             label: Text(item.$1),
@@ -356,7 +358,7 @@ class _BuildingExperienceState extends State<BuildingExperience>
                 child: ValueListenableBuilder(
                   valueListenable: navCompact,
                   builder: (context, compact, _) => FloatingNav(
-                    items: _navItems,
+                    items: _navItems(context.l10n),
                     selected: vm.tab,
                     onSelect: _navigate,
                     compact: compact,
@@ -568,11 +570,11 @@ class _BuildingExperienceState extends State<BuildingExperience>
   );
 }
 
-const _navItems = [
-  ('הבית שלי', Icons.home_outlined),
-  ('לוח הבניין', Icons.forum_outlined),
-  ('חניה', Icons.local_parking_rounded),
-  ('ועד בית', Icons.account_balance_wallet_outlined),
+List<(String, IconData)> _navItems(AppLocalizations l10n) => [
+  (l10n.tabHome, Icons.home_outlined),
+  (l10n.tabBoard, Icons.forum_outlined),
+  (l10n.tabParking, Icons.local_parking_rounded),
+  (l10n.tabCommittee, Icons.account_balance_wallet_outlined),
 ];
 String _relative(DateTime time) {
   final elapsed = DateTime.now().difference(time);
