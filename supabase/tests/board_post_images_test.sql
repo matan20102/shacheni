@@ -107,5 +107,21 @@ select t.ok('a neighbour cannot delete the upload',t.count($$select 1 from stora
 delete from storage.objects where name=t.ipath(2,3,'webp');
 select t.ok('the uploader can',t.count($$select 1 from storage.objects where name=t.ipath(2,3,'webp')$$)=0);
 
+-- Clean-up: photos the caller uploaded that no live post shows, once they are an hour old.
+select t.ilogin(2);
+select t.upload(t.ipath(2,4)); select t.upload(t.ipath(2,5)); select t.upload(t.ipath(2,6));
+select ba_publish_v2(t.iget('b')::uuid,'Still on the board','notice',array[t.ipath(2,4)]);
+select t.ok('a fresh upload is not unused yet, it may be about to be published',
+  not ba_my_unused_images() @> array[t.ipath(2,5)]);
+select t.as_admin();
+update storage.objects set created_at = now() - interval '2 hours' where name in (t.ipath(2,1),t.ipath(2,4),t.ipath(2,5));
+select t.ilogin(2);
+select t.ok('unused: the photo of a deleted post and an old upload that was never published',
+  ba_my_unused_images()=(select array_agg(x order by x) from unnest(array[t.ipath(2,1),t.ipath(2,5)]) x));
+select t.ilogin(1);
+select t.ok('someone else''s unused photos are not listed',ba_my_unused_images()='{}');
+select t.as_anon();
+select t.throws('anon cannot list unused images',$$select ba_my_unused_images()$$,'42501');
+
 \ir report.sql
 rollback;

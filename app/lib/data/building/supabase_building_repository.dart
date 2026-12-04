@@ -210,6 +210,10 @@ class SupabaseBuildingRepository implements BuildingRepository {
     _notes = nextNotes;
     _boards.removeWhere((id, _) => !_homes.any((h) => h.id == id));
     if (selected != null) _boards[selected.id] = board ?? const [];
+    if (!_cleanedImages) {
+      _cleanedImages = true;
+      unawaited(_cleanUnusedImages());
+    }
   }
 
   @override
@@ -448,7 +452,40 @@ class SupabaseBuildingRepository implements BuildingRepository {
   @override
   Future<void> pin(String id, BuildingHome home) => _action(id, 'pin');
   @override
-  Future<void> remove(String id, BuildingHome home) => _action(id, 'delete');
+  Future<void> remove(String id, BuildingHome home) async {
+    final post = posts(home.id).where((p) => p.id == id).firstOrNull;
+    await _action(id, 'delete');
+    // Only the uploader may delete the files. Anything missed here (a post from
+    // an older page, a failure) is picked up by the clean-up on the next start.
+    if (post == null || !post.mine || post.images.isEmpty) return;
+    try {
+      await _removeImages(post.images);
+    } catch (_) {
+      /* The post is deleted; the photos are already hidden from neighbours. */
+    }
+  }
+
+  Future<void> _removeImages(List<String> paths) async {
+    final bucket = client.storage.from(imageBucket);
+    for (var i = 0; i < paths.length; i += 100) {
+      await bucket.remove(paths.sublist(i, min(i + 100, paths.length)));
+    }
+    paths.forEach(_imageCache.remove);
+  }
+
+  // Once per session: remove my photos that no post shows any more, such as
+  // those of a post a building admin removed or of a publish that failed.
+  bool _cleanedImages = false;
+  Future<void> _cleanUnusedImages() async {
+    try {
+      final unused =
+          ((await client.rpc('ba_my_unused_images')) as List? ?? const [])
+              .cast<String>();
+      await _removeImages(unused);
+    } catch (_) {
+      /* Housekeeping only; it runs again the next time the app starts. */
+    }
+  }
 
   @override
   List<BuildingUpdate> get updates => _notes;
@@ -467,12 +504,10 @@ class SupabaseBuildingRepository implements BuildingRepository {
     // failure leaves the account intact and the person can try again.
     final images = ((await client.rpc('ba_my_images')) as List? ?? const [])
         .cast<String>();
-    final bucket = client.storage.from(imageBucket);
-    for (var i = 0; i < images.length; i += 100) {
-      await bucket.remove(images.sublist(i, min(i + 100, images.length)));
-    }
+    await _removeImages(images);
     await client.rpc('ba_delete_account');
   }
+
   @override
   Future<String> rotateCode(BuildingHome home) async =>
       await client.rpc('ba_rotate_code', params: {'p_building': home.id})
