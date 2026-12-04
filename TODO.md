@@ -77,6 +77,8 @@ cd ../supabase/tests/local/pglite && npm ci && npm test
 - [x] **ניטור קריסות** (Sentry, ענף `liav/crash-monitoring`; בלי מידע אישי).
 - [x] **פרויקט Supabase נפרד ל־staging.** (ענף `liav/staging`: תצוגות מקדימות של PR ב־Netlify נבנות מול staging; `main` מול הייצור.)
 - [x] **לפצל את `building_app.dart`** (ענף `liav/split-and-images`: הקובץ ירד ל־~610 שורות; הלשוניות והתפריטים עברו ל־`building_home_tab.dart`, `building_board_tab.dart`, `building_join.dart`, `building_menus.dart` כקובצי `part` עם הרחבות (extensions) של ה־State, בלי שינוי בהתנהגות.)
+- [x] **חיסכון בקרדיטים של Netlify** (ענף `matan/netlify-skip-rule`): פריסה לייצור עולה 15 קרדיטים מתוך 300 בחודש בתוכנית החינמית, כלומר כ־20 פריסות. `netlify/ignore.sh` מדלג על הבנייה כשמיזוג לא נוגע באתר (מסד נתונים, מסמכים, בדיקות, תיקיות Android ו־iOS). כדאי גם למזג כמה PR יחד.
+- [ ] **לשקול ענף ייצור נפרד ב־Netlify:** מיזוג ל־`main` יהפוך לפריסת ענף חינמית לבדיקה, וקרדיטים יוצאים רק כשמקדמים גרסה לייצור. דורש הסכמה של כולם על תהליך השחרור.
 - [ ] **להעביר לארכיון** את מסמכי ה־PRD וצילומי המסך של האב־טיפוס הישן.
 - [ ] **אזור השרת:** הפרויקט ב־Tokyo. לשקול מעבר לאירופה לפני שיש הרבה משתמשים.
 
