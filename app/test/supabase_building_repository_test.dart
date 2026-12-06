@@ -445,4 +445,59 @@ void main() {
       expect(calls, ['list', 'remove 100']);
     });
   });
+
+  group('board reload', () {
+    SupabaseClient client(List<String> calls, int? Function() version) =>
+        SupabaseClient(
+          'https://example.invalid',
+          'test-key',
+          httpClient: MockClient((request) async {
+            final path = request.url.path;
+            if (path.endsWith('/rpc/ba_state')) {
+              calls.add('state');
+              final v = version();
+              return response({
+                'profile': null,
+                'homes': [
+                  {...home('b'), 'board_version': ?v},
+                ],
+                'applications': [],
+              }, request);
+            }
+            if (path.endsWith('/rpc/ba_board')) {
+              calls.add('board');
+              return response([post('b')], request);
+            }
+            if (path.endsWith('/rpc/ba_my_unused_images')) {
+              return response([], request);
+            }
+            return http.Response('{}', 404, request: request);
+          }),
+        );
+
+    test('an unchanged board is not downloaded again', () async {
+      final calls = <String>[];
+      var version = 1;
+      final c = client(calls, () => version);
+      addTearDown(c.dispose);
+      final repo = SupabaseBuildingRepository(c);
+      await repo.refresh();
+      await repo.refresh();
+      expect(calls, ['state', 'board', 'state']);
+      expect(repo.posts('b').single.text, 'Only b');
+      version = 2;
+      await repo.refresh();
+      expect(calls, ['state', 'board', 'state', 'state', 'board']);
+    });
+
+    test('a server without the change counter is read every time', () async {
+      final calls = <String>[];
+      final c = client(calls, () => null);
+      addTearDown(c.dispose);
+      final repo = SupabaseBuildingRepository(c);
+      await repo.refresh();
+      await repo.refresh();
+      expect(calls, ['state', 'board', 'state', 'board']);
+    });
+  });
 }

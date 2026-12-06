@@ -21,6 +21,15 @@ Schema changes happen **only** through the migration files here, never by editin
 
 The first prototype's RPCs from `legal`, `sign_in`, `join_flow`, `join_search` and `leave_building` (everything except `publish_legal_document`, `my_pending_legal_documents` and `accept_legal_documents`) were removed in `20261204150000_security_performance_cleanup.sql`; their tables remain.
 
+`20261206120000_review_fixes.sql` closes direct reads of `board_post`, `board_reply` and
+`board_reaction` (a deleted reply was still readable over the REST API; the app reads the
+board only through `ba_*`), lets `ba_leave` share the detach that frees parking the leaver
+had booked, limits posts to 30 a day and replies to 100 an hour (`RATE_LIMITED`), reads
+the board in one pass, drops the building-row lock from `ba_committee`, adds
+`board_version` (the building's change counter) to each home in `ba_state` so the app can
+skip an unchanged board, and draws join codes from `gen_random_uuid()` instead of
+`random()`. Its checks are in `tests/review_fixes_test.sql`.
+
 
 **Not built yet:** the parking / package / payment RPCs, the views (`public_profile_v`, admin views), `pg_cron` ticks, Edge Functions. They come flow by flow; next is parking.
 

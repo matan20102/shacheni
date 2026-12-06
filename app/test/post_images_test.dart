@@ -1,9 +1,12 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shacheni_app/data/building/building_repository.dart';
 import 'package:shacheni_app/data/building/supabase_building_repository.dart';
+import 'package:shacheni_app/features/building/building_app.dart';
+import 'package:shacheni_app/features/building/glass_widgets.dart';
 import 'package:shacheni_app/features/building/post_images.dart';
 
 // A 1×1 transparent PNG.
@@ -123,5 +126,45 @@ void main() {
     await tester.pump();
     expect(images, hasLength(1));
     expect(find.byKey(const Key('post-image-1')), findsNothing);
+  });
+
+  testWidgets('a post with photos lays them out across the board card', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repo = LocalBuildingRepository();
+    final home = repo.homes.first;
+    await repo.publishWithImages(home, 'תמונה מהגינה', PostKind.notice, [
+      PostImage(pixel, 'image/png'),
+    ]);
+    final path = repo
+        .posts(home.id)
+        .firstWhere((p) => p.text == 'תמונה מהגינה')
+        .images
+        .single;
+    final vm = BuildingViewModel(repo)
+      ..enter()
+      ..navigate(1);
+    addTearDown(vm.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('he'),
+        supportedLocales: const [Locale('he')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        theme: buildingTheme(),
+        home: BuildingExperience(viewModel: vm),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final photo = find.byKey(Key('post-photo-$path'));
+    expect(photo, findsOneWidget);
+    // Below the text, not squeezed into the author line.
+    expect(tester.getSize(photo).width, greaterThan(200));
+    expect(
+      tester.getTopLeft(photo).dy,
+      greaterThan(tester.getTopLeft(find.text('תמונה מהגינה')).dy),
+    );
   });
 }

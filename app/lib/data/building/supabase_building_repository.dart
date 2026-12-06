@@ -59,6 +59,12 @@ class SupabaseBuildingRepository implements BuildingRepository {
   List<BuildingUpdate> _notes = const [];
   final _boards = <String, List<BoardPost>>{};
   int _refreshVersion = 0;
+
+  /// The change counter and time of each building's last board load. A board
+  /// whose counter has not moved is not downloaded again, except at least this
+  /// often: a neighbour's new name, for one, does not move the counter.
+  static const boardMaxAge = Duration(minutes: 2);
+  final _boardLoads = <String, ({int version, DateTime at})>{};
   @override
   bool get isRemote => true;
   @override
@@ -185,7 +191,26 @@ class SupabaseBuildingRepository implements BuildingRepository {
         nextHomes.firstOrNull;
     List<BoardPost>? board;
     Object? nextBoardError;
-    if (selected != null) {
+    // The building's change counter; servers before December 2026 send none.
+    int? boardVersion;
+    for (final j in state['homes'] as List) {
+      final home = j as Map<String, dynamic>;
+      if (home['id'] == selected?.id) {
+        boardVersion = (home['board_version'] as num?)?.toInt();
+      }
+    }
+    final loaded = selected == null ? null : _boardLoads[selected.id];
+    final cached = selected == null ? null : _boards[selected.id];
+    final now = DateTime.now();
+    if (selected != null &&
+        boardVersion != null &&
+        cached != null &&
+        loaded != null &&
+        loaded.version == boardVersion &&
+        now.difference(loaded.at) < boardMaxAge) {
+      // Nothing on the board changed since it was loaded.
+      board = cached;
+    } else if (selected != null) {
       try {
         final response = await client.rpc(
           'ba_board',
@@ -210,7 +235,15 @@ class SupabaseBuildingRepository implements BuildingRepository {
     _approvalUpdates = nextUpdates;
     _notes = nextNotes;
     _boards.removeWhere((id, _) => !_homes.any((h) => h.id == id));
-    if (selected != null) _boards[selected.id] = board ?? const [];
+    _boardLoads.removeWhere((id, _) => !_homes.any((h) => h.id == id));
+    if (selected != null) {
+      _boards[selected.id] = board ?? const [];
+      if (board == null || boardVersion == null) {
+        _boardLoads.remove(selected.id);
+      } else if (!identical(board, cached)) {
+        _boardLoads[selected.id] = (version: boardVersion, at: now);
+      }
+    }
     if (!_cleanedImages) {
       _cleanedImages = true;
       unawaited(_cleanUnusedImages());
@@ -361,24 +394,32 @@ class SupabaseBuildingRepository implements BuildingRepository {
     final user = client.auth.currentUser?.id;
     if (user == null) throw StateError(tr.errorSignInAgain);
     final bucket = client.storage.from(imageBucket);
+    final names = [
+      for (final image in images)
+        '${home.id}/$user/${_uuid()}.${image.extension}',
+    ];
     final paths = <String>[];
     try {
-      for (final image in images) {
-        final path = '${home.id}/$user/${_uuid()}.${image.extension}';
-        await bucket.uploadBinary(
-          path,
-          image.bytes,
-          fileOptions: FileOptions(contentType: image.mimeType),
-        );
-        paths.add(path);
-      }
+      // All photos upload at once. Future.wait lets every upload finish before
+      // it reports a failure, so the clean-up below sees each stored photo.
+      await Future.wait([
+        for (var i = 0; i < images.length; i++)
+          bucket
+              .uploadBinary(
+                names[i],
+                images[i].bytes,
+                fileOptions: FileOptions(contentType: images[i].mimeType),
+              )
+              .then((_) => paths.add(names[i])),
+      ]);
       await client.rpc(
         'ba_publish_v2',
         params: {
           'p_building': home.id,
           'p_body': text.trim(),
           'p_kind': kind.name,
-          'p_images': paths,
+          // In the order they were picked, not the order they finished.
+          'p_images': names,
         },
       );
     } catch (_) {
