@@ -50,7 +50,7 @@ void main() {
       _segment(0xFE, 'taken at home'.codeUnits),
       _dqt,
     ]);
-    final out = stripImageMetadata(input, 'image/jpeg');
+    final out = stripImageMetadata(input, 'image/jpeg')!;
     expect(_contains(out, 'GPS'), isFalse);
     expect(_contains(out, 'Exif'), isFalse);
     expect(_contains(out, 'xmpmeta'), isFalse);
@@ -61,7 +61,7 @@ void main() {
 
   test('JPEG keeps a rotated orientation and nothing else of EXIF', () {
     final input = _jpeg([_app0, _segment(0xE1, _exif(orientation: 6)), _dqt]);
-    final out = stripImageMetadata(input, 'image/jpeg');
+    final out = stripImageMetadata(input, 'image/jpeg')!;
     expect(_contains(out, 'GPS'), isFalse);
     expect(_orientationOf(out), 6);
     // Placed after JFIF, before the quantisation tables.
@@ -78,13 +78,38 @@ void main() {
       0x01, 0x12, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01, 0x00, 0x08, 0, 0,
       0, 0, 0, 0,
     ];
-    final out = stripImageMetadata(_jpeg([_segment(0xE1, exif), _dqt]), 'image/jpeg');
+    final out = stripImageMetadata(_jpeg([_segment(0xE1, exif), _dqt]), 'image/jpeg')!;
     expect(_orientationOf(out), 8);
   });
 
-  test('a truncated JPEG is returned unchanged', () {
+  test('a truncated JPEG is refused rather than sent with its metadata', () {
     final input = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE1, 0x10, 0x00, 1, 2]);
-    expect(stripImageMetadata(input, 'image/jpeg'), same(input));
+    expect(stripImageMetadata(input, 'image/jpeg'), isNull);
+    // Image data that never reaches its end-of-image marker is refused too.
+    final open = Uint8List.fromList([
+      0xFF, 0xD8, ..._app0, 0xFF, 0xDA, 0x00, 0x08, 1, 2, 3, 4, 5, 6, 0x11, //
+    ]);
+    expect(stripImageMetadata(open, 'image/jpeg'), isNull);
+  });
+
+  test('a picture appended after the image, and its MPF index, are dropped', () {
+    final second = [
+      0xFF, 0xD8, ..._segment(0xE1, _exif(orientation: 1)), ..._scan, //
+    ];
+    final mpf = _segment(0xE2, [...'MPF'.codeUnits, 0, 1, 2, 3]);
+    final icc = _segment(0xE2, [...'ICC_PROFILE'.codeUnits, 0, 1, 1]);
+    final input = Uint8List.fromList([
+      ..._jpeg([_app0, icc, mpf, _dqt]),
+      ...second,
+    ]);
+    final out = stripImageMetadata(input, 'image/jpeg')!;
+    expect(_contains(out, 'GPS'), isFalse);
+    expect(_contains(out, 'MPF'), isFalse);
+    expect(_contains(out, 'ICC_PROFILE'), isTrue, reason: 'colours stay');
+    expect(
+      out,
+      Uint8List.fromList([0xFF, 0xD8, ..._app0, ...icc, ..._dqt, ..._scan]),
+    );
   });
 
   test('PNG loses text and EXIF chunks', () {
@@ -103,7 +128,7 @@ void main() {
       ...idat,
       ...iend,
     ]);
-    final out = stripImageMetadata(input, 'image/png');
+    final out = stripImageMetadata(input, 'image/png')!;
     expect(_contains(out, 'Location'), isFalse);
     expect(_contains(out, 'GPS'), isFalse);
     expect(out, Uint8List.fromList([...input.sublist(0, 8), ...ihdr, ...idat, ...iend]));
@@ -120,7 +145,7 @@ void main() {
       ...chunk('EXIF', 'GPS'.codeUnits), ...chunk('XMP ', '<x/>'.codeUnits),
     ];
     final input = Uint8List.fromList([...'RIFF'.codeUnits, body.length, 0, 0, 0, ...body]);
-    final out = stripImageMetadata(input, 'image/webp');
+    final out = stripImageMetadata(input, 'image/webp')!;
     expect(_contains(out, 'GPS'), isFalse);
     expect(_contains(out, '<x/>'), isFalse);
     final size = ByteData.sublistView(out).getUint32(4, Endian.little);
@@ -129,12 +154,12 @@ void main() {
     expect(out[20] & 0x10, 0x10, reason: 'other flags stay');
   });
 
-  test('other types and garbage pass through untouched', () {
+  test('other types and garbage are refused', () {
     final gif = Uint8List.fromList('GIF89a'.codeUnits);
-    expect(stripImageMetadata(gif, 'image/gif'), same(gif));
+    expect(stripImageMetadata(gif, 'image/gif'), isNull);
     final junk = Uint8List.fromList([1, 2, 3]);
-    expect(stripImageMetadata(junk, 'image/jpeg'), same(junk));
-    expect(stripImageMetadata(junk, 'image/png'), same(junk));
-    expect(stripImageMetadata(junk, 'image/webp'), same(junk));
+    expect(stripImageMetadata(junk, 'image/jpeg'), isNull);
+    expect(stripImageMetadata(junk, 'image/png'), isNull);
+    expect(stripImageMetadata(junk, 'image/webp'), isNull);
   });
 }

@@ -5,19 +5,21 @@ import 'dart:typed_data';
 /// Phone photos carry EXIF, XMP and IPTC blocks that can hold the GPS position
 /// where the photo was taken, the camera and the time. Neighbours only need
 /// the picture. JPEG keeps a minimal EXIF block with the orientation alone, so
-/// a photo that relies on it is not shown sideways. Anything that does not
-/// parse cleanly is returned unchanged rather than risking a broken image.
-Uint8List stripImageMetadata(Uint8List bytes, String mimeType) {
+/// a photo that relies on it is not shown sideways.
+///
+/// Returns null for a type it does not handle or a file that does not parse
+/// cleanly: such a photo is not attached, because its metadata could not be
+/// removed.
+Uint8List? stripImageMetadata(Uint8List bytes, String mimeType) {
   try {
     return switch (mimeType) {
-          'image/jpeg' => _stripJpeg(bytes),
-          'image/png' => _stripPng(bytes),
-          'image/webp' => _stripWebp(bytes),
-          _ => null,
-        } ??
-        bytes;
+      'image/jpeg' => _stripJpeg(bytes),
+      'image/png' => _stripPng(bytes),
+      'image/webp' => _stripWebp(bytes),
+      _ => null,
+    };
   } on RangeError {
-    return bytes;
+    return null;
   }
 }
 
@@ -50,9 +52,20 @@ Uint8List? _stripJpeg(Uint8List b) {
       i++; // Fill byte.
       continue;
     }
-    if (marker == 0xDA || marker == 0xD9) {
-      // Start of scan (or end of image): the rest is image data.
-      kept.add(Uint8List.sublistView(b, i));
+    if (marker == 0xD9) {
+      kept.add(Uint8List.sublistView(b, i, i + 2));
+      break;
+    }
+    if (marker == 0xDA) {
+      // Start of scan: image data up to the end-of-image marker. Inside the
+      // data a 0xFF byte is always followed by 0x00 or a restart marker, so the
+      // first FF D9 ends the image. Whatever a phone appends after it (a second
+      // picture with its own EXIF, motion-photo data) is dropped.
+      if (i + 4 > b.length) return null;
+      final header = i + 2 + _u16be(b, i + 2);
+      final eoi = header > b.length ? null : _endOfImage(b, header);
+      if (eoi == null) return null;
+      kept.add(Uint8List.sublistView(b, i, eoi));
       break;
     }
     if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7)) {
@@ -68,8 +81,11 @@ Uint8List? _stripJpeg(Uint8List b) {
       if (_startsWith(b, i + 4, _exifHeader)) {
         orientation = _exifOrientation(b, i + 4 + _exifHeader.length, end);
       }
-    } else if (marker != 0xED && marker != 0xFE) {
-      // APP13 (IPTC) and comments are dropped; everything else is kept.
+    } else if (marker != 0xED &&
+        marker != 0xFE &&
+        !(marker == 0xE2 && _startsWith(b, i + 4, _mpfHeader))) {
+      // APP13 (IPTC), comments and the APP2 index of appended pictures (MPF)
+      // are dropped; everything else, such as the colour profile, is kept.
       kept.add(Uint8List.sublistView(b, i, end));
       if (marker == 0xE0 && app0End < 0) app0End = kept.length;
     }
@@ -81,6 +97,16 @@ Uint8List? _stripJpeg(Uint8List b) {
   final out = BytesBuilder(copy: false)..add(const [0xFF, 0xD8]);
   kept.forEach(out.add);
   return out.takeBytes();
+}
+
+const _mpfHeader = [0x4D, 0x50, 0x46, 0x00]; // "MPF\0"
+
+/// The index just past the first end-of-image marker at or after [from].
+int? _endOfImage(Uint8List b, int from) {
+  for (var k = from; k + 1 < b.length; k++) {
+    if (b[k] == 0xFF && b[k + 1] == 0xD9) return k + 2;
+  }
+  return null;
 }
 
 /// The orientation tag of IFD0, or 1 when it is absent or unreadable.

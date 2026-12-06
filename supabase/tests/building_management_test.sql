@@ -46,7 +46,7 @@ select t.ok('code reveals only building card', ba_resolve(t.get('code'))->>'id' 
 select t.put('first', ba_join(t.get('code'), '999', null, null)::text);
 select t.ok('pending application exposes no home', jsonb_array_length(ba_state()->'homes') = 0);
 select t.throws('pending user cannot read board RPC', $$select ba_board(t.get('b')::uuid)$$, 'ACCESS_DENIED');
-select t.ok('pending user cannot read board table', t.count($$select * from board_post$$) = 0);
+select t.throws('pending user cannot read board table', $$select * from board_post$$, '42501');
 select t.throws('pending user cannot self approve', $$select ba_approve(t.get('first')::uuid, 'building')$$, 'ACCESS_DENIED');
 select t.throws('pending user cannot publish', $$select ba_publish(t.get('b')::uuid, 'No', 'notice')$$, 'ACCESS_DENIED');
 select t.throws('duplicate application blocked', $$select ba_join(t.get('code'), '999')$$, 'ALREADY_APPLIED');
@@ -93,8 +93,8 @@ select t.throws('resident cannot read other building', $$select ba_board(t.get('
 
 select t.as_user('ba000000-0000-4000-8000-000000000004');
 select accept_legal_documents(array['terms_of_service','privacy_policy']::legal_doc_type[], 'he');
-select t.ok('outside user sees no table posts', t.count($$select * from board_post$$) = 0);
-select t.ok('outside user sees no table replies', t.count($$select * from board_reply$$) = 0);
+select t.throws('outside user cannot read the post table', $$select * from board_post$$, '42501');
+select t.throws('outside user cannot read the reply table', $$select * from board_reply$$, '42501');
 select t.ok('outside user sees no members', t.count($$select * from community_member$$) = 0);
 select t.throws('user metadata cannot grant admin powers', $$select ba_approve(t.get('second')::uuid, 'building')$$, 'ACCESS_DENIED');
 select t.throws('outside user cannot mutate post', $$select ba_post_action(t.get('post')::uuid, 'react', null, '💚')$$, 'ACCESS_DENIED');
@@ -118,7 +118,7 @@ select t.ok('author edit and admin pin work', ba_board(t.get('b')::uuid)->0->>'t
 select ba_post_action(t.get('post')::uuid, 'delete');
 select t.ok('deleted posts vanish from feed', ba_board(t.get('b')::uuid) = '[]');
 select t.as_user('ba000000-0000-4000-8000-000000000002');
-select t.ok('deleted posts replies are hidden', t.count($$select * from board_reply$$) = 0);
+select t.throws('replies are read through the board only', $$select * from board_reply$$, '42501');
 
 select t.as_admin();
 select t.ok('public endpoints use invoker security', not exists(select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace

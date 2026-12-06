@@ -11,6 +11,18 @@
   # Skip the build when nothing that affects the website changed (netlify/ignore.sh).
   ignore = "bash netlify/ignore.sh"
 
+# Security headers for every response: no framing (clickjacking), no MIME sniffing,
+# HTTPS only, no full URLs (which can carry an invite code) leaked to other sites,
+# and no access to device features the web app does not use.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Strict-Transport-Security = "max-age=31536000"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(), microphone=(), payment=(), usb=()"
+
 # Flutter web uses #/ routes, so every page is index.html; no redirects needed.
 # Always revalidate the app shell so a new deploy is picked up on the next load.
 [[headers]]

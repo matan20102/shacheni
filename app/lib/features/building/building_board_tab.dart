@@ -210,7 +210,6 @@ extension _BoardTab on _BuildingExperienceState {
                       size: 14,
                       color: context.glass.accent,
                     ),
-                  PostPhotos(paths: post.images, load: vm.repository.postImage),
                   if (post.closed)
                     Padding(
                       padding: EdgeInsets.only(right: 5),
@@ -241,6 +240,8 @@ extension _BoardTab on _BuildingExperienceState {
                   ),
                 ),
               ),
+              // Below the text: the photos take the card's full width.
+              PostPhotos(paths: post.images, load: vm.repository.postImage),
               if (post.closed)
                 Text(
                   post.kind == PostKind.request

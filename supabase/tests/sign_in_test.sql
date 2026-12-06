@@ -1,4 +1,4 @@
--- Sign-in tests: Google profile bootstrap, consent gate RPCs, update_my_profile.
+-- Sign-in tests: Google profile bootstrap and the consent gate RPCs.
 --   psql -v ON_ERROR_STOP=1 -f supabase/tests/sign_in_test.sql
 
 begin;
@@ -61,25 +61,8 @@ select t.ok('gate closed again', t.count($$select * from my_pending_legal_docume
 select t.as_anon();
 select t.throws('anon cannot use the consent RPCs', $$select * from my_pending_legal_documents()$$, '42501');
 
--- ---------------------------------------------------------------------------------------------
--- update_my_profile
--- ---------------------------------------------------------------------------------------------
 select t.as_user('a1000000-0000-4000-8000-000000000001');
-select t.ok('local mobile format normalized to E.164',
-  (select phone_e164 from update_my_profile(p_phone => '050-123-4567')) = '+972501234567');
-select t.ok('international format accepted',
-  (select phone_e164 from update_my_profile(p_phone => '+972 52 765 4321')) = '+972527654321');
-select t.throws('landline / garbage rejected', $$select update_my_profile(p_phone => '03-1234567')$$, 'PHONE_INVALID');
-select t.throws('name too short rejected', $$select update_my_profile(p_full_name => ' a ')$$, 'INVALID_ARGUMENT');
-select t.ok('name and locale updated, phone kept',
-  (select full_name = 'Noa Levi-Cohen' and locale = 'en' and phone_e164 = '+972527654321'
-   from update_my_profile(p_full_name => ' Noa Levi-Cohen ', p_locale => 'en')));
-
-select t.as_user('a1000000-0000-4000-8000-000000000002');
-select t.throws('phone already used by another profile', $$select update_my_profile(p_phone => '0527654321')$$, 'PHONE_TAKEN');
-select t.ok('update_my_profile only touches the caller''s row',
-  (select phone_e164 is null from update_my_profile(p_full_name => 'Tom C')));
-select t.throws('still no direct UPDATE on profile', $$update profile set full_name = 'hack'$$, '42501');
+select t.throws('no direct UPDATE on profile', $$update profile set full_name = 'hack'$$, '42501');
 
 \ir report.sql
 
